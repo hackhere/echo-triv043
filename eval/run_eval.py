@@ -366,8 +366,9 @@ def report(run: Run, cases: list[dict[str, Any]], outcomes: dict[str, list[tuple
               "Development cases were run while tuning: the `api_check.py` questions, the L1/L2/C2 demo story, the D10 "
               "control and the broad questions O1–O4 and N5 used to build the memory overview. Holdout cases were "
               "written before the change they test and were not run while tuning it."
-              + (f" {', '.join(moved)} moved from holdout to development after a failure in the first full run led to "
-                 "a fix (see `results-run1.md` for that run)." if moved else ""),
+              + (" Moved from holdout to development after a failure led to a fix: "
+                 + "; ".join(f"{c['id']} (see `{m.group(0)}`)" if (m := re.search(r"results-run\d+\.md", c["note"])) else c["id"]
+                             for c in all_cases if c["id"] in moved) + "." if moved else ""),
               "- Discovery cases upload L1, L2 and E1 and delete them afterwards; the seeded D01–D10 are not changed, "
               "except that X3 re-runs discovery for D10 (it stores nothing when nothing matches).",
               "- Model outputs vary from run to run. One run is one sample; rerun before quoting a number."]

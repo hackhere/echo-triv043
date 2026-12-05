@@ -247,6 +247,9 @@ class AskResponse(BaseModel):
     gaps: list[str]
     retrieval_mode: Literal["hybrid", "lexical_only"]
     latency_ms: int
+    answer: str = ""                                    # plain-language reply; the claims are its evidence
+    memory_scope: Literal["full_text", "overview"] = "overview"   # full_text: every document was read in full
+    documents_read: int = 0
 
 
 # ---------- memory

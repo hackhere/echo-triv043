@@ -81,6 +81,9 @@ export interface AskResponse {
   run_id: string; status: AnswerStatus; standalone_question: string;
   claims: Claim[]; sources: Source[]; gaps: string[];
   retrieval_mode: 'hybrid' | 'lexical_only'; latency_ms: number;
+  answer?: string;                       // plain-language reply (1-4 sentences); the claims are its evidence. '' when not_found
+  memory_scope?: 'full_text' | 'overview';   // full_text: the model read every document in full
+  documents_read?: number;
 }
 
 // ---------- echo ----------

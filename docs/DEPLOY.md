@@ -51,4 +51,4 @@ The deployed app uses the same Supabase database as your laptop, so the seeded K
 - **Search is Postgres full-text plus trigram search**, with no separate vector database. It is fine for thousands of documents. The Ask "memory overview" lists only the newest 40 documents.
 - **Costs at demo size:**
   - Render free tier and Supabase free tier cost nothing.
-  - Adaption costs about 0.0008 credits per question and 0.0007 per upload. The whole project has used about 0.33 credits.
+  - Adaption costs about 0.0008 credits per question and 0.0007 per upload. The whole project has used about 0.4 credits.

@@ -73,6 +73,13 @@ Example error body: `error.provider_busy.json`.
 | 20 | `POST /api/connectors/import` | ✍️ | multipart: `file` (.eml, .vtt or .srt), `project`, `title?`, `source_date?` | `UploadResponse` (201); title, type and date come from the file | Upload form (file tab) |
 | 21 | `POST /api/connectors/imap/sync` | ✍️ | `{ project?: string, limit?: 1-5 }` | `{ folder, imported: [{ document_id, title, alerts }], skipped: [{ message, reason }] }` | "Sync mailbox" button |
 
+**Additive fields on `AskResponse` (backend, 5 Dec 2026).** All three are optional, so older clients are unaffected.
+- `answer`: a plain-language reply of 1 to 4 sentences, shown first in the chat. The `claims` stay the evidence: each one is quoted and checked. `answer` is `""` when the status is `not_found`.
+- `memory_scope`: `"full_text"` when the model read every document in full (memory under about 120,000 characters), otherwise `"overview"`.
+- `documents_read`: how many documents the model was given.
+
+The Ask chat can also add a file to memory. It calls `POST /api/auth/check` for the passcode, then endpoint 7 or 20, so no new endpoint was needed.
+
 ## 4. Types (copy into `frontend/src/api/types.ts`; also generated as [`contract/types.ts`](../contract/types.ts))
 
 ```ts

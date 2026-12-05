@@ -10,6 +10,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<script>/* theme before first paint: saved choice, else the system setting */
+(function () { var t; try { t = localStorage.getItem('echo-theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t); })();</script>
 <!-- bundle:head:end -->
 <link rel="stylesheet" href="css/echo.css">
 </head>
@@ -30,6 +34,7 @@
     </nav>
     <div class="top-r">
       <span class="sys" id="sys" title="Mock mode: every response comes from contract/examples"><i class="led"></i><span id="sysTxt">API OK · Mock</span></span>
+      <button class="theme-btn" id="themeBtn" type="button" data-act="theme" aria-label="Switch theme"></button>
       <div class="writer-wrap">
         <button class="writer" id="writerBtn" type="button" data-act="writer" aria-expanded="false" aria-controls="writerPop"></button>
         <form class="writer-pop" id="writerPop" hidden>
@@ -150,13 +155,14 @@
           <div class="ask-copy">
             <p class="eyebrow">Ask Echo</p>
             <h1>Ask what your organization remembers.</h1>
-            <p class="lede">Ask about a decision, a project, a person, a meeting or what memory holds. Every claim is quoted from a source in memory; when memory has nothing, Echo says so.</p>
+            <p class="lede">Ask anything about your team's decisions, projects, people, meetings and files. Echo reads everything in memory, answers in plain words and shows the exact quotes behind the answer. To add a file, attach it with the paperclip.</p>
             <div class="starters">
               <button class="starter" type="button" data-act="starter">Why did we choose PostgreSQL for tracking events?</button>
               <button class="starter live-only" type="button" data-act="starter">What meetings do we have notes from?</button>
               <button class="starter live-only" type="button" data-act="starter">Give me an overview of the Atlas project.</button>
               <button class="starter live-only" type="button" data-act="starter">Who is Priya Raman?</button>
               <button class="starter" type="button" data-act="starter">What is Kestrel Labs' parental leave policy?</button>
+              <button class="starter starter-add" type="button" data-act="attach"><i data-i="clip"></i>Add a file to memory</button>
             </div>
             <p class="mock-note">Mock mode: questions about PostgreSQL or tracking events return the answered example. Anything else returns Not found.</p>
           </div>
@@ -164,8 +170,11 @@
         </header>
         <div class="thread" id="thread" aria-live="polite"></div>
         <form class="composer" id="askForm">
+          <div class="att-row" id="attachRow" hidden></div>
+          <input type="file" id="askFile" accept=".pdf,.txt,.md,.markdown,.eml,.vtt,.srt" hidden>
+          <button class="attach" type="button" data-act="attach" aria-label="Attach a file to add to memory" title="Attach a file to add to memory (PDF, TXT, Markdown, .eml, .vtt, .srt)"><i data-i="clip"></i></button>
           <label class="sr" for="q">Your question</label>
-          <textarea id="q" rows="1" maxlength="500" placeholder="Ask about a decision, project, person, meeting or file"></textarea>
+          <textarea id="q" rows="1" maxlength="500" placeholder="Ask a question, or attach a file to add it"></textarea>
           <span class="qcount mono" id="qCount">0 / 500</span>
           <button class="send" id="askSend" type="submit" aria-label="Ask"><i data-i="send"></i></button>
         </form>

@@ -2,9 +2,14 @@
   "run_id": "run_0008",
   "status": "not_found",
   "standalone_question": "What is Kestrel Labs' parental leave policy?",
+  "answer": "",
   "claims": [],
   "sources": [],
-  "gaps": ["No document in memory mentions a parental leave policy."],
+  "gaps": [
+    "No document in memory mentions a parental leave policy."
+  ],
   "retrieval_mode": "hybrid",
-  "latency_ms": 1830
+  "latency_ms": 1830,
+  "memory_scope": "full_text",
+  "documents_read": 10
 }

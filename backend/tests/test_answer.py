@@ -42,6 +42,15 @@ def test_a_passage_only_accepts_quotes_from_its_own_text_and_summaries_never_cou
     assert answer._validate(bad, [PASSAGE, ov], {"D05": DOC}) == []
 
 
+def test_prompt_markers_copied_into_a_quote_are_ignored_but_the_text_must_still_match():
+    ov = answer.overview_source(ROW, full=True)
+    good = out(("Offline mode came later.", [("S1", "<<<Offline mode moves to after launch.>>>")]))
+    q = answer._validate(good, [ov], {"D05": DOC})[0]["evidence"][0]["quote"]
+    assert DOC[q["start"]:q["end"]] == "Offline mode moves to after launch."
+    bad = out(("Offline mode was cancelled.", [("S1", "<<<Offline mode is cancelled.>>>")]))
+    assert answer._validate(bad, [ov], {"D05": DOC}) == []
+
+
 def test_source_refs_written_into_a_claim_are_removed():
     ov = answer.overview_source(ROW)
     claims = answer._validate(out(("The May meeting (S1) set 15 August [S1, S2].", [("S1", "Target launch date for Atlas is 15 August.")])),
@@ -65,3 +74,31 @@ def test_prompt_lists_every_document_with_opening_items_and_their_status():
     assert "quote: <<<Target launch date for Atlas is 15 August.>>>" in prompt
     assert "SUPERSEDED on 2026-07-08 by D06" in prompt
     assert "Passages found by search: none." in answer.build_prompt("Who is Priya?", [], [ov], items, replaced)
+
+
+def test_small_memory_is_read_in_full_without_duplicate_passages():
+    items, replaced = answer.index_items([ROW])
+    ov = answer.overview_source(ROW, full=True)
+    prompt = answer.build_prompt("Who is Priya?", [], [ov], items, replaced)
+    assert "in full." in prompt and "full text:" in prompt and DOC in prompt
+    assert "Passages found by search" not in prompt and "opening lines:" not in prompt
+    assert answer.reads_in_full([ROW]) and not answer.reads_in_full([{**ROW, "source_text": "x" * (answer.FULL_MEMORY_CHARS + 1)}])
+
+
+def test_the_reply_comes_back_with_refs_removed_and_is_empty_when_nothing_is_found(monkeypatch):
+    calls = []
+    monkeypatch.setattr(answer.search, "search_chunks", lambda q, k: [])
+    monkeypatch.setattr(answer, "load_memory", lambda ids: [ROW])
+    monkeypatch.setattr(answer.memory, "record_gap", lambda q: calls.append(q))
+    monkeypatch.setattr(answer.db, "new_id", lambda p: "run_t")
+    monkeypatch.setattr(answer.db, "fetch_one", lambda *a: None)
+    reply = answer.AnswerOut(status="answered", answer="Atlas was set to launch on 15 August (S1).",
+                             claims=[{"text": "It was 15 August.", "evidence": [{"source": "S1", "quote": "Target launch date for Atlas is 15 August."}]}])
+    monkeypatch.setattr(answer.llm, "generate_json", lambda *a, **k: reply)
+    r = answer.answer_question("When does Atlas launch?")
+    assert r["answer"] == "Atlas was set to launch on 15 August." and r["memory_scope"] == "full_text" and r["documents_read"] == 1
+    assert r["sources"][0]["label"] == "superseded"
+    nothing = answer.AnswerOut(status="not_found", answer="Sorry.", gaps=["No such policy."])
+    monkeypatch.setattr(answer.llm, "generate_json", lambda *a, **k: nothing)
+    r = answer.answer_question("Parental leave?")
+    assert r["status"] == "not_found" and r["answer"] == "" and calls == ["Parental leave?"]

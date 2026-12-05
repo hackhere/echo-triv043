@@ -69,7 +69,7 @@ async function loadAll() {
   S.docs = docs.documents; S.stats = stats; S.alerts = alerts.alerts; S.gaps = gaps.gaps; S.topics = topics.topics;
   const done = S.reviews.filter(r => r.review_state !== 'pending' && r.live);
   S.reviews = reviews.reviews.map(r => ({ ...r, live: true })).concat(done.filter(d => !reviews.reviews.some(r => r.link_id === d.link_id)));
-  TOPIC = pickTopic(S.topics);
+  TOPIC = S.topics.find(t => t.topic_key === S.topicKey) || pickTopic(S.topics);   // keep the topic the user picked
   S.details = {};
   showUsage(); showConnectors();
 }
@@ -190,7 +190,10 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>',
   trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
-  retry: '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/>'
+  retry: '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  clip: '<path d="M20.5 11.5 12 20a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/>'
 };
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
@@ -206,7 +209,7 @@ const S = {
   fProject: '', fType: '', tab: 'new', upMode: 'paste',
   thread: [], sel: null, asking: false, busy: false,
   focusQuote: null, pendingScroll: null, view: 'library', docId: null, deleted: new Set(),
-  pass: '', gaps: clone(M.gaps.gaps), topics: [], loading: new Set()
+  pass: '', gaps: clone(M.gaps.gaps), topics: [], loading: new Set(), attach: null
 };
 const docById = id => S.docs.find(d => d.id === id) || null;
 function docTitle(id) {
@@ -219,7 +222,26 @@ function docTitle(id) {
   return id;
 }
 const docProject = id => (docById(id) || S.details[id] || {}).project || null;
-const topicHas = itemId => !!TOPIC && TOPIC.timeline.some(e => e.item.id === itemId);
+const allTopics = () => S.topics.length ? S.topics : (TOPIC ? [TOPIC] : []);   // mock mode has the one example topic
+const topicOf = itemId => allTopics().find(t => t.timeline.some(e => e.item.id === itemId)) || null;
+function selectTopic(key) {
+  const t = allTopics().find(x => x.topic_key === key);
+  if (t) { TOPIC = t; S.topicKey = key; }
+}
+
+/* ---------- theme (the head script sets it before first paint; this keeps the toggle in step) ---------- */
+const themeNow = () => document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+function paintThemeBtn() {
+  const b = $('#themeBtn'), next = themeNow() === 'light' ? 'dark' : 'light';
+  if (!b) return;
+  b.innerHTML = icon(next === 'light' ? 'sun' : 'moon');
+  b.setAttribute('aria-label', `Switch to ${next} theme`); b.title = `Switch to ${next} theme`;
+}
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem('echo-theme', t); } catch (e) { /* private window: the choice lasts for this visit */ }
+  paintThemeBtn();
+}
 
 /* ---------- Echo core ---------- */
 const coreHTML = () => `<div class="core" data-state="idle" aria-hidden="true"><div class="c-halo"></div><svg class="c-dial" viewBox="0 0 200 200"><circle class="ticks" cx="100" cy="100" r="98"/><circle class="arc" cx="100" cy="100" r="92"/></svg><div class="c-rings"><i></i><i></i><i></i></div><div class="c-body"></div><div class="c-rim"></div><div class="c-rim c-bloom"></div><div class="c-face"><i class="eye l"></i><i class="eye r"></i><i class="c-scan"></i><b class="c-glyph">“</b></div><div class="c-spec"></div></div>`;
@@ -255,8 +277,10 @@ function ribbons(cv) {
   function draw(t) {
     ctx.clearRect(0, 0, w, h); if (!w || !h) return;
     const g = ctx.createLinearGradient(0, 0, w, 0);
-    g.addColorStop(0, '#7fe3ff'); g.addColorStop(0.35, '#a98cff'); g.addColorStop(0.65, '#ff7cc6'); g.addColorStop(1, '#ffbd7a');
-    ctx.strokeStyle = g; ctx.lineWidth = 1; ctx.globalCompositeOperation = 'lighter';
+    const light = themeNow() === 'light';   // 'lighter' blending vanishes on a white page, so light mode draws deeper colours normally
+    const stops = light ? ['#0891b2', '#6b4fd3', '#c8307f', '#d26a00'] : ['#7fe3ff', '#a98cff', '#ff7cc6', '#ffbd7a'];
+    g.addColorStop(0, stops[0]); g.addColorStop(0.35, stops[1]); g.addColorStop(0.65, stops[2]); g.addColorStop(1, stops[3]);
+    ctx.strokeStyle = g; ctx.lineWidth = 1; ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
     for (let r = 0; r < 3; r++) {
       const base = h * (0.36 + r * 0.14), amp = h * (0.11 + r * 0.025), sp = 0.00018 * (1 + r * 0.35);
       for (let i = 0; i < 18; i++) {
@@ -291,6 +315,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 /* ---------- writer mode ---------- */
 function setWriter(on) {
   S.writer = on;
+  if (!on) S.pass = '';   // writer mode off means the passcode is no longer sent with requests
   const b = $('#writerBtn');
   b.classList.toggle('on', on);
   b.innerHTML = `${icon(on ? 'unlock' : 'lock')}<span class="wt">${on ? 'Writer mode on' : 'Writer mode off'}</span>`;
@@ -486,7 +511,8 @@ function alertCard(a, o = {}) {
     else acts.push('<span class="hint">Turn on writer mode to mark this useful or dismiss it.</span>');
   }
   acts.push('<span class="spacer"></span>');
-  if (topicHas(p.id)) acts.push(`<button class="btn-hud" type="button" data-act="history">${icon('clock')}Decision history</button>`);
+  const topic = topicOf(p.id);
+  if (topic) acts.push(`<button class="btn-hud" type="button" data-act="history" data-topic="${esc(topic.topic_key)}">${icon('clock')}Decision history</button>`);
   if (a.review_link_id) acts.push(`<button class="btn-hud" type="button" data-act="open-review" data-id="${esc(a.review_link_id)}">${icon('flag')}Open review</button>`);
   acts.push(`<a class="btn-hud" href="#doc-${esc(p.document_id)}" data-act="open-src" data-doc="${esc(p.document_id)}" data-quote="${esc(p.quote.text)}">${icon('doc')}Open source</a>`);
   const trigFoot = t.document_id
@@ -591,22 +617,41 @@ function renderGaps() {
   const more = S.gaps.length - GAPS_SHOWN;
   if (more > 0) $('#gapList').insertAdjacentHTML('beforeend', `<li class="gap-more"><button class="btn-ghost sm" type="button" data-act="gaps-all">${S.allGaps ? 'Show fewer' : `Show all ${S.gaps.length}`}</button></li>`);
 }
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 function renderHistory() {
   if (!TOPIC) { $('#history').innerHTML = '<header class="sec-h"><div><p class="eyebrow">Decision history</p><h2>No decision history yet</h2></div></header>'; return; }
   const titles = {}; TOPIC.timeline.forEach(e => { titles[e.item.id] = e.item.title; });
   const rv = {}; S.reviews.forEach(r => { rv[r.link_id] = r; });
-  const nodes = TOPIC.timeline.map(e => {
-    const it = e.item, st = it.memory_state, label = st !== 'none' ? MEM[st] : cap(it.approval_state);
+  // Oldest first, by the date each source was written (the effective date can be a future target, which misorders the story).
+  const when = it => it.source_date || it.effective_date || '';
+  const entries = TOPIC.timeline.map((e, i) => ({ e, i }))
+    .sort((a, b) => when(a.e.item).localeCompare(when(b.e.item)) || a.i - b.i).map(x => x.e);
+  const n = st => entries.filter(e => e.item.memory_state === st).length;
+  const sum = [plural(entries.length, 'entry', 'entries'), n('current') && `${n('current')} current`,
+    n('superseded') && `${n('superseded')} superseded`, n('pending_review') && `${n('pending_review')} pending review`].filter(Boolean).join(' · ');
+  const nodes = entries.map(e => {
+    const it = e.item, st = it.memory_state, stCls = st === 'none' ? it.approval_state : st;
+    const label = st !== 'none' ? MEM[st] : cap(it.approval_state);
+    const eff = it.effective_date && it.effective_date !== when(it) ? `<span class="tl-eff">Effective ${fmtDate(it.effective_date)}</span>` : '';
     const links = e.links.map(l => {
       const out = l.src_item_id === it.id, otherId = out ? l.dst_item_id : l.src_item_id;
       const r = rv[l.id], rs = r ? r.review_state : l.review_state, who = r && r.reviewer ? r.reviewer : l.reviewer;
-      return `<li><span class="rel">${esc((out ? REL_OUT : REL_IN)[l.relation] || l.relation)}</span> ${esc(titles[otherId] || otherId)}<br><span class="state ${esc(rs)}">${esc(RS[rs] || rs)}${who && rs === 'confirmed' ? ' · ' + esc(who) : ''}</span></li>`;
+      return `<li><span class="rel">${esc((out ? REL_OUT : REL_IN)[l.relation] || l.relation)}</span><span class="tl-other">${esc(titles[otherId] || otherId)}</span><span class="state ${esc(rs)}">${esc(RS[rs] || rs)}${who && rs === 'confirmed' ? ' · ' + esc(who) : ''}</span></li>`;
     }).join('');
-    const stCls = st === 'none' ? it.approval_state : st;
-    return `<li class="st-${esc(st)}"><span class="dot" aria-hidden="true"></span><p class="tl-date">${fmtDate(it.effective_date || it.source_date)}</p><span class="state ${esc(stCls)}">${esc(label)}</span>
-      <h3>${esc(it.title)}</h3><p class="tl-stmt">${esc(it.statement)}</p><a class="tl-src" href="#doc-${esc(it.document_id)}">${esc(it.document_id)} · ${esc(it.document_title)}</a>${links ? `<ul class="tl-links">${links}</ul>` : ''}</li>`;
+    return `<li class="tl-e st-${esc(st)}">
+      <div class="tl-when"><time datetime="${esc(when(it))}">${fmtDate(when(it))}</time>${eff}</div>
+      <span class="dot" aria-hidden="true"></span>
+      <article class="tl-card">
+        <header class="tl-top"><span class="state ${esc(stCls)}">${esc(label)}</span><a class="tl-src" href="#doc-${esc(it.document_id)}" title="${esc(it.document_id)} · ${esc(it.document_title)}">${icon('doc')}<span>${esc(it.document_title)}</span></a></header>
+        <h3>${esc(it.title)}</h3><p class="tl-stmt">${esc(it.statement)}</p>${links ? `<ul class="tl-links">${links}</ul>` : ''}
+      </article></li>`;
   }).join('');
-  $('#history').innerHTML = `<header class="sec-h"><div><p class="eyebrow">Decision history</p><h2>${esc(TOPIC.label)}</h2></div><p class="sec-note">Topic <code>${esc(TOPIC.topic_key)}</code> in ${esc(TOPIC.project || 'all projects')}. Memory states come from the server. Echo never decides on its own that a newer document replaces a decision.</p></header><ol class="tl">${nodes}</ol>`;
+  const topics = allTopics().slice().sort((a, b) => a.label.localeCompare(b.label));
+  const pick = topics.length > 1 ? `<select class="fsel" id="topicSel" aria-label="Choose a topic">${topics.map(t =>
+    `<option value="${esc(t.topic_key)}"${t.topic_key === TOPIC.topic_key ? ' selected' : ''}>${esc(t.label)} (${t.timeline.length})</option>`).join('')}</select>` : '';
+  $('#history').innerHTML = `<header class="sec-h"><div><p class="eyebrow">Decision history</p><h2>${esc(TOPIC.label)}</h2></div>
+    <p class="sec-note">Oldest first, by the date each source was written. Only a person can mark a decision as replaced; Echo never does it on its own.</p></header>
+    <div class="tl-bar">${pick}<p class="tl-sum">${esc(TOPIC.project || 'All projects')} · ${sum}</p></div><ol class="tl">${nodes}</ol>`;
 }
 async function submitDraft(e) {
   e.preventDefault();
@@ -640,8 +685,8 @@ function renderThread() {
   $('#askHead').classList.toggle('compact', has);
   $('#newConv').hidden = !has;
   $('#thread').innerHTML = S.thread.map((t, i) => t.role === 'user'
-    ? `<div class="turn-q"><span class="who">You</span><p>${esc(t.q)}</p></div>`
-    : answerHTML(t, i)).join('') +
+    ? `<div class="turn-q"><span class="who">You</span><p>${esc(t.q)}</p>${t.file ? `<span class="att">${icon('clip')}${esc(t.file.name)} · ${fmtSize(t.file.size)}</span>` : ''}</div>`
+    : t.role === 'action' ? actionHTML(t, i) : answerHTML(t, i)).join('') +
     (S.asking ? '<div class="answer"><p class="hud"><span class="st">Searching memory</span></p><div class="scanner" aria-hidden="true"><i></i></div></div>' : '');
   tickRetry();
 }
@@ -651,19 +696,23 @@ function answerHTML(t, i) {
       <button class="btn-hud" type="button" data-act="retry" data-i="${i}" data-until="${t.until}">${icon('retry')}Retry<span class="retry-n"></span></button></div>`;
   }
   const r = t.res;
-  const hud = `<p class="hud"><span class="st">${ANSWER[r.status] || cap(r.status)}</span><span>${r.retrieval_mode === 'hybrid' ? 'Hybrid search' : 'Keyword search only'}</span><span>${secs(r.latency_ms)}</span><span>${esc(r.run_id)}</span></p>`;
+  const read = r.documents_read ? (r.memory_scope === 'full_text' ? `Read all ${r.documents_read} documents` : `Checked ${r.documents_read} documents`) : '';
+  const hud = `<p class="hud" title="Run ${esc(r.run_id)}"><span class="st">${ANSWER[r.status] || cap(r.status)}</span>${read ? `<span>${read}</span>` : ''}<span>${secs(r.latency_ms)}</span></p>`;
   const gaps = r.gaps.length ? `<ul class="gapl">${r.gaps.map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : '';
   if (r.status === 'not_found') {
-    return `<div class="answer nf">${hud}<h3>Not found in memory.</h3>${gaps}<p class="hint" style="margin-top:12px">Echo only answers from documents in memory. Questions like this are listed under Unanswered questions on the Echo page.</p></div>`;
+    return `<div class="answer nf">${hud}<h3>Memory doesn't have this yet.</h3>${gaps}<p class="hint" style="margin-top:12px">Echo only answers from what is in memory, so it won't guess. If you have a document that covers this, attach it with the paperclip below to add it. The question is also listed under Unanswered questions on the Echo page.</p></div>`;
   }
-  const lexical = r.retrieval_mode === 'lexical_only' ? '<p class="hint">Semantic search was unavailable, so this answer uses keyword search only.</p>' : '';
-  const sq = r.standalone_question && norm(r.standalone_question) !== norm(t.q) ? `<p class="sq"><span class="mono">Searched as</span>${esc(r.standalone_question)}</p>` : '';
-  const claims = r.claims.map((c, ci) => {
+  const sq = r.standalone_question && norm(r.standalone_question) !== norm(t.q) ? `<p class="sq"><span class="mono">Understood as</span>${esc(r.standalone_question)}</p>` : '';
+  const reply = r.answer ? `<p class="reply">${esc(r.answer)}</p>` : '';
+  const open = !r.answer || t.open;   // with a written answer, the point-by-point evidence is one click away
+  const claims = open ? `<ol class="claims">${r.claims.map((c, ci) => {
     const sel = S.sel && S.sel.t === i && S.sel.ci === ci;
     return `<li class="claim${sel ? ' sel' : ''}">${esc(c.text)}${c.evidence.map(e => `<button class="chip" type="button" data-act="src" data-t="${i}" data-ci="${ci}" data-ref="${esc(e.ref)}" aria-pressed="${!!(sel && S.sel.ref === e.ref)}" aria-label="Show source ${esc(e.ref)}">${esc(e.ref)}</button>`).join('')}</li>`;
-  }).join('');
+  }).join('')}</ol>` : '';
+  const n = r.claims.length;
+  const toggle = r.answer ? `<button class="pts-toggle" type="button" data-act="pts" data-i="${i}" aria-expanded="${open}">${open ? '− Hide the evidence' : `+ Show the evidence: ${n} quoted point${n === 1 ? '' : 's'}`}</button>` : '';
   const srcs = r.sources.map(s => `<button class="src-btn" type="button" data-act="src" data-t="${i}" data-ref="${esc(s.ref)}"><span class="chip as">${esc(s.ref)}</span>${esc(s.document_title)}${s.label ? `<span class="state ${esc(s.label)}">${esc(SRC_LABEL[s.label] || s.label)}</span>` : ''}</button>`).join('');
-  return `<article class="answer st-${esc(r.status)}">${hud}${sq}${lexical}<ol class="claims">${claims}</ol>${gaps}<div class="srcs">${srcs}</div></article>`;
+  return `<article class="answer st-${esc(r.status)}">${hud}${sq}${reply}${toggle}${claims}${gaps}<div class="srcs"><span class="srcs-h">Sources</span>${srcs}</div></article>`;
 }
 function renderEvidence() {
   const el = $('#evidence');
@@ -702,8 +751,8 @@ async function ask(raw) {
   $('#q').value = ''; updateQCount(); growQ(); $('#askSend').disabled = true;
   renderThread(); setCore('working');
   if (LIVE) {
-    const history = S.thread.slice(0, -1).slice(-6)
-      .map(t => t.role === 'user' ? { role: 'user', content: t.q } : { role: 'assistant', content: t.res ? t.res.claims.map(c => c.text).join(' ') : '' })
+    const history = S.thread.slice(0, -1).filter(t => t.role !== 'action' && !t.file).slice(-6)
+      .map(t => t.role === 'user' ? { role: 'user', content: t.q } : { role: 'assistant', content: t.res ? (t.res.answer || t.res.claims.map(c => c.text).join(' ')) : '' })
       .filter(t => t.content);
     try {
       const res = await api('POST', '/ask', { question: q, history });
@@ -743,6 +792,7 @@ function tickRetry() {
     b.disabled = left > 0;
     $('.retry-n', b).textContent = left > 0 ? ` in ${left} s` : '';
   });
+  $$('[data-since]').forEach(el => { el.textContent = `${Math.floor((Date.now() - Number(el.dataset.since)) / 1000)} s`; });
 }
 setInterval(tickRetry, 1000);
 function retryAsk(i) {
@@ -750,6 +800,211 @@ function retryAsk(i) {
   S.thread.splice(i - 1, 2);
   if (S.sel && S.sel.t >= i - 1) S.sel = null;
   ask(t.q);
+}
+
+/* ---------- chat actions: turn on writer mode and add files to memory from the Ask chat ----------
+   A file attached in the composer becomes an "upload" card in the thread. Without writer mode the card
+   first asks for the passcode (checked by POST /api/auth/check, kept in memory for this tab only and never
+   put in the thread). Then it shows the suggested title, type and project, and uploads through the same
+   endpoints as the Library form. A question typed with the file is answered once the file is in memory. */
+const CHAT_FILE = /\.(pdf|txt|md|markdown|eml|vtt|srt)$/i;
+const SAYS_WRITER_ON = /^(please\s+)?(turn on|switch on|enable|unlock|activate|start|enter|go into)\b.{0,20}\b(writ(er|e|ing)|edit(ing)?)\b.{0,12}$|^(writer|write) mode( on)?\W*$/i;
+const SAYS_WRITER_OFF = /^(please\s+)?(turn off|switch off|disable|lock|exit|leave|stop)\b.{0,20}\b(writ(er|e|ing)|edit(ing)?)\b.{0,12}$/i;
+const SAYS_PUSH = /\b(add|upload|push|save|store|import|ingest|put)\b/i;
+const IS_QUESTION = /\?\s*$|^(what|why|how|who|when|where|which|does|do|did|is|are|was|can|could|should|summari[sz]e|explain|tell me|list|compare)\b/i;
+const fmtSize = b => b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+const isConnectorFile = name => CONNECTOR_FILE.test(name);
+function projectChoices() {
+  return Array.from(new Set(['Atlas', 'Beacon', 'Comet', 'Platform', 'Sales', 'All'].concat(S.stats.projects || []))).sort();
+}
+function guessType(name) {
+  const ext = (name.match(/\.(\w+)$/) || [])[1] || '';
+  return { eml: 'email', vtt: 'meeting', srt: 'meeting', pdf: 'report' }[ext.toLowerCase()] || 'note';
+}
+function guessProject(text) {
+  const hit = projectChoices().filter(p => p !== 'All').find(p => new RegExp(`\\b${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text));
+  return hit || (/\b(company|everyone|all[- ]hands|company-wide)\b/i.test(text) ? 'All' : '');
+}
+function titleFrom(name) {
+  const t = name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : name;
+}
+async function unlock(pass) {   // shared by the top-bar passcode box and the chat; returns an error message or ''
+  if (!pass) return 'Enter the passcode.';
+  if (LIVE) {
+    try { await api('POST', '/auth/check', { passcode: pass }); }
+    catch (err) { return err.code === 'unauthorized' ? 'That passcode is not correct.' : err.message; }
+    S.pass = pass;   // kept in memory for this tab only, never stored
+  }
+  setWriter(true);
+  return '';
+}
+function renderAttach() {
+  const f = S.attach, row = $('#attachRow');
+  row.hidden = !f;
+  row.innerHTML = f ? `<span class="att-chip">${icon('doc')}<span class="att-name">${esc(f.name)}</span><span class="dim">${fmtSize(f.size)}</span><button type="button" data-act="detach" aria-label="Remove ${esc(f.name)}">${icon('x')}</button></span>
+    <span class="hint">Press send to add it to memory. Type a question too and Echo answers it once the file is in.</span>` : '';
+  $('#askSend').setAttribute('aria-label', f ? 'Send' : 'Ask');
+}
+function attachFile(file) {
+  if (!file) return;
+  const err = !CHAT_FILE.test(file.name) ? 'Use a PDF, TXT, Markdown, .eml, .vtt or .srt file.'
+    : file.size > 5 * 1024 * 1024 ? 'This file is larger than 5 MB.' : '';
+  $('#askErr').textContent = err;
+  if (err) return;
+  S.attach = file; renderAttach(); $('#q').focus();
+}
+function pushNote(html) { S.thread.push({ role: 'action', kind: 'note', html }); }
+function showLatest() {
+  renderThread();
+  const last = $('#thread').lastElementChild; if (last) last.scrollIntoView({ behavior: smooth, block: 'nearest' });
+  const first = last && last.querySelector('input:not([type=hidden]),select');
+  if (first) first.focus({ preventScroll: true });
+}
+function send() {   // the composer: a file to add, a writer-mode request, or a question
+  const text = $('#q').value.trim(), file = S.attach;
+  if (S.asking || S.busy) return;
+  if (file) {
+    S.attach = null; renderAttach(); $('#q').value = ''; updateQCount(); growQ();
+    S.thread.push({ role: 'user', q: text || 'Add this file to memory.', file: { name: file.name, size: file.size } });
+    // "Add this to Comet. When do the exports run now?" -> the question part is answered after the upload
+    const followQ = text.split(/(?<=[.!?])\s+/).map(s => s.trim())
+      .filter(s => IS_QUESTION.test(s) && !/^(please\s+)?(add|upload|push|save|store|import|put)\b/i.test(s)).join(' ') || null;
+    const form = { title: isConnectorFile(file.name) ? '' : titleFrom(file.name), type: guessType(file.name),
+                   project: guessProject(`${text} ${file.name}`), date: '' };
+    const t = { role: 'action', kind: 'upload', file, form, followQ, auto: SAYS_PUSH.test(text) && !!form.project,
+                state: S.writer ? 'confirm' : 'pass' };
+    S.thread.push(t);
+    if (t.state === 'confirm' && t.auto) { chatUpload(S.thread.length - 1); return; }
+    showLatest(); return;
+  }
+  if (!text) return;
+  if (text.length <= 60 && SAYS_WRITER_OFF.test(text)) {
+    $('#q').value = ''; updateQCount();
+    S.thread.push({ role: 'user', q: text });
+    if (S.writer) { setWriter(false); toast('Writer mode off'); }
+    pushNote('Writer mode is off. Reading and asking still work; adding files needs the passcode again.');
+    showLatest(); return;
+  }
+  if (text.length <= 60 && SAYS_WRITER_ON.test(text)) {
+    $('#q').value = ''; updateQCount();
+    S.thread.push({ role: 'user', q: text });
+    S.thread.push({ role: 'action', kind: 'writer', state: S.writer ? 'done' : 'pass' });
+    showLatest(); return;
+  }
+  if (text.length <= 80 && SAYS_PUSH.test(text) && /\b(file|document|doc|pdf|email|transcript|this|it)\b/i.test(text) && !IS_QUESTION.test(text)) {
+    $('#q').value = ''; updateQCount();
+    S.thread.push({ role: 'user', q: text });
+    pushNote(`Attach the file first: use the paperclip next to the message box, or drop the file on it. Then press send and I'll add it.<div class="row chat-row"><button class="btn-hud" type="button" data-act="attach">${icon('clip')}Choose a file</button></div>`);
+    showLatest(); return;
+  }
+  ask(text);
+}
+function passFormHTML(t, i, why) {
+  return `<p>${why}</p><form class="chat-form" data-form="pass" data-i="${i}">
+    <div class="chat-pass"><label class="sr" for="cp-${i}">Writer passcode</label><input id="cp-${i}" type="password" autocomplete="off" placeholder="Writer passcode">
+    <button class="btn-primary sm" type="submit">${icon('unlock')}Turn on writer mode</button>
+    <button class="btn-ghost sm" type="button" data-act="chat-cancel" data-i="${i}">Cancel</button></div>
+    <p class="form-err" role="alert">${esc(t.passErr || '')}</p></form>`;
+}
+function uploadFormHTML(t, i) {
+  const f = t.form, conn = isConnectorFile(t.file.name);
+  const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
+  const projects = `<option value="">Choose</option>${projectChoices().map(p => opt(p, projName(p), f.project)).join('')}`;
+  const types = Object.keys(TYPE_LABEL).map(k => opt(k, TYPE_LABEL[k], f.type)).join('');
+  return `<p>I'll read <b>${esc(t.file.name)}</b>, save it and check it against memory. Check the details, then add it.</p>
+    <form class="chat-form" data-form="upload" data-i="${i}">
+      <div class="two">
+        <div><label for="cu-t-${i}">Title${conn ? ' <span class="opt">optional, read from the file</span>' : ''}</label><input id="cu-t-${i}" type="text" maxlength="200" data-f="title" value="${esc(f.title)}"></div>
+        <div><label for="cu-p-${i}">Project</label><select id="cu-p-${i}" data-f="project">${projects}</select></div>
+      </div>
+      <div class="two">
+        ${conn ? '' : `<div><label for="cu-y-${i}">Type</label><select id="cu-y-${i}" data-f="type">${types}</select></div>`}
+        <div><label for="cu-d-${i}">Date <span class="opt">optional</span></label><input id="cu-d-${i}" type="date" data-f="date" value="${esc(f.date)}"></div>
+      </div>
+      <p class="form-err" role="alert">${t.err || ''}</p>
+      <div class="row"><button class="btn-primary sm" type="submit">${icon('upload')}Add to memory</button><button class="btn-ghost sm" type="button" data-act="chat-cancel" data-i="${i}">Cancel</button></div>
+    </form>`;
+}
+function uploadDoneHTML(t) {
+  const r = t.result, d = r.document, n = r.alerts.length;
+  const echoes = n ? `<ul class="chat-echoes">${r.alerts.map(a => `<li><span class="k">${esc((KIND[a.kind] || {}).label || cap(a.kind))}</span>${esc(a.prior.title)} <span class="dim">· ${esc(a.prior.document_title)}</span></li>`).join('')}</ul>` : '';
+  const warn = (r.warnings || []).length ? `<ul class="gapl">${r.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '';
+  return `<h3>${esc(d.title)}</h3>
+    <p>Saved in ${esc(projName(d.project))}. Echo recorded ${d.item_count} fact${d.item_count === 1 ? '' : 's'} from it${n ? ` and found ${n} related thing${n === 1 ? '' : 's'} your team already knows:` : '. Nothing related was found in memory.'}</p>
+    ${echoes}${warn}
+    <div class="row chat-row"><a class="btn-hud" href="#doc-${esc(d.id)}">${icon('doc')}Open document</a>${n ? `<a class="btn-hud" href="#echo">${icon('bulb')}See the echoes</a>` : ''}
+    <button class="btn-hud" type="button" data-act="ask-q" data-q="${esc(`What does “${d.title}” say?`)}">${icon('search')}Ask about it</button></div>`;
+}
+function actionHTML(t, i) {
+  if (t.kind === 'note') return `<div class="answer act"><p class="hud"><span class="st">Echo</span></p><p class="note-p">${t.html}</p></div>`;
+  if (t.kind === 'writer') {
+    const body = t.state === 'pass' ? passFormHTML(t, i, 'Enter the writer passcode to turn on writer mode. It lets you add files, delete documents and confirm reviews.')
+      : t.state === 'cancel' ? '<p class="note-p">Cancelled. Writer mode stays off.</p>'
+      : '<p class="note-p">Writer mode is on. Attach a file with the paperclip and I can add it to memory.</p>';
+    return `<div class="answer act"><p class="hud"><span class="st">Writer mode</span></p>${body}</div>`;
+  }
+  const head = { pass: 'Add to memory · writer mode needed', confirm: 'Add to memory', working: 'Adding to memory', done: 'Added to memory', cancel: 'Not added', mock: 'Mock mode' }[t.state] || 'Add to memory';
+  let body = '';
+  if (t.state === 'pass') body = passFormHTML(t, i, `Adding <b>${esc(t.file.name)}</b> to memory needs writer mode. Enter the writer passcode to turn it on.`);
+  else if (t.state === 'confirm') body = uploadFormHTML(t, i);
+  else if (t.state === 'working') body = `<p>Reading <b>${esc(t.file.name)}</b>, pulling out decisions, problems, fixes and lessons, then checking them against memory. This usually takes 15 to 25 seconds. <span class="mono dim" data-since="${t.t0}"></span></p><div class="scanner" aria-hidden="true"><i></i></div>`;
+  else if (t.state === 'done') body = uploadDoneHTML(t);
+  else if (t.state === 'mock') body = `<p class="note-p">Mock mode has no server, so nothing was saved. With the live API, “${esc(t.form.title || t.file.name)}” would be read, saved and checked against memory here.</p>`;
+  else body = '<p class="note-p">Cancelled. Nothing was added.</p>';
+  return `<div class="answer act${t.state === 'done' ? ' ok' : ''}"><p class="hud"><span class="st">${head}</span></p>${body}</div>`;
+}
+async function chatUnlock(i, form) {
+  const t = S.thread[i]; if (!t) return;
+  const input = $('input[type=password]', form), btn = $('button[type=submit]', form);
+  btn.disabled = true;
+  const err = await unlock(input.value.trim());
+  input.value = '';
+  if (err) { t.passErr = err; btn.disabled = false; renderThread(); const again = $(`#cp-${i}`); if (again) again.focus(); return; }
+  t.passErr = ''; toast('Writer mode on');
+  if (t.kind === 'writer') { t.state = 'done'; renderThread(); return; }
+  t.state = 'confirm';
+  if (t.auto) { chatUpload(i); return; }
+  showLatest();
+}
+async function chatUpload(i) {
+  const t = S.thread[i]; if (!t || S.busy) return;
+  const f = t.form, conn = isConnectorFile(t.file.name), errs = [];
+  if (!f.title.trim() && !conn) errs.push('Add a title.');
+  if (!f.project) errs.push('Choose a project.');
+  if (!conn && !f.type) errs.push('Choose a type.');
+  if (errs.length) { t.err = esc(errs.join(' ')); t.state = 'confirm'; showLatest(); return; }
+  if (!S.writer) { t.state = 'pass'; showLatest(); return; }
+  t.err = ''; t.state = 'working'; t.t0 = Date.now(); S.busy = true;
+  $('#askSend').disabled = true; showLatest(); setCore('working');
+  if (!LIVE) {
+    await wait(reduce ? 300 : 2000);
+    S.busy = false; $('#askSend').disabled = false;
+    t.state = 'mock'; renderThread(); setCore('quiet'); return;
+  }
+  const fd = new FormData();
+  if (f.title.trim()) fd.append('title', f.title.trim());
+  if (!conn) fd.append('source_type', f.type);
+  fd.append('project', f.project);
+  if (f.date) fd.append('source_date', f.date);
+  fd.append('file', t.file);
+  try {
+    const r = await api('POST', conn ? '/connectors/import' : '/documents', fd, { form: true, timeout: 180000 });
+    t.result = r; t.state = 'done'; S.newDocId = r.document.id;
+    await loadAll().catch(() => {});
+    S.details[r.document.id] = r.document;
+    renderStats(); renderDocs();
+    setCore(r.alerts.length ? 'found' : 'quiet');
+  } catch (e) {
+    setCore('error');
+    const existing = e.code === 'duplicate' && e.details && e.details.existing_document_id;
+    if (e.code === 'unauthorized') { setWriter(false); t.state = 'pass'; t.passErr = 'The passcode was not accepted. Enter it again.'; }
+    else { t.state = 'confirm'; t.err = existing ? `This file is already in memory as <a href="#doc-${esc(existing)}">${esc(existing)}</a>.` : esc(e.message); }
+  } finally {
+    S.busy = false; $('#askSend').disabled = false;
+  }
+  showLatest();
+  if (t.state === 'done' && t.followQ) ask(t.followQ);
 }
 
 /* ---------- Document ---------- */
@@ -776,7 +1031,7 @@ function itemHTML(it) {
   if (it.scope) rows.push(['Scope', esc(it.scope)]);
   if (it.people && it.people.length) rows.push(['People', esc(it.people.join(', '))]);
   if (it.effective_date) rows.push(['Effective', fmtDate(it.effective_date)]);
-  const hist = it.topic_key && TOPIC && it.topic_key === TOPIC.topic_key ? `<button class="btn-hud" type="button" data-act="history">${icon('clock')}Decision history</button>` : '';
+  const hist = it.topic_key && allTopics().some(t => t.topic_key === it.topic_key) ? `<button class="btn-hud" type="button" data-act="history" data-topic="${esc(it.topic_key)}">${icon('clock')}Decision history</button>` : '';
   return `<article class="item frame" id="it-${esc(it.id)}"><header class="item-h"><span class="tag">${esc(cap(it.type))}</span>${memChip(it.memory_state)}${apprChip(it.approval_state)}<span class="mono dim">${esc(it.id)}</span></header>
     <h3>${esc(it.title)}</h3><p>${esc(it.statement)}</p>${rows.length ? `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
     <button class="qbtn" type="button" data-act="jump" data-target="q-${esc(it.id)}"><span class="qt">${esc(it.quote.text)}</span><span class="go">${it.quote.locator ? esc(it.quote.locator) + ' · ' : ''}Show in source</span></button>${hist}</article>`;
@@ -913,13 +1168,19 @@ document.addEventListener('click', e => {
     case 'fproj': S.fProject = b.dataset.v; renderFilters(); renderDocs(); break;
     case 'useful': case 'dismiss': markAlert(b.dataset.id, act); break;
     case 'open-review': goScroll('echo', 'rv-' + b.dataset.id); break;
-    case 'history': goScroll('echo', 'history'); break;
+    case 'history': if (b.dataset.topic) { selectTopic(b.dataset.topic); renderHistory(); } goScroll('echo', 'history'); break;
+    case 'theme': setTheme(themeNow() === 'light' ? 'dark' : 'light'); break;
     case 'open-src': S.focusQuote = { doc: b.dataset.doc, text: b.dataset.quote || '' }; if (S.view === 'doc' && S.docId === b.dataset.doc) { e.preventDefault(); renderDoc(S.docId); } break;
     case 'tab': S.tab = b.dataset.tab; renderEcho(); break;
-    case 'starter': ask(b.textContent); break;
+    case 'starter': if (!S.attach) { $('#q').value = b.textContent; send(); } else ask(b.textContent); break;
     case 'src': selectSource(Number(b.dataset.t), b.dataset.ci, b.dataset.ref); break;
     case 'new-conv': S.thread = []; S.sel = null; renderThread(); renderEvidence(); setCore('idle'); $('#q').focus(); break;
     case 'gaps-all': S.allGaps = !S.allGaps; renderGaps(); break;
+    case 'attach': $('#askFile').click(); break;
+    case 'detach': S.attach = null; renderAttach(); $('#q').focus(); break;
+    case 'pts': { const t = S.thread[Number(b.dataset.i)]; if (t) { t.open = !t.open; renderThread(); } break; }
+    case 'chat-cancel': { const t = S.thread[Number(b.dataset.i)]; if (t && t.state !== 'working') { t.state = 'cancel'; renderThread(); } break; }
+    case 'ask-q': ask(b.dataset.q); break;
     case 'sync-mail': syncMailbox(b); break;
     case 'retry': retryAsk(Number(b.dataset.i)); break;
     case 'retry-echo':
@@ -948,18 +1209,35 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   if (e.target.id === 'fType') { S.fType = e.target.value; renderDocs(); }
   if (e.target.id === 'fProj') { S.fProject = e.target.value; renderDocs(); }
+  if (e.target.id === 'topicSel') { selectTopic(e.target.value); renderHistory(); $('#topicSel').focus(); }
+  if (e.target.id === 'askFile') { attachFile(e.target.files[0]); e.target.value = ''; }
 });
+// Chat card fields keep their values in the thread, so re-rendering the thread does not lose them.
+document.addEventListener('input', e => {
+  const el = e.target.closest('[data-f]'), form = el && el.closest('form[data-form="upload"]');
+  if (!form) return;
+  const t = S.thread[Number(form.dataset.i)]; if (t && t.form) t.form[el.dataset.f] = el.value;
+});
+document.addEventListener('submit', e => {
+  const form = e.target.closest('form[data-form]'); if (!form) return;
+  e.preventDefault();
+  const i = Number(form.dataset.i);
+  if (form.dataset.form === 'pass') chatUnlock(i, form);
+  if (form.dataset.form === 'upload') {
+    const t = S.thread[i];
+    if (t) $$('[data-f]', form).forEach(el => { t.form[el.dataset.f] = el.value; });
+    chatUpload(i);
+  }
+});
+['dragenter', 'dragover'].forEach(ev => $('#askForm').addEventListener(ev, e => { e.preventDefault(); $('#askForm').classList.add('drag'); }));
+['dragleave', 'drop'].forEach(ev => $('#askForm').addEventListener(ev, e => { e.preventDefault(); $('#askForm').classList.remove('drag'); }));
+$('#askForm').addEventListener('drop', e => { attachFile(e.dataTransfer && e.dataTransfer.files[0]); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#writerPop').hidden) { closePop(); $('#writerBtn').focus(); } });
 $('#writerPop').addEventListener('submit', async e => {
   e.preventDefault();
-  const pass = $('#pass').value.trim();
-  if (!pass) { $('#passErr').textContent = 'Enter the passcode.'; return; }
-  if (LIVE) {
-    try { await api('POST', '/auth/check', { passcode: pass }); }
-    catch (err) { $('#passErr').textContent = err.code === 'unauthorized' ? 'That passcode is not correct.' : err.message; return; }
-    S.pass = pass;   // kept in memory for this tab only, never stored
-  }
-  $('#pass').value = ''; closePop(); setWriter(true); toast('Writer mode on');
+  const err = await unlock($('#pass').value.trim());
+  if (err) { $('#passErr').textContent = err; return; }
+  $('#pass').value = ''; closePop(); toast('Writer mode on');
 });
 $('#upForm').addEventListener('submit', submitUpload);
 $('#upText').addEventListener('input', updateUpCount);
@@ -974,7 +1252,7 @@ drop.addEventListener('drop', e => {
     $('#upFile').dispatchEvent(new Event('change'));
   }
 });
-$('#askForm').addEventListener('submit', e => { e.preventDefault(); ask($('#q').value); });
+$('#askForm').addEventListener('submit', e => { e.preventDefault(); send(); });
 $('#q').addEventListener('input', () => { updateQCount(); growQ(); });
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#askForm').requestSubmit(); } });
 $('#draftForm').addEventListener('submit', submitDraft);
@@ -993,6 +1271,7 @@ function fillUploadOptions() {
   $('#upProject').innerHTML = '<option value="">Choose</option>' + projects.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
 }
 fillUploadOptions();
+paintThemeBtn();
 mountCores();
 setWriter(false);
 renderThread(); renderEvidence();

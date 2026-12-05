@@ -4,10 +4,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<script>/* theme before first paint: saved choice, else the system setting */
+(function () { var t; try { t = localStorage.getItem('echo-theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t); })();</script>
 <style>
-/* Echo UI prototype styles. Single dark look. Tokens first, then components by screen. */
+/* Echo UI prototype styles. Dark by default, with a light theme (data-theme=light). Tokens first, then components by screen. */
 /* Layout: full-bleed instrument grid behind a 1240px frame. Pills for things you press, square frames for things you read.
-   The only colour is the spectral rim of the Echo core and discovery moments; everything else is ink on void. Single dark look by design. */
+   The only colour is the spectral rim of the Echo core and discovery moments; everything else is ink on void. */
 :root{
   --void:#05060a; --deck:#0a0c12; --deck-2:#0f121a; --deck-3:#161a25;
   --line:rgba(200,214,255,.085); --line-2:rgba(200,214,255,.16); --line-3:rgba(200,214,255,.30);
@@ -16,6 +20,10 @@
   --spec-stops:#7fe3ff, #6f8bff 16%, #a98cff 32%, #ff7cc6 48%, #ffbd7a 62%, #ffe48a 72%, rgba(127,227,255,.12) 86%, #7fe3ff;
   --spec-line:linear-gradient(90deg,#7fe3ff,#a98cff,#ff7cc6,#ffbd7a);
   --holds:#72e2ab; --changed:#f4c46d; --conflict:#ff9090; --unknown:#a6aebb;
+  --glass:rgba(10,12,18,.55); --glass-2:rgba(15,18,26,.6); --well:rgba(5,6,10,.55); --tint:rgba(255,255,255,.03);
+  --frame-a:rgba(15,18,26,.86); --frame-b:rgba(10,12,18,.92); --card-a:#121621; --card-b:#0b0d14;
+  --bar-a:rgba(5,6,10,.94); --bar-b:rgba(5,6,10,.78); --composer:rgba(10,12,18,.9);
+  --quote:#e3e9f4; --shadow:rgba(0,0,0,.9); --grid:rgba(200,214,255,.026);
   --f-sans:"Geist",ui-sans-serif,system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
   --f-mono:"Geist Mono",ui-monospace,"SFMono-Regular","Cascadia Mono",Consolas,monospace;
   --frame:1240px; --r-frame:4px; --r-field:10px;
@@ -46,19 +54,19 @@ code{font:400 .9em var(--f-mono);color:var(--ink);background:var(--deck-3);paddi
     radial-gradient(55% 45% at 82% 4%,rgba(169,140,255,.11),transparent 70%),
     radial-gradient(45% 40% at 6% 0%,rgba(127,227,255,.07),transparent 70%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M60 55v10M55 60h10' stroke='rgba(200,214,255,0.09)' stroke-width='1'/%3E%3C/svg%3E") center top/120px 120px,
-    linear-gradient(to right,rgba(200,214,255,.026) 1px,transparent 1px) center top/120px 120px,
-    linear-gradient(to bottom,rgba(200,214,255,.026) 1px,transparent 1px) center top/120px 120px;
+    linear-gradient(to right,var(--grid) 1px,transparent 1px) center top/120px 120px,
+    linear-gradient(to bottom,var(--grid) 1px,transparent 1px) center top/120px 120px;
   -webkit-mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.45) 55%,rgba(0,0,0,.15));mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.45) 55%,rgba(0,0,0,.15))}
 
 /* ---------- top bar ---------- */
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;margin-left:calc(-1*var(--gut-l));margin-right:calc(-1*var(--gut-r));padding-left:var(--gut-l);padding-right:var(--gut-r);background:linear-gradient(to bottom,rgba(5,6,10,.94),rgba(5,6,10,.78));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;margin-left:calc(-1*var(--gut-l));margin-right:calc(-1*var(--gut-r));padding-left:var(--gut-l);padding-right:var(--gut-r);background:linear-gradient(to bottom,var(--bar-a),var(--bar-b));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .top-in{max-width:var(--frame);margin:0 auto;display:flex;align-items:center;gap:12px;min-height:68px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;flex:none}
 .brand .mark{width:28px;height:28px;color:var(--ink)}
 .brand .wm{font:600 15px/1 var(--f-sans);letter-spacing:.26em}
 .brand .org{font:500 11.5px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);padding-left:10px;border-left:1px solid var(--line-2)}
 .pills{display:flex;gap:6px;margin-inline:auto}
-.pills a{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid var(--line-2);background:rgba(15,18,26,.6);color:var(--ink-2);font-size:14.5px;text-decoration:none;transition:color .2s,border-color .2s}
+.pills a{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--glass-2);color:var(--ink-2);font-size:14.5px;text-decoration:none;transition:color .2s,border-color .2s}
 .pills a:hover{color:var(--ink);border-color:var(--line-3)}
 .pills a[aria-current=page]{color:var(--ink);border-color:transparent;background:linear-gradient(var(--deck-2),var(--deck-2)) padding-box,conic-gradient(from var(--a),var(--spec-stops)) border-box;animation:spin 9s linear infinite}
 .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--ink);color:var(--void);font:500 11.5px/1 var(--f-mono)}
@@ -67,10 +75,10 @@ code{font:400 .9em var(--f-mono);color:var(--ink);background:var(--deck-3);paddi
 .led{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--holds);color:var(--holds);box-shadow:0 0 8px currentColor;flex:none}
 .led.amber{background:var(--changed);color:var(--changed)} .led.red{background:var(--conflict);color:var(--conflict)}
 .writer-wrap{position:relative}
-.writer{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);background:rgba(15,18,26,.6);font-size:14px;color:var(--ink-2)}
+.writer{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--glass-2);font-size:14px;color:var(--ink-2)}
 .writer:hover{color:var(--ink);border-color:var(--line-3)}
 .writer.on{color:var(--ink);border-color:transparent;background:linear-gradient(var(--deck-2),var(--deck-2)) padding-box,conic-gradient(from var(--a),var(--spec-stops)) border-box;animation:spin 9s linear infinite}
-.writer-pop{position:absolute;right:0;top:calc(100% + 10px);width:280px;padding:18px;border:1px solid var(--line-2);border-radius:var(--r-frame);background:var(--deck-2);box-shadow:0 24px 60px -20px rgba(0,0,0,.9);display:grid;gap:10px;z-index:35}
+.writer-pop{position:absolute;right:0;top:calc(100% + 10px);width:280px;padding:18px;border:1px solid var(--line-2);border-radius:var(--r-frame);background:var(--deck-2);box-shadow:0 24px 60px -20px var(--shadow);display:grid;gap:10px;z-index:35}
 .writer-pop .note{font-size:12px;color:var(--ink-3);margin:0}
 .rail{position:fixed;right:max(18px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:5;display:none;flex-direction:column;align-items:center;gap:14px;font:500 11px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);pointer-events:none}
 .rail span:first-child,.rail span:last-child{writing-mode:vertical-rl}
@@ -98,14 +106,14 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 .btn-primary{border:0;background:var(--ink);color:var(--void);font-size:15px;font-weight:500;padding:12px 20px}
 .btn-primary:hover{box-shadow:0 0 0 4px rgba(143,220,255,.16),0 10px 34px -10px rgba(143,220,255,.55)}
 .btn-primary:disabled{opacity:.5;box-shadow:none}
-.btn-ghost{border:1px solid var(--line-2);background:rgba(10,12,18,.55);color:var(--ink);font-size:15px;padding:11px 18px}
+.btn-ghost{border:1px solid var(--line-2);background:var(--glass);color:var(--ink);font-size:15px;padding:11px 18px}
 .btn-ghost:hover{border-color:var(--line-3);background:var(--deck-2)}
 .btn-primary.sm,.btn-ghost.sm{font-size:14px;padding:8px 14px}
 .btn-hud{border:1px solid var(--line-2);background:transparent;color:var(--ink);font:500 14px/1 var(--f-sans);letter-spacing:0;padding:9px 15px}
 .btn-hud .ic{width:15px;height:15px}
 .btn-hud:hover{border-color:var(--line-3);background:var(--deck-2)}
 .btn-hud.danger{color:var(--conflict);border-color:rgba(255,144,144,.35)}
-.frame{position:relative;background:linear-gradient(180deg,rgba(15,18,26,.86),rgba(10,12,18,.92));border:1px solid var(--line);border-radius:var(--r-frame)}
+.frame{position:relative;background:linear-gradient(180deg,var(--frame-a),var(--frame-b));border:1px solid var(--line);border-radius:var(--r-frame)}
 .pad{padding:clamp(18px,2.6vw,26px)}
 .brk::before{content:"";position:absolute;inset:-6px;pointer-events:none;--c:var(--line-2);--s:10px;
   background:
@@ -207,7 +215,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 .up-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
 .up-meta{display:grid;gap:14px;align-content:start}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.drop{display:grid;place-items:center;align-content:center;gap:6px;min-height:236px;padding:24px;text-align:center;border:1px dashed var(--line-3);border-radius:6px;background:rgba(5,6,10,.5);cursor:pointer;font:400 15px/1.5 var(--f-sans);letter-spacing:0;text-transform:none;color:var(--ink-2)}
+.drop{display:grid;place-items:center;align-content:center;gap:6px;min-height:236px;padding:24px;text-align:center;border:1px dashed var(--line-3);border-radius:6px;background:var(--well);cursor:pointer;font:400 15px/1.5 var(--f-sans);letter-spacing:0;text-transform:none;color:var(--ink-2)}
 .drop .ic{width:26px;height:26px;color:var(--ice)}
 .drop b{color:var(--ink);font-weight:500}
 .drop.over{border-color:var(--ice);background:rgba(143,220,255,.06)}
@@ -255,7 +263,7 @@ form.busy{opacity:.55;pointer-events:none}
 .empty{padding:28px;color:var(--ink-2)}
 
 /* ---------- Echo card ---------- */
-.echo-card{position:relative;container-type:inline-size;overflow:hidden;padding:clamp(18px,3vw,30px);border:1px solid var(--line-2);border-radius:6px;background:linear-gradient(180deg,#121621 0%,#0b0d14 100%)}
+.echo-card{position:relative;container-type:inline-size;overflow:hidden;padding:clamp(18px,3vw,30px);border:1px solid var(--line-2);border-radius:6px;background:linear-gradient(180deg,var(--card-a) 0%,var(--card-b) 100%)}
 .echo-card::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent 2%,#7fe3ff 20%,#a98cff 40%,#ff7cc6 60%,#ffbd7a 80%,transparent 98%)}
 .ec-sweep{display:none}
 .echo-card.fresh .ec-sweep{display:block;position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 38%,rgba(143,220,255,.11) 50%,transparent 62%);transform:translateX(-100%);animation:sweep 1.8s .15s cubic-bezier(.2,.6,.2,1) forwards}
@@ -297,15 +305,15 @@ form.busy{opacity:.55;pointer-events:none}
 .conn-list .btn-hud{margin-left:4px}
 .ec-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @container (max-width:660px){.ec-grid{grid-template-columns:1fr}}
-.ec-part{min-width:0;padding:18px 20px;border:0;border-radius:6px;background:rgba(255,255,255,.025)}
+.ec-part{min-width:0;padding:18px 20px;border:0;border-radius:6px;background:var(--tint)}
 .ec-part h4{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px;font:500 12px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
 .ec-part h4 .n{color:var(--ink-3)}
 .ec-part h4>:last-child:not(.n){margin-left:auto}
 .ec-part>p{margin:0 0 14px;line-height:1.6}
 .ec-part>p:last-child{margin-bottom:0}
 .gen,.advice{padding:4px 9px;border:1px dashed var(--line-3);border-radius:999px;font:500 11px/1 var(--f-mono);letter-spacing:.1em;color:var(--ink-3)}
-.evidence{position:relative;margin:0 0 12px;padding:12px 16px 12px 18px;background:rgba(5,6,10,.6);border:0;border-left:2px solid transparent;border-image:linear-gradient(180deg,#7fe3ff,#a98cff) 1;border-radius:0}
-.evidence p{margin:0;font:400 15px/1.65 var(--f-sans);color:#e3e9f4}
+.evidence{position:relative;margin:0 0 12px;padding:12px 16px 12px 18px;background:var(--well);border:0;border-left:2px solid transparent;border-image:linear-gradient(180deg,#7fe3ff,#a98cff) 1;border-radius:0}
+.evidence p{margin:0;font:400 15px/1.65 var(--f-sans);color:var(--quote)}
 .evidence footer{margin-top:8px;font:400 12.5px/1.5 var(--f-sans);color:var(--ink-3)}
 .evidence footer a{color:var(--ink-2)}
 .ec-applies,.ec-check{margin-top:14px}
@@ -341,7 +349,7 @@ form.busy{opacity:.55;pointer-events:none}
 .ask-head.compact .lede,.ask-head.compact .starters,.ask-head.compact .mock-note{display:none}
 .newc{flex:none}
 .starters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
-.starter{padding:10px 16px;border:1px solid var(--line-2);border-radius:999px;background:rgba(10,12,18,.6);font-size:14.5px;text-align:left}
+.starter{padding:10px 16px;border:1px solid var(--line-2);border-radius:999px;background:var(--glass);font-size:14.5px;text-align:left}
 .starter:hover{border-color:rgba(143,220,255,.5);color:var(--ice)}
 .starter.live-only{display:none}
 body.live .starter.live-only{display:inline-block}
@@ -351,7 +359,7 @@ body.live .starter.live-only{display:inline-block}
 .turn-q{justify-self:end;max-width:82%;padding:12px 16px;border:1px solid var(--line-2);border-radius:16px 16px 4px 16px;background:var(--deck-2)}
 .turn-q p{margin:0}
 .who{display:block;margin-bottom:4px;font:500 11.5px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.answer{position:relative;padding:22px 24px;border:1px solid var(--line-2);border-radius:6px;background:linear-gradient(180deg,#10131c,#0a0c12)}
+.answer{position:relative;padding:22px 24px;border:1px solid var(--line-2);border-radius:6px;background:linear-gradient(180deg,var(--card-a),var(--card-b))}
 .answer::after{content:"";position:absolute;left:0;top:0;width:120px;height:1px;background:var(--spec-line)}
 .answer .hud{margin-bottom:14px}
 .answer .hud .st{color:var(--holds)}
@@ -373,7 +381,7 @@ body.live .starter.live-only{display:inline-block}
 .src-btn{display:inline-flex;align-items:center;gap:10px;padding:5px 12px 5px 5px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:13.5px;color:var(--ink-2);text-align:left}
 .src-btn:hover{border-color:var(--line-3);color:var(--ink)}
 .retry-n{font-variant-numeric:tabular-nums}
-.composer{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:5;display:flex;align-items:flex-end;gap:10px;padding:8px 8px 8px 18px;border:1px solid var(--line-2);border-radius:24px;background:rgba(10,12,18,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 24px 60px -24px rgba(0,0,0,.95)}
+.composer{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:5;display:flex;align-items:flex-end;gap:10px;padding:8px 8px 8px 18px;border:1px solid var(--line-2);border-radius:24px;background:var(--composer);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 24px 60px -24px var(--shadow)}
 .composer:focus-within{border-color:rgba(143,220,255,.5)}
 .composer textarea{flex:1;min-height:40px;max-height:160px;padding:9px 0;border:0;background:transparent;resize:none;font:400 16px/1.4 var(--f-sans)}
 .composer textarea:focus{box-shadow:none}
@@ -404,10 +412,10 @@ body.live .starter.live-only{display:inline-block}
 .count-pill{min-width:26px;padding:4px 8px;border-radius:999px;background:var(--changed);color:var(--void);font:500 12px/1 var(--f-mono);text-align:center}
 .count-pill.zero{background:var(--deck-3);color:var(--ink-3)}
 .rv-list{display:grid;gap:14px;margin-top:16px}
-.review{padding:16px;border:0;border-radius:6px;background:rgba(255,255,255,.03)}
+.review{padding:16px;border:0;border-radius:6px;background:var(--tint)}
 .rv-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font:500 11.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
 .rv-pair{display:grid;gap:8px;margin:14px 0}
-.rv-item{display:grid;gap:4px;padding:10px 12px;border:0;border-left:2px solid var(--line-3);border-radius:0 4px 4px 0;background:rgba(5,6,10,.55)}
+.rv-item{display:grid;gap:4px;padding:10px 12px;border:0;border-left:2px solid var(--line-3);border-radius:0 4px 4px 0;background:var(--well)}
 .rv-item.new{border-left-color:rgba(244,196,109,.7)}
 .rv-item .lb{font:500 11px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
 .rv-item b{font-weight:500;font-size:14.5px;line-height:1.4}
@@ -419,29 +427,54 @@ body.live .starter.live-only{display:inline-block}
 .rv-actions{display:grid;gap:8px;margin-top:4px}
 .rv-done{margin:0;font-size:13.5px;color:var(--ink-2)}
 .gap-list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
-.gap-list li{display:grid;gap:4px;padding:12px 14px;border:0;border-radius:6px;background:rgba(255,255,255,.03)}
+.gap-list li{display:grid;gap:4px;padding:12px 14px;border:0;border-radius:6px;background:var(--tint)}
 .gap-list b{font-weight:500;font-size:14.5px}
 .gap-list span{font:400 12px var(--f-mono);color:var(--ink-3)}
 .draft-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:start}
 .draft-grid form{display:grid;gap:12px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .draft-result{display:grid;gap:16px;min-width:0}
-.tl{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
-.tl::before{content:"";position:absolute;left:0;right:0;top:9px;height:1px;background:linear-gradient(90deg,var(--line-3),var(--line-2))}
-.tl>li{position:relative;padding-top:36px;min-width:0}
-.tl .dot{position:absolute;top:1px;left:0;width:17px;height:17px;border-radius:50%;border:1px solid var(--line-3);background:var(--void)}
-.tl .st-current .dot{border:0;background:conic-gradient(from var(--a),var(--spec-stops));box-shadow:0 0 18px rgba(143,220,255,.55);animation:spin 6s linear infinite}
+/* Decision history: one vertical timeline, oldest first. Date | rail dot | card. */
+.tl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:-6px 0 22px}
+.tl-bar .fsel{min-width:220px}
+.tl-sum{margin:0;font:500 12px/1.4 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.tl{position:relative;list-style:none;margin:0;padding:0;display:grid;gap:14px;max-width:940px}
+.tl::before{content:"";position:absolute;left:139px;top:14px;bottom:14px;width:1px;background:linear-gradient(var(--line-3),var(--line))}
+.tl-e{display:grid;grid-template-columns:116px 15px minmax(0,1fr);gap:0 17px;align-items:start}
+.tl-when{display:grid;gap:4px;padding-top:17px;text-align:right}
+.tl-when time{font:500 12.5px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.tl-eff{font:400 11.5px/1.3 var(--f-mono);color:var(--ink-3)}
+.tl .dot{position:relative;z-index:1;margin-top:17px;width:15px;height:15px;border-radius:50%;border:1px solid var(--line-3);background:var(--void)}
+.tl .st-current .dot{border:0;background:conic-gradient(from var(--a),var(--spec-stops));box-shadow:0 0 14px rgba(143,220,255,.45);animation:spin 6s linear infinite}
 .tl .st-superseded .dot{background:var(--deck-3)}
 .tl .st-pending_review .dot{border:1px dashed var(--changed)}
-.tl .st-none .dot{width:11px;height:11px;top:4px;left:3px;background:var(--ink-3);border:0}
-.tl-date{margin:0 0 8px;font:500 12px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
-.tl h3{margin:12px 0 6px;font:400 19px/1.3 var(--f-sans);letter-spacing:-.01em}
+.tl .st-none .dot{width:9px;height:9px;margin:20px 0 0 3px;background:var(--ink-3);border:0}
+.tl-card{min-width:0;padding:16px 20px;border:1px solid var(--line);border-radius:6px;background:var(--tint)}
+.tl .st-current .tl-card{border-color:var(--line-3)}
+.tl .st-pending_review .tl-card{border-style:dashed;border-color:color-mix(in srgb,var(--changed) 50%,transparent)}
+.tl .st-superseded .tl-card{background:transparent}
 .tl .st-superseded h3,.tl .st-superseded .tl-stmt{color:var(--ink-3)}
-.tl-stmt{margin:0 0 10px;font-size:14.5px;color:var(--ink-2)}
-.tl-src{font:400 12px/1.5 var(--f-mono);color:var(--ink-2)}
-.tl-links{list-style:none;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);display:grid;gap:8px;font-size:13.5px;color:var(--ink-2)}
-.tl-links .rel{font:500 11.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
-.tl-links .state{margin-top:4px}
+.tl-top{display:flex;align-items:center;gap:10px;min-width:0;margin-bottom:10px}
+.tl-src{display:inline-flex;align-items:center;gap:6px;min-width:0;margin-left:auto;font-size:13px;color:var(--ink-3);text-decoration:none}
+.tl-src span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-src .ic{width:14px;height:14px}
+.tl-src:hover{color:var(--ice)}
+.tl h3{margin:0 0 4px;font:500 17px/1.35 var(--f-sans);letter-spacing:-.005em}
+.tl-stmt{margin:0;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+.tl-links{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line);display:grid;gap:6px}
+.tl-links li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13.5px;line-height:1.4;color:var(--ink-2)}
+.tl-links .rel{flex:none;font:500 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.tl-other{min-width:0;color:var(--ink)}
+.tl-links .state{margin-left:auto;padding:3px 8px;font-size:10.5px}
+@media (max-width:640px){
+  .tl::before{left:7px}
+  .tl-e{grid-template-columns:15px minmax(0,1fr);gap:6px 14px}
+  .tl-when{grid-column:2;grid-row:1;display:flex;flex-wrap:wrap;gap:4px 10px;padding-top:0;text-align:left}
+  .tl .dot{grid-column:1;grid-row:1;margin-top:1px}
+  .tl .st-none .dot{margin:4px 0 0 3px}
+  .tl-card{grid-column:2}
+  .tl-links .state{margin-left:0}
+}
 
 /* ---------- Document ---------- */
 .back{display:inline-flex;align-items:center;gap:8px;margin-bottom:22px;font:500 12.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);text-decoration:none}
@@ -461,16 +494,16 @@ body.live .starter.live-only{display:inline-block}
 .item dt{font:500 11.5px/1.6 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
 .item dd{margin:0;color:var(--ink)}
 .item dd ul{margin:0;padding-left:18px}
-.qbtn{display:grid;gap:6px;width:100%;margin-bottom:12px;padding:12px 16px 12px 18px;border:0;border-left:2px solid transparent;border-image:linear-gradient(180deg,#7fe3ff,#a98cff) 1;border-radius:0;background:rgba(5,6,10,.6);text-align:left}
+.qbtn{display:grid;gap:6px;width:100%;margin-bottom:12px;padding:12px 16px 12px 18px;border:0;border-left:2px solid transparent;border-image:linear-gradient(180deg,#7fe3ff,#a98cff) 1;border-radius:0;background:var(--well);text-align:left}
 .qbtn:hover{background:rgba(143,220,255,.06)}
-.qbtn .qt{font:400 15px/1.65 var(--f-sans);color:#e3e9f4}
+.qbtn .qt{font:400 15px/1.65 var(--f-sans);color:var(--quote)}
 .qbtn .go{font:500 12.5px/1.4 var(--f-sans);color:var(--ice)}
 .related{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.related li{display:grid;gap:4px;padding:12px 14px;border:0;border-radius:6px;background:rgba(255,255,255,.03);font-size:14.5px}
+.related li{display:grid;gap:4px;padding:12px 14px;border:0;border-radius:6px;background:var(--tint);font-size:14.5px}
 .related a.mono{font:400 13px/1.45 var(--f-sans);color:var(--ice)}
 .related .rel{font:500 11.5px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
 .source{position:sticky;top:calc(env(safe-area-inset-top,0px) + 92px);max-height:calc(100vh - 124px);overflow:auto;padding:22px}
-.source pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 15px/1.75 var(--f-sans);color:#d3dbe8}
+.source pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 15px/1.75 var(--f-sans);color:var(--quote)}
 .evidence footer a,.rv-item a,.related a,.ev-ex a{text-decoration:none}
 .evidence footer a:hover,.rv-item a:hover,.related a:hover,.ev-ex a:hover{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 mark{padding:0 1px;border-radius:2px;background:rgba(143,220,255,.14);color:var(--ink);box-shadow:inset 0 -1.5px 0 var(--ice)}
@@ -495,7 +528,7 @@ mark.flash{animation:flash 1.8s ease-out}
 @media (max-width:1180px){
   .stage{min-height:0;padding-block:40px 20px;gap:28px}
   .callouts{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%}
-  .callouts li{position:static;text-align:left!important;padding:14px;border:1px solid var(--line);border-radius:4px;background:rgba(10,12,18,.6)}
+  .callouts li{position:static;text-align:left!important;padding:14px;border:1px solid var(--line);border-radius:4px;background:var(--glass)}
   .callouts li::after{display:none}
   .core-status{position:static;transform:none}
 }
@@ -506,7 +539,6 @@ mark.flash{animation:flash 1.8s ease-out}
   .doc-grid{grid-template-columns:minmax(0,1fr)}
   .source{position:relative;top:auto;max-height:none}
   .draft-grid{grid-template-columns:minmax(0,1fr)}
-  .tl{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:860px){
   .brand .org,.sys{display:none}
@@ -514,9 +546,6 @@ mark.flash{animation:flash 1.8s ease-out}
   .doc-row{grid-template-columns:minmax(0,1fr);gap:8px}
   .doc-row .t span{white-space:normal}
   .callouts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tl{grid-template-columns:minmax(0,1fr)}
-  .tl::before{left:8px;right:auto;top:0;bottom:0;width:1px;height:auto}
-  .tl>li{padding:0 0 0 36px}
   .item dl{grid-template-columns:1fr;gap:2px}
   .item dd{margin-bottom:10px}
   .ask-head{flex-direction:column;align-items:flex-start;gap:16px}
@@ -543,12 +572,79 @@ body.live .mtoggle{display:none}
 
 /* ---------- How Echo works (Library) ---------- */
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:8px 0 56px;padding:0;list-style:none}
-.how li{display:flex;gap:14px;padding:18px 20px;border:1px solid var(--line);border-radius:6px;background:rgba(10,12,18,.5)}
+.how li{display:flex;gap:14px;padding:18px 20px;border:1px solid var(--line);border-radius:6px;background:var(--glass)}
 .how .n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--line-2);font:500 13px var(--f-mono);color:var(--ice)}
 .how b{font-weight:500;color:var(--ink)}
 .how p{margin:4px 0 0;font-size:14px;line-height:1.55;color:var(--ink-2)}
 .how a{color:var(--ice)}
 @media (max-width:860px){.how{grid-template-columns:1fr}}
+
+/* ---------- theme toggle ---------- */
+.theme-btn{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);background:var(--glass-2);color:var(--ink-2)}
+.theme-btn:hover{color:var(--ink);border-color:var(--line-3)}
+.theme-btn .ic{width:17px;height:17px}
+
+/* ---------- light theme: same layout, light values for the tokens, plus the few spots that need their own colours ---------- */
+:root[data-theme=light]{
+  --void:#f5f6fa; --deck:#ffffff; --deck-2:#ffffff; --deck-3:#e9edf4;
+  --line:rgba(22,32,64,.10); --line-2:rgba(22,32,64,.17); --line-3:rgba(22,32,64,.30);
+  --ink:#10131b; --ink-2:#424b5c; --ink-3:#5f6878;
+  --ice:#0b6fa6; --violet:#6b4fd3; --magenta:#bf2f7c; --peach:#a65300;
+  --spec-line:linear-gradient(90deg,#0891b2,#6b4fd3,#c8307f,#d26a00);
+  --holds:#11804f; --changed:#946000; --conflict:#c23b3b; --unknown:#5f6878;
+  --glass:rgba(255,255,255,.75); --glass-2:rgba(255,255,255,.85); --well:#eef1f6; --tint:#ffffff;
+  --frame-a:#ffffff; --frame-b:#fcfdff; --card-a:#ffffff; --card-b:#fafbfe;
+  --bar-a:rgba(245,246,250,.94); --bar-b:rgba(245,246,250,.84); --composer:rgba(255,255,255,.95);
+  --quote:#1b2130; --shadow:rgba(22,32,64,.22); --grid:rgba(22,32,64,.045);
+  color-scheme:light;
+}
+:root[data-theme=light] :is(.frame,.echo-card,.answer,.tl-card,.how li,.review,.gap-list li,.related li){box-shadow:0 1px 2px rgba(22,32,64,.05),0 10px 28px -18px rgba(22,32,64,.22)}
+:root[data-theme=light] .tl .st-superseded .tl-card{box-shadow:none}
+:root[data-theme=light] .ec-part{background:var(--well)}
+:root[data-theme=light] .dtype.t-meeting{color:#0b6fa6;border-color:rgba(11,111,166,.35)}
+:root[data-theme=light] .dtype.t-email{color:#6b4fd3;border-color:rgba(107,79,211,.35)}
+:root[data-theme=light] .dtype.t-postmortem,:root[data-theme=light] .dtype.t-ticket{color:#a65300;border-color:rgba(166,83,0,.35)}
+:root[data-theme=light] .dtype.t-adr{color:#11804f;border-color:rgba(17,128,79,.35)}
+:root[data-theme=light] .state.pending_review,:root[data-theme=light] .state.pending{border-color:rgba(148,96,0,.5)}
+:root[data-theme=light] .state.completed,:root[data-theme=light] .state.confirmed{border-color:rgba(17,128,79,.4)}
+:root[data-theme=light] .c-body{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset -14px -22px 40px rgba(0,0,0,.65),0 30px 60px -30px rgba(22,32,64,.5)}
+:root[data-theme=light] .bg{opacity:.8}
+
+/* ---------- Ask: plain-language answer, attachments and chat actions ---------- */
+.reply{margin:0 0 12px;font-size:17px;line-height:1.7;color:var(--ink)}
+.pts-toggle{display:inline-block;margin:2px 0 4px;padding:6px 12px;border:1px solid var(--line-2);border-radius:999px;background:transparent;font-size:13.5px;color:var(--ink-2)}
+.pts-toggle:hover{color:var(--ice);border-color:var(--line-3)}
+.answer .claims{margin-top:10px}
+.srcs{align-items:center}
+.srcs-h{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-right:4px}
+.composer{flex-wrap:wrap;padding-left:8px}
+.composer.drag{border-color:var(--ice);box-shadow:0 0 0 3px rgba(143,220,255,.18)}
+.attach{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--ink-2);flex:none}
+.attach:hover{color:var(--ink);background:var(--deck-3)}
+.att-row{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:4px 4px 6px}
+.att-row .hint{font-size:12.5px}
+.att-chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:4px 4px 4px 10px;border:1px solid var(--line-2);border-radius:999px;background:var(--deck-3);font-size:13.5px;color:var(--ink)}
+.att-chip .ic{width:15px;height:15px;color:var(--ice)}
+.att-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.att-chip button{display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:transparent;color:var(--ink-3)}
+.att-chip button:hover{color:var(--ink);background:var(--line)}
+.att-chip button .ic{width:13px;height:13px;color:inherit}
+.turn-q .att{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--ink-2)}
+.turn-q .att .ic{width:14px;height:14px}
+.starter-add{display:inline-flex;align-items:center;gap:8px;border-style:dashed}
+.starter-add .ic{width:15px;height:15px}
+.answer.act>p:not(.hud),.answer.act .note-p{margin:0 0 10px;line-height:1.6}
+.answer.act h3{font-size:20px}
+.answer.ok::after{background:linear-gradient(90deg,var(--holds),transparent)}
+.chat-form{display:grid;gap:12px;margin-top:4px}
+.chat-form .row{display:flex;flex-wrap:wrap;gap:10px}
+.chat-pass{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chat-pass input{flex:1 1 200px;width:auto}
+.chat-row{margin-top:12px}
+.chat-echoes{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px}
+.chat-echoes li{padding:10px 12px;border-radius:6px;background:var(--tint);border:1px solid var(--line);font-size:14.5px;line-height:1.5}
+.chat-echoes .k{margin-right:8px;font:500 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ice)}
+@media (max-width:560px){.chat-form .two{grid-template-columns:1fr}}
 </style>
 
 <div class="bg" aria-hidden="true"></div>
@@ -566,6 +662,7 @@ body.live .mtoggle{display:none}
     </nav>
     <div class="top-r">
       <span class="sys" id="sys" title="Mock mode: every response comes from contract/examples"><i class="led"></i><span id="sysTxt">API OK · Mock</span></span>
+      <button class="theme-btn" id="themeBtn" type="button" data-act="theme" aria-label="Switch theme"></button>
       <div class="writer-wrap">
         <button class="writer" id="writerBtn" type="button" data-act="writer" aria-expanded="false" aria-controls="writerPop"></button>
         <form class="writer-pop" id="writerPop" hidden>
@@ -686,13 +783,14 @@ body.live .mtoggle{display:none}
           <div class="ask-copy">
             <p class="eyebrow">Ask Echo</p>
             <h1>Ask what your organization remembers.</h1>
-            <p class="lede">Ask about a decision, a project, a person, a meeting or what memory holds. Every claim is quoted from a source in memory; when memory has nothing, Echo says so.</p>
+            <p class="lede">Ask anything about your team's decisions, projects, people, meetings and files. Echo reads everything in memory, answers in plain words and shows the exact quotes behind the answer. To add a file, attach it with the paperclip.</p>
             <div class="starters">
               <button class="starter" type="button" data-act="starter">Why did we choose PostgreSQL for tracking events?</button>
               <button class="starter live-only" type="button" data-act="starter">What meetings do we have notes from?</button>
               <button class="starter live-only" type="button" data-act="starter">Give me an overview of the Atlas project.</button>
               <button class="starter live-only" type="button" data-act="starter">Who is Priya Raman?</button>
               <button class="starter" type="button" data-act="starter">What is Kestrel Labs' parental leave policy?</button>
+              <button class="starter starter-add" type="button" data-act="attach"><i data-i="clip"></i>Add a file to memory</button>
             </div>
             <p class="mock-note">Mock mode: questions about PostgreSQL or tracking events return the answered example. Anything else returns Not found.</p>
           </div>
@@ -700,8 +798,11 @@ body.live .mtoggle{display:none}
         </header>
         <div class="thread" id="thread" aria-live="polite"></div>
         <form class="composer" id="askForm">
+          <div class="att-row" id="attachRow" hidden></div>
+          <input type="file" id="askFile" accept=".pdf,.txt,.md,.markdown,.eml,.vtt,.srt" hidden>
+          <button class="attach" type="button" data-act="attach" aria-label="Attach a file to add to memory" title="Attach a file to add to memory (PDF, TXT, Markdown, .eml, .vtt, .srt)"><i data-i="clip"></i></button>
           <label class="sr" for="q">Your question</label>
-          <textarea id="q" rows="1" maxlength="500" placeholder="Ask about a decision, project, person, meeting or file"></textarea>
+          <textarea id="q" rows="1" maxlength="500" placeholder="Ask a question, or attach a file to add it"></textarea>
           <span class="qcount mono" id="qCount">0 / 500</span>
           <button class="send" id="askSend" type="submit" aria-label="Ask"><i data-i="send"></i></button>
         </form>
@@ -775,8 +876,8 @@ body.live .mtoggle{display:none}
 // Generated by ui-ux/tools/build.py from contract/examples/*.json. Do not edit by hand.
 window.ECHO_MOCKS = {
   "alerts.list": {"alerts":[{"id":"al_L2_D04","kind":"prior_decision","strength":"strong","review_status":"new","created_at":"2026-12-05T11:20:00Z","trigger":{"document_id":"L2","document_title":"Platform update: billing migration complete","item_title":"Billing migration removes event-store requirements","quote":{"text":"With the billing migration complete, tracking events no longer need to be joined with billing records or written in the same transaction.","start":null,"end":null,"locator":"Summary"}},"prior":{"id":"it_D04_1","type":"decision","title":"Use PostgreSQL for billing-linked tracking events","statement":"Billing-linked tracking events are stored in PostgreSQL with monthly table partitioning.","document_id":"D04","document_title":"ADR-007: PostgreSQL for billing-linked tracking events","project":"Platform","source_date":"2026-04-10","effective_date":"2026-04-10","approval_state":"approved","memory_state":"current","quote":{"text":"Shipment tracking events must be joined with billing records for invoicing, and some writes must update an event and its billing row in one transaction.","start":174,"end":326,"locator":"Context"}},"why_relevant":"ADR-007 chose PostgreSQL for this event store because events had to be joined with billing records and written in one transaction with billing rows. This update says neither requirement applies any more.","scope_match":"same","assumptions":[{"assumption":"Tracking events must be joined with billing records","status":"changed","evidence":"With the billing migration complete, tracking events no longer need to be joined with billing records or written in the same transaction."},{"assumption":"Some writes need one transaction across an event and its billing row","status":"changed","evidence":"With the billing migration complete, tracking events no longer need to be joined with billing records or written in the same transaction."},{"assumption":"The team has deep PostgreSQL experience","status":"unknown","evidence":null}],"next_check":"Re-evaluate ADR-007 with the Platform team. ADR-007 stays in force until a review confirms a replacement.","review_link_id":"lk_L2_D04"},{"id":"al_L1_D02","kind":"potential_solution","strength":"strong","review_status":"new","created_at":"2026-12-05T11:05:00Z","trigger":{"document_id":"L1","document_title":"Ticket COMET-212: Nightly export jobs time out","item_title":"Nightly export jobs time out with too many connections","quote":{"text":"The logs show \"too many connections\" from PostgreSQL shortly before each failure.","start":190,"end":271,"locator":"para 1"}},"prior":{"id":"it_D02_3","type":"solution","title":"Close sessions in the retry wrapper and tune the pool","statement":"Sessions opened by the retry wrapper are now context-managed and always closed; pool size set to 20 with pre-ping; PgBouncer added in transaction mode.","document_id":"D02","document_title":"PM-2026-03: Checkout timeouts and connection pool exhaustion","project":"Beacon","source_date":"2026-03-22","effective_date":"2026-03-22","approval_state":"completed","memory_state":"none","quote":{"text":"Root cause: the retry wrapper opened a new session on every attempt and never closed it when the attempt failed.","start":null,"end":null,"locator":"Root cause"}},"why_relevant":"Both reports describe jobs timing out while PostgreSQL reports too many connections, and both involve automatic retries. In March, Beacon traced this pattern to sessions leaked by its retry wrapper.","scope_match":"same","assumptions":[{"assumption":"Both systems use the shared PostgreSQL cluster","status":"still_holds","evidence":"Exports read from the shared PostgreSQL cluster."},{"assumption":"Failures are retried automatically","status":"still_holds","evidence":"Failed jobs are retried automatically up to five times."},{"assumption":"Comet's retry path leaks sessions the way Beacon's did","status":"unknown","evidence":null}],"next_check":"Watch open connections and pool usage during the export window, and check whether sessions opened in the retry path are closed when an attempt fails.","review_link_id":null},{"id":"al_D08_D06","kind":"possible_conflict","strength":"strong","review_status":"new","created_at":"2026-12-05T09:00:09Z","trigger":{"document_id":"D08","document_title":"Sales enablement notes - November","item_title":"Sales notes give 15 August as the launch date","quote":{"text":"Atlas launches on 15 August with live tracking and in-app payments.","start":null,"end":null,"locator":"Atlas talking points"}},"prior":{"id":"it_D06_1","type":"decision","title":"Atlas launch target moved to 30 September","statement":"The Atlas launch target moves from 15 August to 30 September because of app-store review time and the Beacon payments API dependency.","document_id":"D06","document_title":"Re: Atlas launch date moved to 30 September","project":"Atlas","source_date":"2026-07-08","effective_date":"2026-07-08","approval_state":"approved","memory_state":"current","quote":{"text":"We are moving the Atlas launch target to 30 September.","start":null,"end":null,"locator":"Email body, para 1"}},"why_relevant":"The sales note gives 15 August as the launch date. The July email moved the target to 30 September, and the launch retrospective records the launch on 30 September.","scope_match":"same","assumptions":[{"assumption":"15 August is still the launch date","status":"changed","evidence":"We are moving the Atlas launch target to 30 September."}],"next_check":"Update the sales enablement notes. The approved launch decision does not need to change.","review_link_id":"lk_D08_D06"}]},
-  "ask.answered": {"run_id":"run_0007","status":"answered","standalone_question":"Why did Kestrel Labs choose PostgreSQL for tracking events?","claims":[{"text":"PostgreSQL was approved on 10 April 2026 for tracking events that are linked to billing, using monthly table partitioning.","evidence":[{"ref":"S1","quote":{"text":"We will store billing-linked tracking events in PostgreSQL, using monthly table partitioning.","start":417,"end":510,"locator":"Decision"}}]},{"text":"The main reasons were that tracking events must be joined with billing records, and some writes must update an event and its billing row in one transaction.","evidence":[{"ref":"S1","quote":{"text":"Shipment tracking events must be joined with billing records for invoicing, and some writes must update an event and its billing row in one transaction.","start":174,"end":326,"locator":"Context"}}]},{"text":"MongoDB was considered and rejected because billing joins and multi-record transactions would be harder to guarantee, and it would add a second database to operate.","evidence":[{"ref":"S1","quote":{"text":"MongoDB: rejected because billing joins and multi-record transactions would be harder to guarantee, and it would add a second database to operate.","start":536,"end":682,"locator":"Alternatives considered"}}]},{"text":"Team experience also mattered: in the 9 April review, the team noted it already runs PostgreSQL for Beacon.","evidence":[{"ref":"S2","quote":{"text":"Priya: we already run Postgres for Beacon and everyone on call knows it.","start":null,"end":null,"locator":"Transcript, 14:12"}}]}],"sources":[{"ref":"S1","document_id":"D04","document_title":"ADR-007: PostgreSQL for billing-linked tracking events","source_type":"adr","project":"Platform","source_date":"2026-04-10","excerpt":"Shipment tracking events must be joined with billing records for invoicing, and some writes must update an event and its billing row in one transaction. The team has deep PostgreSQL experience…","label":"current"},{"ref":"S2","document_id":"D03","document_title":"Architecture review: event store database","source_type":"meeting","project":"Platform","source_date":"2026-04-09","excerpt":"Priya: we already run Postgres for Beacon and everyone on call knows it. Lena: MongoDB would give us flexible schemas, but billing joins get painful…","label":null}],"gaps":[],"retrieval_mode":"hybrid","latency_ms":4210},
-  "ask.not_found": {"run_id":"run_0008","status":"not_found","standalone_question":"What is Kestrel Labs' parental leave policy?","claims":[],"sources":[],"gaps":["No document in memory mentions a parental leave policy."],"retrieval_mode":"hybrid","latency_ms":1830},
+  "ask.answered": {"run_id":"run_0007","status":"answered","standalone_question":"Why did Kestrel Labs choose PostgreSQL for tracking events?","answer":"Kestrel Labs chose PostgreSQL in April 2026 because tracking events must be joined with billing records, and some writes have to update an event and its billing row in one transaction. MongoDB was considered and rejected for those reasons, and the team already ran PostgreSQL for Beacon.","claims":[{"text":"PostgreSQL was approved on 10 April 2026 for tracking events that are linked to billing, using monthly table partitioning.","evidence":[{"ref":"S1","quote":{"text":"We will store billing-linked tracking events in PostgreSQL, using monthly table partitioning.","start":417,"end":510,"locator":"Decision"}}]},{"text":"The main reasons were that tracking events must be joined with billing records, and some writes must update an event and its billing row in one transaction.","evidence":[{"ref":"S1","quote":{"text":"Shipment tracking events must be joined with billing records for invoicing, and some writes must update an event and its billing row in one transaction.","start":174,"end":326,"locator":"Context"}}]},{"text":"MongoDB was considered and rejected because billing joins and multi-record transactions would be harder to guarantee, and it would add a second database to operate.","evidence":[{"ref":"S1","quote":{"text":"MongoDB: rejected because billing joins and multi-record transactions would be harder to guarantee, and it would add a second database to operate.","start":536,"end":682,"locator":"Alternatives considered"}}]},{"text":"Team experience also mattered: in the 9 April review, the team noted it already runs PostgreSQL for Beacon.","evidence":[{"ref":"S2","quote":{"text":"Priya: we already run Postgres for Beacon and everyone on call knows it.","start":null,"end":null,"locator":"Transcript, 14:12"}}]}],"sources":[{"ref":"S1","document_id":"D04","document_title":"ADR-007: PostgreSQL for billing-linked tracking events","source_type":"adr","project":"Platform","source_date":"2026-04-10","excerpt":"Shipment tracking events must be joined with billing records for invoicing, and some writes must update an event and its billing row in one transaction. The team has deep PostgreSQL experience…","label":"current"},{"ref":"S2","document_id":"D03","document_title":"Architecture review: event store database","source_type":"meeting","project":"Platform","source_date":"2026-04-09","excerpt":"Priya: we already run Postgres for Beacon and everyone on call knows it. Lena: MongoDB would give us flexible schemas, but billing joins get painful…","label":null}],"gaps":[],"retrieval_mode":"hybrid","latency_ms":4210,"memory_scope":"full_text","documents_read":10},
+  "ask.not_found": {"run_id":"run_0008","status":"not_found","standalone_question":"What is Kestrel Labs' parental leave policy?","answer":"","claims":[],"sources":[],"gaps":["No document in memory mentions a parental leave policy."],"retrieval_mode":"hybrid","latency_ms":1830,"memory_scope":"full_text","documents_read":10},
   "document.D04": {"id":"D04","title":"ADR-007: PostgreSQL for billing-linked tracking events","source_type":"adr","project":"Platform","source_date":"2026-04-10","ingested_at":"2026-12-05T09:00:02Z","status":"ready","discovery_status":"done","summary":"Approves PostgreSQL with monthly partitioning for tracking events linked to billing. MongoDB and a time-series database were rejected.","item_count":1,"alert_count":0,"error":null,"source_text":"ADR-007: PostgreSQL for billing-linked tracking events\nStatus: Approved\nDate: 2026-04-10\nDeciders: Lena Fischer (CTO), Priya Raman (Payments lead), Sam Okafor (SRE)\n\nContext\nShipment tracking events must be joined with billing records for invoicing, and some writes must update an event and its billing row in one transaction. The team has deep PostgreSQL experience and already runs PostgreSQL for Beacon.\n\nDecision\nWe will store billing-linked tracking events in PostgreSQL, using monthly table partitioning.\n\nAlternatives considered\nMongoDB: rejected because billing joins and multi-record transactions would be harder to guarantee, and it would add a second database to operate.\nA dedicated time-series database: rejected for now because the expected volume (about 2 million events per month) does not justify a new system.\n\nScope\nThis decision covers tracking events that are linked to billing. It does not restrict databases for isolated analytics or experiments.\n\nConsequences\nBeacon and tracking share operational tooling. Revisit if billing joins or transactional requirements change.","items":[{"id":"it_D04_1","type":"decision","title":"Use PostgreSQL for billing-linked tracking events","statement":"Billing-linked tracking events are stored in PostgreSQL with monthly table partitioning.","document_id":"D04","document_title":"ADR-007: PostgreSQL for billing-linked tracking events","project":"Platform","source_date":"2026-04-10","effective_date":"2026-04-10","approval_state":"approved","memory_state":"current","quote":{"text":"We will store billing-linked tracking events in PostgreSQL, using monthly table partitioning.","start":417,"end":510,"locator":"Decision"},"topic_key":"event-store-database","scope":"Tracking events linked to billing","rationale":"Events must be joined with billing records and some writes need one transaction across an event and its billing row; the team already runs PostgreSQL.","alternatives":[{"option":"MongoDB","why_rejected":"Billing joins and multi-record transactions would be harder to guarantee, and it adds a second database to operate."},{"option":"Dedicated time-series database","why_rejected":"About 2 million events per month does not justify a new system."}],"assumptions":["Tracking events must be joined with billing records","Some writes need one transaction across an event and its billing row","The team has deep PostgreSQL experience"],"people":["Lena Fischer","Priya Raman","Sam Okafor"]}],"related":[{"link":{"id":"lk_D04_D03","relation":"related","review_state":"auto","src_item_id":"it_D04_1","dst_item_id":"it_D03_2","explanation":"The 9 April architecture review discussed the options that ADR-007 decided.","reason":null,"reviewer":null,"reviewed_at":null,"effective_date":null},"this_item_id":"it_D04_1","other":{"id":"it_D03_2","type":"discussion","title":"Options for the billing-linked event store","statement":"PostgreSQL, MongoDB and a time-series database were compared; joins with billing, transactions and team expertise were the main constraints.","document_id":"D03","document_title":"Architecture review: event store database","project":"Platform","source_date":"2026-04-09","effective_date":null,"approval_state":"reported","memory_state":"none","quote":{"text":"Priya: we already run Postgres for Beacon and everyone on call knows it.","start":null,"end":null,"locator":"Transcript, 14:12"}}}]},
   "documents.list": {"documents":[{"id":"D08","title":"Sales enablement notes - November","source_type":"note","project":"Sales","source_date":"2026-11-05","ingested_at":"2026-12-05T09:00:08Z","status":"ready","discovery_status":"done","summary":"Talking points for the sales team, including Atlas features and a launch date of 15 August.","item_count":2,"alert_count":1},{"id":"D07","title":"Atlas launch retrospective","source_type":"report","project":"Atlas","source_date":"2026-09-30","ingested_at":"2026-12-05T09:00:07Z","status":"ready","discovery_status":"done","summary":"Atlas launched on 30 September. Covers what went well, the delay from the original August target, and follow-ups.","item_count":4,"alert_count":0},{"id":"D10","title":"Q3 security review summary","source_type":"report","project":"All","source_date":"2026-08-12","ingested_at":"2026-12-05T09:00:06Z","status":"ready","discovery_status":"done","summary":"Quarterly security review: dependency updates, access reviews and two low-severity findings.","item_count":3,"alert_count":0},{"id":"D06","title":"Re: Atlas launch date moved to 30 September","source_type":"email","project":"Atlas","source_date":"2026-07-08","ingested_at":"2026-12-05T09:00:05Z","status":"ready","discovery_status":"done","summary":"The Atlas launch target moves from 15 August to 30 September because of app-store review time and the Beacon payments API dependency.","item_count":2,"alert_count":0},{"id":"D09","title":"LL-2026-06: Timezone lessons learned","source_type":"report","project":"Comet","source_date":"2026-06-25","ingested_at":"2026-12-05T09:00:04Z","status":"ready","discovery_status":"done","summary":"After an off-by-one-day report bug, the team recommends storing timestamps in UTC and converting only for display. Not yet adopted.","item_count":3,"alert_count":0},{"id":"D05","title":"Atlas roadmap meeting - May","source_type":"meeting","project":"Atlas","source_date":"2026-05-06","ingested_at":"2026-12-05T09:00:03Z","status":"ready","discovery_status":"done","summary":"Roadmap review for the Atlas mobile app. Launch target set for 15 August.","item_count":4,"alert_count":0},{"id":"D04","title":"ADR-007: PostgreSQL for billing-linked tracking events","source_type":"adr","project":"Platform","source_date":"2026-04-10","ingested_at":"2026-12-05T09:00:02Z","status":"ready","discovery_status":"done","summary":"Approves PostgreSQL with monthly partitioning for tracking events linked to billing. MongoDB and a time-series database were rejected.","item_count":1,"alert_count":0},{"id":"D03","title":"Architecture review: event store database","source_type":"meeting","project":"Platform","source_date":"2026-04-09","ingested_at":"2026-12-05T09:00:02Z","status":"ready","discovery_status":"done","summary":"Discussion of PostgreSQL, MongoDB and a time-series database for the billing-linked event store.","item_count":3,"alert_count":0},{"id":"D02","title":"PM-2026-03: Checkout timeouts and connection pool exhaustion","source_type":"postmortem","project":"Beacon","source_date":"2026-03-22","ingested_at":"2026-12-05T09:00:01Z","status":"ready","discovery_status":"done","summary":"Root cause of the March checkout 504s: sessions leaked by retry logic exhausted the connection pool. Fixed with context-managed sessions, pool tuning and PgBouncer.","item_count":5,"alert_count":1},{"id":"D01","title":"Checkout returns 504s under load","source_type":"ticket","project":"Beacon","source_date":"2026-03-18","ingested_at":"2026-12-05T09:00:00Z","status":"ready","discovery_status":"done","summary":"Intermittent 504 errors at checkout during peak traffic, with signs of connection pool exhaustion. Root cause under investigation.","item_count":4,"alert_count":0}]},
   "echo-check.C2": {"matches":[{"id":null,"kind":"prior_decision","strength":"needs_review","review_status":null,"created_at":null,"trigger":{"document_id":null,"document_title":null,"item_title":null,"quote":{"text":"Use MongoDB for the isolated analytics sandbox so analysts can store ad-hoc event shapes.","start":null,"end":null,"locator":null}},"prior":{"id":"it_D04_1","type":"decision","title":"Use PostgreSQL for billing-linked tracking events","statement":"Billing-linked tracking events are stored in PostgreSQL with monthly table partitioning.","document_id":"D04","document_title":"ADR-007: PostgreSQL for billing-linked tracking events","project":"Platform","source_date":"2026-04-10","effective_date":"2026-04-10","approval_state":"approved","memory_state":"current","quote":{"text":"It does not restrict databases for isolated analytics or experiments.","start":900,"end":969,"locator":"Scope"}},"why_relevant":"ADR-007 rejected MongoDB, but only for tracking events linked to billing. This draft is about an isolated analytics sandbox, which ADR-007 explicitly leaves open.","scope_match":"different","assumptions":[{"assumption":"The sandbox will not hold billing-linked tracking events","status":"unknown","evidence":null}],"next_check":"No conflict with ADR-007 while the sandbox stays isolated. Confirm it will not store billing-linked events.","review_link_id":null}]},
@@ -861,7 +962,7 @@ async function loadAll() {
   S.docs = docs.documents; S.stats = stats; S.alerts = alerts.alerts; S.gaps = gaps.gaps; S.topics = topics.topics;
   const done = S.reviews.filter(r => r.review_state !== 'pending' && r.live);
   S.reviews = reviews.reviews.map(r => ({ ...r, live: true })).concat(done.filter(d => !reviews.reviews.some(r => r.link_id === d.link_id)));
-  TOPIC = pickTopic(S.topics);
+  TOPIC = S.topics.find(t => t.topic_key === S.topicKey) || pickTopic(S.topics);   // keep the topic the user picked
   S.details = {};
   showUsage(); showConnectors();
 }
@@ -982,7 +1083,10 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>',
   trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
-  retry: '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/>'
+  retry: '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  clip: '<path d="M20.5 11.5 12 20a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/>'
 };
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
@@ -998,7 +1102,7 @@ const S = {
   fProject: '', fType: '', tab: 'new', upMode: 'paste',
   thread: [], sel: null, asking: false, busy: false,
   focusQuote: null, pendingScroll: null, view: 'library', docId: null, deleted: new Set(),
-  pass: '', gaps: clone(M.gaps.gaps), topics: [], loading: new Set()
+  pass: '', gaps: clone(M.gaps.gaps), topics: [], loading: new Set(), attach: null
 };
 const docById = id => S.docs.find(d => d.id === id) || null;
 function docTitle(id) {
@@ -1011,7 +1115,26 @@ function docTitle(id) {
   return id;
 }
 const docProject = id => (docById(id) || S.details[id] || {}).project || null;
-const topicHas = itemId => !!TOPIC && TOPIC.timeline.some(e => e.item.id === itemId);
+const allTopics = () => S.topics.length ? S.topics : (TOPIC ? [TOPIC] : []);   // mock mode has the one example topic
+const topicOf = itemId => allTopics().find(t => t.timeline.some(e => e.item.id === itemId)) || null;
+function selectTopic(key) {
+  const t = allTopics().find(x => x.topic_key === key);
+  if (t) { TOPIC = t; S.topicKey = key; }
+}
+
+/* ---------- theme (the head script sets it before first paint; this keeps the toggle in step) ---------- */
+const themeNow = () => document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+function paintThemeBtn() {
+  const b = $('#themeBtn'), next = themeNow() === 'light' ? 'dark' : 'light';
+  if (!b) return;
+  b.innerHTML = icon(next === 'light' ? 'sun' : 'moon');
+  b.setAttribute('aria-label', `Switch to ${next} theme`); b.title = `Switch to ${next} theme`;
+}
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem('echo-theme', t); } catch (e) { /* private window: the choice lasts for this visit */ }
+  paintThemeBtn();
+}
 
 /* ---------- Echo core ---------- */
 const coreHTML = () => `<div class="core" data-state="idle" aria-hidden="true"><div class="c-halo"></div><svg class="c-dial" viewBox="0 0 200 200"><circle class="ticks" cx="100" cy="100" r="98"/><circle class="arc" cx="100" cy="100" r="92"/></svg><div class="c-rings"><i></i><i></i><i></i></div><div class="c-body"></div><div class="c-rim"></div><div class="c-rim c-bloom"></div><div class="c-face"><i class="eye l"></i><i class="eye r"></i><i class="c-scan"></i><b class="c-glyph">“</b></div><div class="c-spec"></div></div>`;
@@ -1047,8 +1170,10 @@ function ribbons(cv) {
   function draw(t) {
     ctx.clearRect(0, 0, w, h); if (!w || !h) return;
     const g = ctx.createLinearGradient(0, 0, w, 0);
-    g.addColorStop(0, '#7fe3ff'); g.addColorStop(0.35, '#a98cff'); g.addColorStop(0.65, '#ff7cc6'); g.addColorStop(1, '#ffbd7a');
-    ctx.strokeStyle = g; ctx.lineWidth = 1; ctx.globalCompositeOperation = 'lighter';
+    const light = themeNow() === 'light';   // 'lighter' blending vanishes on a white page, so light mode draws deeper colours normally
+    const stops = light ? ['#0891b2', '#6b4fd3', '#c8307f', '#d26a00'] : ['#7fe3ff', '#a98cff', '#ff7cc6', '#ffbd7a'];
+    g.addColorStop(0, stops[0]); g.addColorStop(0.35, stops[1]); g.addColorStop(0.65, stops[2]); g.addColorStop(1, stops[3]);
+    ctx.strokeStyle = g; ctx.lineWidth = 1; ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
     for (let r = 0; r < 3; r++) {
       const base = h * (0.36 + r * 0.14), amp = h * (0.11 + r * 0.025), sp = 0.00018 * (1 + r * 0.35);
       for (let i = 0; i < 18; i++) {
@@ -1083,6 +1208,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 /* ---------- writer mode ---------- */
 function setWriter(on) {
   S.writer = on;
+  if (!on) S.pass = '';   // writer mode off means the passcode is no longer sent with requests
   const b = $('#writerBtn');
   b.classList.toggle('on', on);
   b.innerHTML = `${icon(on ? 'unlock' : 'lock')}<span class="wt">${on ? 'Writer mode on' : 'Writer mode off'}</span>`;
@@ -1278,7 +1404,8 @@ function alertCard(a, o = {}) {
     else acts.push('<span class="hint">Turn on writer mode to mark this useful or dismiss it.</span>');
   }
   acts.push('<span class="spacer"></span>');
-  if (topicHas(p.id)) acts.push(`<button class="btn-hud" type="button" data-act="history">${icon('clock')}Decision history</button>`);
+  const topic = topicOf(p.id);
+  if (topic) acts.push(`<button class="btn-hud" type="button" data-act="history" data-topic="${esc(topic.topic_key)}">${icon('clock')}Decision history</button>`);
   if (a.review_link_id) acts.push(`<button class="btn-hud" type="button" data-act="open-review" data-id="${esc(a.review_link_id)}">${icon('flag')}Open review</button>`);
   acts.push(`<a class="btn-hud" href="#doc-${esc(p.document_id)}" data-act="open-src" data-doc="${esc(p.document_id)}" data-quote="${esc(p.quote.text)}">${icon('doc')}Open source</a>`);
   const trigFoot = t.document_id
@@ -1383,22 +1510,41 @@ function renderGaps() {
   const more = S.gaps.length - GAPS_SHOWN;
   if (more > 0) $('#gapList').insertAdjacentHTML('beforeend', `<li class="gap-more"><button class="btn-ghost sm" type="button" data-act="gaps-all">${S.allGaps ? 'Show fewer' : `Show all ${S.gaps.length}`}</button></li>`);
 }
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 function renderHistory() {
   if (!TOPIC) { $('#history').innerHTML = '<header class="sec-h"><div><p class="eyebrow">Decision history</p><h2>No decision history yet</h2></div></header>'; return; }
   const titles = {}; TOPIC.timeline.forEach(e => { titles[e.item.id] = e.item.title; });
   const rv = {}; S.reviews.forEach(r => { rv[r.link_id] = r; });
-  const nodes = TOPIC.timeline.map(e => {
-    const it = e.item, st = it.memory_state, label = st !== 'none' ? MEM[st] : cap(it.approval_state);
+  // Oldest first, by the date each source was written (the effective date can be a future target, which misorders the story).
+  const when = it => it.source_date || it.effective_date || '';
+  const entries = TOPIC.timeline.map((e, i) => ({ e, i }))
+    .sort((a, b) => when(a.e.item).localeCompare(when(b.e.item)) || a.i - b.i).map(x => x.e);
+  const n = st => entries.filter(e => e.item.memory_state === st).length;
+  const sum = [plural(entries.length, 'entry', 'entries'), n('current') && `${n('current')} current`,
+    n('superseded') && `${n('superseded')} superseded`, n('pending_review') && `${n('pending_review')} pending review`].filter(Boolean).join(' · ');
+  const nodes = entries.map(e => {
+    const it = e.item, st = it.memory_state, stCls = st === 'none' ? it.approval_state : st;
+    const label = st !== 'none' ? MEM[st] : cap(it.approval_state);
+    const eff = it.effective_date && it.effective_date !== when(it) ? `<span class="tl-eff">Effective ${fmtDate(it.effective_date)}</span>` : '';
     const links = e.links.map(l => {
       const out = l.src_item_id === it.id, otherId = out ? l.dst_item_id : l.src_item_id;
       const r = rv[l.id], rs = r ? r.review_state : l.review_state, who = r && r.reviewer ? r.reviewer : l.reviewer;
-      return `<li><span class="rel">${esc((out ? REL_OUT : REL_IN)[l.relation] || l.relation)}</span> ${esc(titles[otherId] || otherId)}<br><span class="state ${esc(rs)}">${esc(RS[rs] || rs)}${who && rs === 'confirmed' ? ' · ' + esc(who) : ''}</span></li>`;
+      return `<li><span class="rel">${esc((out ? REL_OUT : REL_IN)[l.relation] || l.relation)}</span><span class="tl-other">${esc(titles[otherId] || otherId)}</span><span class="state ${esc(rs)}">${esc(RS[rs] || rs)}${who && rs === 'confirmed' ? ' · ' + esc(who) : ''}</span></li>`;
     }).join('');
-    const stCls = st === 'none' ? it.approval_state : st;
-    return `<li class="st-${esc(st)}"><span class="dot" aria-hidden="true"></span><p class="tl-date">${fmtDate(it.effective_date || it.source_date)}</p><span class="state ${esc(stCls)}">${esc(label)}</span>
-      <h3>${esc(it.title)}</h3><p class="tl-stmt">${esc(it.statement)}</p><a class="tl-src" href="#doc-${esc(it.document_id)}">${esc(it.document_id)} · ${esc(it.document_title)}</a>${links ? `<ul class="tl-links">${links}</ul>` : ''}</li>`;
+    return `<li class="tl-e st-${esc(st)}">
+      <div class="tl-when"><time datetime="${esc(when(it))}">${fmtDate(when(it))}</time>${eff}</div>
+      <span class="dot" aria-hidden="true"></span>
+      <article class="tl-card">
+        <header class="tl-top"><span class="state ${esc(stCls)}">${esc(label)}</span><a class="tl-src" href="#doc-${esc(it.document_id)}" title="${esc(it.document_id)} · ${esc(it.document_title)}">${icon('doc')}<span>${esc(it.document_title)}</span></a></header>
+        <h3>${esc(it.title)}</h3><p class="tl-stmt">${esc(it.statement)}</p>${links ? `<ul class="tl-links">${links}</ul>` : ''}
+      </article></li>`;
   }).join('');
-  $('#history').innerHTML = `<header class="sec-h"><div><p class="eyebrow">Decision history</p><h2>${esc(TOPIC.label)}</h2></div><p class="sec-note">Topic <code>${esc(TOPIC.topic_key)}</code> in ${esc(TOPIC.project || 'all projects')}. Memory states come from the server. Echo never decides on its own that a newer document replaces a decision.</p></header><ol class="tl">${nodes}</ol>`;
+  const topics = allTopics().slice().sort((a, b) => a.label.localeCompare(b.label));
+  const pick = topics.length > 1 ? `<select class="fsel" id="topicSel" aria-label="Choose a topic">${topics.map(t =>
+    `<option value="${esc(t.topic_key)}"${t.topic_key === TOPIC.topic_key ? ' selected' : ''}>${esc(t.label)} (${t.timeline.length})</option>`).join('')}</select>` : '';
+  $('#history').innerHTML = `<header class="sec-h"><div><p class="eyebrow">Decision history</p><h2>${esc(TOPIC.label)}</h2></div>
+    <p class="sec-note">Oldest first, by the date each source was written. Only a person can mark a decision as replaced; Echo never does it on its own.</p></header>
+    <div class="tl-bar">${pick}<p class="tl-sum">${esc(TOPIC.project || 'All projects')} · ${sum}</p></div><ol class="tl">${nodes}</ol>`;
 }
 async function submitDraft(e) {
   e.preventDefault();
@@ -1432,8 +1578,8 @@ function renderThread() {
   $('#askHead').classList.toggle('compact', has);
   $('#newConv').hidden = !has;
   $('#thread').innerHTML = S.thread.map((t, i) => t.role === 'user'
-    ? `<div class="turn-q"><span class="who">You</span><p>${esc(t.q)}</p></div>`
-    : answerHTML(t, i)).join('') +
+    ? `<div class="turn-q"><span class="who">You</span><p>${esc(t.q)}</p>${t.file ? `<span class="att">${icon('clip')}${esc(t.file.name)} · ${fmtSize(t.file.size)}</span>` : ''}</div>`
+    : t.role === 'action' ? actionHTML(t, i) : answerHTML(t, i)).join('') +
     (S.asking ? '<div class="answer"><p class="hud"><span class="st">Searching memory</span></p><div class="scanner" aria-hidden="true"><i></i></div></div>' : '');
   tickRetry();
 }
@@ -1443,19 +1589,23 @@ function answerHTML(t, i) {
       <button class="btn-hud" type="button" data-act="retry" data-i="${i}" data-until="${t.until}">${icon('retry')}Retry<span class="retry-n"></span></button></div>`;
   }
   const r = t.res;
-  const hud = `<p class="hud"><span class="st">${ANSWER[r.status] || cap(r.status)}</span><span>${r.retrieval_mode === 'hybrid' ? 'Hybrid search' : 'Keyword search only'}</span><span>${secs(r.latency_ms)}</span><span>${esc(r.run_id)}</span></p>`;
+  const read = r.documents_read ? (r.memory_scope === 'full_text' ? `Read all ${r.documents_read} documents` : `Checked ${r.documents_read} documents`) : '';
+  const hud = `<p class="hud" title="Run ${esc(r.run_id)}"><span class="st">${ANSWER[r.status] || cap(r.status)}</span>${read ? `<span>${read}</span>` : ''}<span>${secs(r.latency_ms)}</span></p>`;
   const gaps = r.gaps.length ? `<ul class="gapl">${r.gaps.map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : '';
   if (r.status === 'not_found') {
-    return `<div class="answer nf">${hud}<h3>Not found in memory.</h3>${gaps}<p class="hint" style="margin-top:12px">Echo only answers from documents in memory. Questions like this are listed under Unanswered questions on the Echo page.</p></div>`;
+    return `<div class="answer nf">${hud}<h3>Memory doesn't have this yet.</h3>${gaps}<p class="hint" style="margin-top:12px">Echo only answers from what is in memory, so it won't guess. If you have a document that covers this, attach it with the paperclip below to add it. The question is also listed under Unanswered questions on the Echo page.</p></div>`;
   }
-  const lexical = r.retrieval_mode === 'lexical_only' ? '<p class="hint">Semantic search was unavailable, so this answer uses keyword search only.</p>' : '';
-  const sq = r.standalone_question && norm(r.standalone_question) !== norm(t.q) ? `<p class="sq"><span class="mono">Searched as</span>${esc(r.standalone_question)}</p>` : '';
-  const claims = r.claims.map((c, ci) => {
+  const sq = r.standalone_question && norm(r.standalone_question) !== norm(t.q) ? `<p class="sq"><span class="mono">Understood as</span>${esc(r.standalone_question)}</p>` : '';
+  const reply = r.answer ? `<p class="reply">${esc(r.answer)}</p>` : '';
+  const open = !r.answer || t.open;   // with a written answer, the point-by-point evidence is one click away
+  const claims = open ? `<ol class="claims">${r.claims.map((c, ci) => {
     const sel = S.sel && S.sel.t === i && S.sel.ci === ci;
     return `<li class="claim${sel ? ' sel' : ''}">${esc(c.text)}${c.evidence.map(e => `<button class="chip" type="button" data-act="src" data-t="${i}" data-ci="${ci}" data-ref="${esc(e.ref)}" aria-pressed="${!!(sel && S.sel.ref === e.ref)}" aria-label="Show source ${esc(e.ref)}">${esc(e.ref)}</button>`).join('')}</li>`;
-  }).join('');
+  }).join('')}</ol>` : '';
+  const n = r.claims.length;
+  const toggle = r.answer ? `<button class="pts-toggle" type="button" data-act="pts" data-i="${i}" aria-expanded="${open}">${open ? '− Hide the evidence' : `+ Show the evidence: ${n} quoted point${n === 1 ? '' : 's'}`}</button>` : '';
   const srcs = r.sources.map(s => `<button class="src-btn" type="button" data-act="src" data-t="${i}" data-ref="${esc(s.ref)}"><span class="chip as">${esc(s.ref)}</span>${esc(s.document_title)}${s.label ? `<span class="state ${esc(s.label)}">${esc(SRC_LABEL[s.label] || s.label)}</span>` : ''}</button>`).join('');
-  return `<article class="answer st-${esc(r.status)}">${hud}${sq}${lexical}<ol class="claims">${claims}</ol>${gaps}<div class="srcs">${srcs}</div></article>`;
+  return `<article class="answer st-${esc(r.status)}">${hud}${sq}${reply}${toggle}${claims}${gaps}<div class="srcs"><span class="srcs-h">Sources</span>${srcs}</div></article>`;
 }
 function renderEvidence() {
   const el = $('#evidence');
@@ -1494,8 +1644,8 @@ async function ask(raw) {
   $('#q').value = ''; updateQCount(); growQ(); $('#askSend').disabled = true;
   renderThread(); setCore('working');
   if (LIVE) {
-    const history = S.thread.slice(0, -1).slice(-6)
-      .map(t => t.role === 'user' ? { role: 'user', content: t.q } : { role: 'assistant', content: t.res ? t.res.claims.map(c => c.text).join(' ') : '' })
+    const history = S.thread.slice(0, -1).filter(t => t.role !== 'action' && !t.file).slice(-6)
+      .map(t => t.role === 'user' ? { role: 'user', content: t.q } : { role: 'assistant', content: t.res ? (t.res.answer || t.res.claims.map(c => c.text).join(' ')) : '' })
       .filter(t => t.content);
     try {
       const res = await api('POST', '/ask', { question: q, history });
@@ -1535,6 +1685,7 @@ function tickRetry() {
     b.disabled = left > 0;
     $('.retry-n', b).textContent = left > 0 ? ` in ${left} s` : '';
   });
+  $$('[data-since]').forEach(el => { el.textContent = `${Math.floor((Date.now() - Number(el.dataset.since)) / 1000)} s`; });
 }
 setInterval(tickRetry, 1000);
 function retryAsk(i) {
@@ -1542,6 +1693,211 @@ function retryAsk(i) {
   S.thread.splice(i - 1, 2);
   if (S.sel && S.sel.t >= i - 1) S.sel = null;
   ask(t.q);
+}
+
+/* ---------- chat actions: turn on writer mode and add files to memory from the Ask chat ----------
+   A file attached in the composer becomes an "upload" card in the thread. Without writer mode the card
+   first asks for the passcode (checked by POST /api/auth/check, kept in memory for this tab only and never
+   put in the thread). Then it shows the suggested title, type and project, and uploads through the same
+   endpoints as the Library form. A question typed with the file is answered once the file is in memory. */
+const CHAT_FILE = /\.(pdf|txt|md|markdown|eml|vtt|srt)$/i;
+const SAYS_WRITER_ON = /^(please\s+)?(turn on|switch on|enable|unlock|activate|start|enter|go into)\b.{0,20}\b(writ(er|e|ing)|edit(ing)?)\b.{0,12}$|^(writer|write) mode( on)?\W*$/i;
+const SAYS_WRITER_OFF = /^(please\s+)?(turn off|switch off|disable|lock|exit|leave|stop)\b.{0,20}\b(writ(er|e|ing)|edit(ing)?)\b.{0,12}$/i;
+const SAYS_PUSH = /\b(add|upload|push|save|store|import|ingest|put)\b/i;
+const IS_QUESTION = /\?\s*$|^(what|why|how|who|when|where|which|does|do|did|is|are|was|can|could|should|summari[sz]e|explain|tell me|list|compare)\b/i;
+const fmtSize = b => b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+const isConnectorFile = name => CONNECTOR_FILE.test(name);
+function projectChoices() {
+  return Array.from(new Set(['Atlas', 'Beacon', 'Comet', 'Platform', 'Sales', 'All'].concat(S.stats.projects || []))).sort();
+}
+function guessType(name) {
+  const ext = (name.match(/\.(\w+)$/) || [])[1] || '';
+  return { eml: 'email', vtt: 'meeting', srt: 'meeting', pdf: 'report' }[ext.toLowerCase()] || 'note';
+}
+function guessProject(text) {
+  const hit = projectChoices().filter(p => p !== 'All').find(p => new RegExp(`\\b${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text));
+  return hit || (/\b(company|everyone|all[- ]hands|company-wide)\b/i.test(text) ? 'All' : '');
+}
+function titleFrom(name) {
+  const t = name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : name;
+}
+async function unlock(pass) {   // shared by the top-bar passcode box and the chat; returns an error message or ''
+  if (!pass) return 'Enter the passcode.';
+  if (LIVE) {
+    try { await api('POST', '/auth/check', { passcode: pass }); }
+    catch (err) { return err.code === 'unauthorized' ? 'That passcode is not correct.' : err.message; }
+    S.pass = pass;   // kept in memory for this tab only, never stored
+  }
+  setWriter(true);
+  return '';
+}
+function renderAttach() {
+  const f = S.attach, row = $('#attachRow');
+  row.hidden = !f;
+  row.innerHTML = f ? `<span class="att-chip">${icon('doc')}<span class="att-name">${esc(f.name)}</span><span class="dim">${fmtSize(f.size)}</span><button type="button" data-act="detach" aria-label="Remove ${esc(f.name)}">${icon('x')}</button></span>
+    <span class="hint">Press send to add it to memory. Type a question too and Echo answers it once the file is in.</span>` : '';
+  $('#askSend').setAttribute('aria-label', f ? 'Send' : 'Ask');
+}
+function attachFile(file) {
+  if (!file) return;
+  const err = !CHAT_FILE.test(file.name) ? 'Use a PDF, TXT, Markdown, .eml, .vtt or .srt file.'
+    : file.size > 5 * 1024 * 1024 ? 'This file is larger than 5 MB.' : '';
+  $('#askErr').textContent = err;
+  if (err) return;
+  S.attach = file; renderAttach(); $('#q').focus();
+}
+function pushNote(html) { S.thread.push({ role: 'action', kind: 'note', html }); }
+function showLatest() {
+  renderThread();
+  const last = $('#thread').lastElementChild; if (last) last.scrollIntoView({ behavior: smooth, block: 'nearest' });
+  const first = last && last.querySelector('input:not([type=hidden]),select');
+  if (first) first.focus({ preventScroll: true });
+}
+function send() {   // the composer: a file to add, a writer-mode request, or a question
+  const text = $('#q').value.trim(), file = S.attach;
+  if (S.asking || S.busy) return;
+  if (file) {
+    S.attach = null; renderAttach(); $('#q').value = ''; updateQCount(); growQ();
+    S.thread.push({ role: 'user', q: text || 'Add this file to memory.', file: { name: file.name, size: file.size } });
+    // "Add this to Comet. When do the exports run now?" -> the question part is answered after the upload
+    const followQ = text.split(/(?<=[.!?])\s+/).map(s => s.trim())
+      .filter(s => IS_QUESTION.test(s) && !/^(please\s+)?(add|upload|push|save|store|import|put)\b/i.test(s)).join(' ') || null;
+    const form = { title: isConnectorFile(file.name) ? '' : titleFrom(file.name), type: guessType(file.name),
+                   project: guessProject(`${text} ${file.name}`), date: '' };
+    const t = { role: 'action', kind: 'upload', file, form, followQ, auto: SAYS_PUSH.test(text) && !!form.project,
+                state: S.writer ? 'confirm' : 'pass' };
+    S.thread.push(t);
+    if (t.state === 'confirm' && t.auto) { chatUpload(S.thread.length - 1); return; }
+    showLatest(); return;
+  }
+  if (!text) return;
+  if (text.length <= 60 && SAYS_WRITER_OFF.test(text)) {
+    $('#q').value = ''; updateQCount();
+    S.thread.push({ role: 'user', q: text });
+    if (S.writer) { setWriter(false); toast('Writer mode off'); }
+    pushNote('Writer mode is off. Reading and asking still work; adding files needs the passcode again.');
+    showLatest(); return;
+  }
+  if (text.length <= 60 && SAYS_WRITER_ON.test(text)) {
+    $('#q').value = ''; updateQCount();
+    S.thread.push({ role: 'user', q: text });
+    S.thread.push({ role: 'action', kind: 'writer', state: S.writer ? 'done' : 'pass' });
+    showLatest(); return;
+  }
+  if (text.length <= 80 && SAYS_PUSH.test(text) && /\b(file|document|doc|pdf|email|transcript|this|it)\b/i.test(text) && !IS_QUESTION.test(text)) {
+    $('#q').value = ''; updateQCount();
+    S.thread.push({ role: 'user', q: text });
+    pushNote(`Attach the file first: use the paperclip next to the message box, or drop the file on it. Then press send and I'll add it.<div class="row chat-row"><button class="btn-hud" type="button" data-act="attach">${icon('clip')}Choose a file</button></div>`);
+    showLatest(); return;
+  }
+  ask(text);
+}
+function passFormHTML(t, i, why) {
+  return `<p>${why}</p><form class="chat-form" data-form="pass" data-i="${i}">
+    <div class="chat-pass"><label class="sr" for="cp-${i}">Writer passcode</label><input id="cp-${i}" type="password" autocomplete="off" placeholder="Writer passcode">
+    <button class="btn-primary sm" type="submit">${icon('unlock')}Turn on writer mode</button>
+    <button class="btn-ghost sm" type="button" data-act="chat-cancel" data-i="${i}">Cancel</button></div>
+    <p class="form-err" role="alert">${esc(t.passErr || '')}</p></form>`;
+}
+function uploadFormHTML(t, i) {
+  const f = t.form, conn = isConnectorFile(t.file.name);
+  const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
+  const projects = `<option value="">Choose</option>${projectChoices().map(p => opt(p, projName(p), f.project)).join('')}`;
+  const types = Object.keys(TYPE_LABEL).map(k => opt(k, TYPE_LABEL[k], f.type)).join('');
+  return `<p>I'll read <b>${esc(t.file.name)}</b>, save it and check it against memory. Check the details, then add it.</p>
+    <form class="chat-form" data-form="upload" data-i="${i}">
+      <div class="two">
+        <div><label for="cu-t-${i}">Title${conn ? ' <span class="opt">optional, read from the file</span>' : ''}</label><input id="cu-t-${i}" type="text" maxlength="200" data-f="title" value="${esc(f.title)}"></div>
+        <div><label for="cu-p-${i}">Project</label><select id="cu-p-${i}" data-f="project">${projects}</select></div>
+      </div>
+      <div class="two">
+        ${conn ? '' : `<div><label for="cu-y-${i}">Type</label><select id="cu-y-${i}" data-f="type">${types}</select></div>`}
+        <div><label for="cu-d-${i}">Date <span class="opt">optional</span></label><input id="cu-d-${i}" type="date" data-f="date" value="${esc(f.date)}"></div>
+      </div>
+      <p class="form-err" role="alert">${t.err || ''}</p>
+      <div class="row"><button class="btn-primary sm" type="submit">${icon('upload')}Add to memory</button><button class="btn-ghost sm" type="button" data-act="chat-cancel" data-i="${i}">Cancel</button></div>
+    </form>`;
+}
+function uploadDoneHTML(t) {
+  const r = t.result, d = r.document, n = r.alerts.length;
+  const echoes = n ? `<ul class="chat-echoes">${r.alerts.map(a => `<li><span class="k">${esc((KIND[a.kind] || {}).label || cap(a.kind))}</span>${esc(a.prior.title)} <span class="dim">· ${esc(a.prior.document_title)}</span></li>`).join('')}</ul>` : '';
+  const warn = (r.warnings || []).length ? `<ul class="gapl">${r.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '';
+  return `<h3>${esc(d.title)}</h3>
+    <p>Saved in ${esc(projName(d.project))}. Echo recorded ${d.item_count} fact${d.item_count === 1 ? '' : 's'} from it${n ? ` and found ${n} related thing${n === 1 ? '' : 's'} your team already knows:` : '. Nothing related was found in memory.'}</p>
+    ${echoes}${warn}
+    <div class="row chat-row"><a class="btn-hud" href="#doc-${esc(d.id)}">${icon('doc')}Open document</a>${n ? `<a class="btn-hud" href="#echo">${icon('bulb')}See the echoes</a>` : ''}
+    <button class="btn-hud" type="button" data-act="ask-q" data-q="${esc(`What does “${d.title}” say?`)}">${icon('search')}Ask about it</button></div>`;
+}
+function actionHTML(t, i) {
+  if (t.kind === 'note') return `<div class="answer act"><p class="hud"><span class="st">Echo</span></p><p class="note-p">${t.html}</p></div>`;
+  if (t.kind === 'writer') {
+    const body = t.state === 'pass' ? passFormHTML(t, i, 'Enter the writer passcode to turn on writer mode. It lets you add files, delete documents and confirm reviews.')
+      : t.state === 'cancel' ? '<p class="note-p">Cancelled. Writer mode stays off.</p>'
+      : '<p class="note-p">Writer mode is on. Attach a file with the paperclip and I can add it to memory.</p>';
+    return `<div class="answer act"><p class="hud"><span class="st">Writer mode</span></p>${body}</div>`;
+  }
+  const head = { pass: 'Add to memory · writer mode needed', confirm: 'Add to memory', working: 'Adding to memory', done: 'Added to memory', cancel: 'Not added', mock: 'Mock mode' }[t.state] || 'Add to memory';
+  let body = '';
+  if (t.state === 'pass') body = passFormHTML(t, i, `Adding <b>${esc(t.file.name)}</b> to memory needs writer mode. Enter the writer passcode to turn it on.`);
+  else if (t.state === 'confirm') body = uploadFormHTML(t, i);
+  else if (t.state === 'working') body = `<p>Reading <b>${esc(t.file.name)}</b>, pulling out decisions, problems, fixes and lessons, then checking them against memory. This usually takes 15 to 25 seconds. <span class="mono dim" data-since="${t.t0}"></span></p><div class="scanner" aria-hidden="true"><i></i></div>`;
+  else if (t.state === 'done') body = uploadDoneHTML(t);
+  else if (t.state === 'mock') body = `<p class="note-p">Mock mode has no server, so nothing was saved. With the live API, “${esc(t.form.title || t.file.name)}” would be read, saved and checked against memory here.</p>`;
+  else body = '<p class="note-p">Cancelled. Nothing was added.</p>';
+  return `<div class="answer act${t.state === 'done' ? ' ok' : ''}"><p class="hud"><span class="st">${head}</span></p>${body}</div>`;
+}
+async function chatUnlock(i, form) {
+  const t = S.thread[i]; if (!t) return;
+  const input = $('input[type=password]', form), btn = $('button[type=submit]', form);
+  btn.disabled = true;
+  const err = await unlock(input.value.trim());
+  input.value = '';
+  if (err) { t.passErr = err; btn.disabled = false; renderThread(); const again = $(`#cp-${i}`); if (again) again.focus(); return; }
+  t.passErr = ''; toast('Writer mode on');
+  if (t.kind === 'writer') { t.state = 'done'; renderThread(); return; }
+  t.state = 'confirm';
+  if (t.auto) { chatUpload(i); return; }
+  showLatest();
+}
+async function chatUpload(i) {
+  const t = S.thread[i]; if (!t || S.busy) return;
+  const f = t.form, conn = isConnectorFile(t.file.name), errs = [];
+  if (!f.title.trim() && !conn) errs.push('Add a title.');
+  if (!f.project) errs.push('Choose a project.');
+  if (!conn && !f.type) errs.push('Choose a type.');
+  if (errs.length) { t.err = esc(errs.join(' ')); t.state = 'confirm'; showLatest(); return; }
+  if (!S.writer) { t.state = 'pass'; showLatest(); return; }
+  t.err = ''; t.state = 'working'; t.t0 = Date.now(); S.busy = true;
+  $('#askSend').disabled = true; showLatest(); setCore('working');
+  if (!LIVE) {
+    await wait(reduce ? 300 : 2000);
+    S.busy = false; $('#askSend').disabled = false;
+    t.state = 'mock'; renderThread(); setCore('quiet'); return;
+  }
+  const fd = new FormData();
+  if (f.title.trim()) fd.append('title', f.title.trim());
+  if (!conn) fd.append('source_type', f.type);
+  fd.append('project', f.project);
+  if (f.date) fd.append('source_date', f.date);
+  fd.append('file', t.file);
+  try {
+    const r = await api('POST', conn ? '/connectors/import' : '/documents', fd, { form: true, timeout: 180000 });
+    t.result = r; t.state = 'done'; S.newDocId = r.document.id;
+    await loadAll().catch(() => {});
+    S.details[r.document.id] = r.document;
+    renderStats(); renderDocs();
+    setCore(r.alerts.length ? 'found' : 'quiet');
+  } catch (e) {
+    setCore('error');
+    const existing = e.code === 'duplicate' && e.details && e.details.existing_document_id;
+    if (e.code === 'unauthorized') { setWriter(false); t.state = 'pass'; t.passErr = 'The passcode was not accepted. Enter it again.'; }
+    else { t.state = 'confirm'; t.err = existing ? `This file is already in memory as <a href="#doc-${esc(existing)}">${esc(existing)}</a>.` : esc(e.message); }
+  } finally {
+    S.busy = false; $('#askSend').disabled = false;
+  }
+  showLatest();
+  if (t.state === 'done' && t.followQ) ask(t.followQ);
 }
 
 /* ---------- Document ---------- */
@@ -1568,7 +1924,7 @@ function itemHTML(it) {
   if (it.scope) rows.push(['Scope', esc(it.scope)]);
   if (it.people && it.people.length) rows.push(['People', esc(it.people.join(', '))]);
   if (it.effective_date) rows.push(['Effective', fmtDate(it.effective_date)]);
-  const hist = it.topic_key && TOPIC && it.topic_key === TOPIC.topic_key ? `<button class="btn-hud" type="button" data-act="history">${icon('clock')}Decision history</button>` : '';
+  const hist = it.topic_key && allTopics().some(t => t.topic_key === it.topic_key) ? `<button class="btn-hud" type="button" data-act="history" data-topic="${esc(it.topic_key)}">${icon('clock')}Decision history</button>` : '';
   return `<article class="item frame" id="it-${esc(it.id)}"><header class="item-h"><span class="tag">${esc(cap(it.type))}</span>${memChip(it.memory_state)}${apprChip(it.approval_state)}<span class="mono dim">${esc(it.id)}</span></header>
     <h3>${esc(it.title)}</h3><p>${esc(it.statement)}</p>${rows.length ? `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
     <button class="qbtn" type="button" data-act="jump" data-target="q-${esc(it.id)}"><span class="qt">${esc(it.quote.text)}</span><span class="go">${it.quote.locator ? esc(it.quote.locator) + ' · ' : ''}Show in source</span></button>${hist}</article>`;
@@ -1705,13 +2061,19 @@ document.addEventListener('click', e => {
     case 'fproj': S.fProject = b.dataset.v; renderFilters(); renderDocs(); break;
     case 'useful': case 'dismiss': markAlert(b.dataset.id, act); break;
     case 'open-review': goScroll('echo', 'rv-' + b.dataset.id); break;
-    case 'history': goScroll('echo', 'history'); break;
+    case 'history': if (b.dataset.topic) { selectTopic(b.dataset.topic); renderHistory(); } goScroll('echo', 'history'); break;
+    case 'theme': setTheme(themeNow() === 'light' ? 'dark' : 'light'); break;
     case 'open-src': S.focusQuote = { doc: b.dataset.doc, text: b.dataset.quote || '' }; if (S.view === 'doc' && S.docId === b.dataset.doc) { e.preventDefault(); renderDoc(S.docId); } break;
     case 'tab': S.tab = b.dataset.tab; renderEcho(); break;
-    case 'starter': ask(b.textContent); break;
+    case 'starter': if (!S.attach) { $('#q').value = b.textContent; send(); } else ask(b.textContent); break;
     case 'src': selectSource(Number(b.dataset.t), b.dataset.ci, b.dataset.ref); break;
     case 'new-conv': S.thread = []; S.sel = null; renderThread(); renderEvidence(); setCore('idle'); $('#q').focus(); break;
     case 'gaps-all': S.allGaps = !S.allGaps; renderGaps(); break;
+    case 'attach': $('#askFile').click(); break;
+    case 'detach': S.attach = null; renderAttach(); $('#q').focus(); break;
+    case 'pts': { const t = S.thread[Number(b.dataset.i)]; if (t) { t.open = !t.open; renderThread(); } break; }
+    case 'chat-cancel': { const t = S.thread[Number(b.dataset.i)]; if (t && t.state !== 'working') { t.state = 'cancel'; renderThread(); } break; }
+    case 'ask-q': ask(b.dataset.q); break;
     case 'sync-mail': syncMailbox(b); break;
     case 'retry': retryAsk(Number(b.dataset.i)); break;
     case 'retry-echo':
@@ -1740,18 +2102,35 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   if (e.target.id === 'fType') { S.fType = e.target.value; renderDocs(); }
   if (e.target.id === 'fProj') { S.fProject = e.target.value; renderDocs(); }
+  if (e.target.id === 'topicSel') { selectTopic(e.target.value); renderHistory(); $('#topicSel').focus(); }
+  if (e.target.id === 'askFile') { attachFile(e.target.files[0]); e.target.value = ''; }
 });
+// Chat card fields keep their values in the thread, so re-rendering the thread does not lose them.
+document.addEventListener('input', e => {
+  const el = e.target.closest('[data-f]'), form = el && el.closest('form[data-form="upload"]');
+  if (!form) return;
+  const t = S.thread[Number(form.dataset.i)]; if (t && t.form) t.form[el.dataset.f] = el.value;
+});
+document.addEventListener('submit', e => {
+  const form = e.target.closest('form[data-form]'); if (!form) return;
+  e.preventDefault();
+  const i = Number(form.dataset.i);
+  if (form.dataset.form === 'pass') chatUnlock(i, form);
+  if (form.dataset.form === 'upload') {
+    const t = S.thread[i];
+    if (t) $$('[data-f]', form).forEach(el => { t.form[el.dataset.f] = el.value; });
+    chatUpload(i);
+  }
+});
+['dragenter', 'dragover'].forEach(ev => $('#askForm').addEventListener(ev, e => { e.preventDefault(); $('#askForm').classList.add('drag'); }));
+['dragleave', 'drop'].forEach(ev => $('#askForm').addEventListener(ev, e => { e.preventDefault(); $('#askForm').classList.remove('drag'); }));
+$('#askForm').addEventListener('drop', e => { attachFile(e.dataTransfer && e.dataTransfer.files[0]); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#writerPop').hidden) { closePop(); $('#writerBtn').focus(); } });
 $('#writerPop').addEventListener('submit', async e => {
   e.preventDefault();
-  const pass = $('#pass').value.trim();
-  if (!pass) { $('#passErr').textContent = 'Enter the passcode.'; return; }
-  if (LIVE) {
-    try { await api('POST', '/auth/check', { passcode: pass }); }
-    catch (err) { $('#passErr').textContent = err.code === 'unauthorized' ? 'That passcode is not correct.' : err.message; return; }
-    S.pass = pass;   // kept in memory for this tab only, never stored
-  }
-  $('#pass').value = ''; closePop(); setWriter(true); toast('Writer mode on');
+  const err = await unlock($('#pass').value.trim());
+  if (err) { $('#passErr').textContent = err; return; }
+  $('#pass').value = ''; closePop(); toast('Writer mode on');
 });
 $('#upForm').addEventListener('submit', submitUpload);
 $('#upText').addEventListener('input', updateUpCount);
@@ -1766,7 +2145,7 @@ drop.addEventListener('drop', e => {
     $('#upFile').dispatchEvent(new Event('change'));
   }
 });
-$('#askForm').addEventListener('submit', e => { e.preventDefault(); ask($('#q').value); });
+$('#askForm').addEventListener('submit', e => { e.preventDefault(); send(); });
 $('#q').addEventListener('input', () => { updateQCount(); growQ(); });
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#askForm').requestSubmit(); } });
 $('#draftForm').addEventListener('submit', submitDraft);
@@ -1785,6 +2164,7 @@ function fillUploadOptions() {
   $('#upProject').innerHTML = '<option value="">Choose</option>' + projects.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
 }
 fillUploadOptions();
+paintThemeBtn();
 mountCores();
 setWriter(false);
 renderThread(); renderEvidence();

@@ -2,6 +2,7 @@
   "run_id": "run_0007",
   "status": "answered",
   "standalone_question": "Why did Kestrel Labs choose PostgreSQL for tracking events?",
+  "answer": "Kestrel Labs chose PostgreSQL in April 2026 because tracking events must be joined with billing records, and some writes have to update an event and its billing row in one transaction. MongoDB was considered and rejected for those reasons, and the team already ran PostgreSQL for Beacon.",
   "claims": [
     {
       "text": "PostgreSQL was approved on 10 April 2026 for tracking events that are linked to billing, using monthly table partitioning.",
@@ -84,5 +85,7 @@
   ],
   "gaps": [],
   "retrieval_mode": "hybrid",
-  "latency_ms": 4210
+  "latency_ms": 4210,
+  "memory_scope": "full_text",
+  "documents_read": 10
 }

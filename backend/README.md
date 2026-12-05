@@ -23,7 +23,7 @@ Built in this order. Status is updated as each one lands.
 | B9 | API routes | `app/schemas.py` `app/routers/*.py` | The 17 endpoints in the contract, with Pydantic schemas | `/docs` lists all 17 and each returns the contract shape | Nothing | **built** (every response is checked against `app/schemas.py`; the contract examples pass) |
 | B10 | Demo data and seed | `../data/` `scripts/seed.py` | Kestrel Labs texts (D01–D10, L1, L2, C1, C2, E1). The seed runs the real pipeline in date order | A fresh database seeds with no errors | Nothing | **built** (`python scripts\seed.py --reset`) |
 | B11 | Deploy and connect UI | `render.yaml` `../ui-ux/prototype/js/` | Backend on Render. The UI switches from mock data to the live API | The hosted UI runs the whole demo | GitHub repo, Render account | **ready to deploy**: the API also serves the website at `/` (one service), `render.yaml` and [docs/DEPLOY.md](../docs/DEPLOY.md). Verified locally with the same start command; waiting for the GitHub repo and Render account |
-| B12 | Evaluation | `../eval/` | 24 test cases, a runner and a results table | `eval/results.md` is filled in from a real run | Nothing | **built**: 33 cases. First run (24 cases): 23/24, the F3 search miss (kept in `eval/results-run1.md`). After the fixes: 33/33, citations 79/79, abstention 6/6, recall@5 17/17 (`eval/results.md`) |
+| B12 | Evaluation | `../eval/` | 24 test cases, a runner and a results table | `eval/results.md` is filled in from a real run | Nothing | **built**: 33 cases. First run (24 cases): 23/24, the F3 search miss (kept in `eval/results-run1.md`). After the fixes: 33/33, citations 79/79, abstention 6/6, recall@5 17/17. First run with full-text Ask: 32/33, the F4 quote-marker failure (kept in `eval/results-run2.md`). After that fix: 33/33 again, 0/21 wrongly refused (`eval/results.md`) |
 
 B3 and B10 need nothing from you and can start straight away.
 
@@ -59,15 +59,15 @@ What fixed L1 (a Comet ticket whose fix sits in a Beacon post-mortem):
 
 ## Ask
 
-- **Specific questions** ("Why did we choose PostgreSQL?") are answered from the 8 best passages that search finds.
-- **Broad questions** ("What meetings do we have notes from?", "Give me an overview of the Atlas project", "Who is Priya Raman?", "Which documents do we have about Beacon?") are answered from the **memory overview**, which the model sees next to the passages. It lists every document in memory (the newest 40) with:
-  - its opening lines;
-  - its summary;
-  - the items recorded from it, each with its quote and memory status.
+- **The model reads all of memory.** While the documents add up to at most 120,000 characters (`FULL_MEMORY_CHARS`, about 30,000 tokens), each question is answered from the full text of every document (the newest 40), with its summary and recorded items. The search passages are left out then, because they would only repeat that text. The demo memory is 12,600 characters. Above the limit, Ask falls back to the search passages plus each document's opening lines.
+- **A plain answer first, evidence underneath.** The model returns `answer` (1 to 4 plain sentences) and the `claims` it rests on. The chat shows the answer, then a source list, with the quoted points one click away. `answer` itself is not quote-checked; it is written from the same model output as the checked claims, and it is dropped whenever no claim survives the check.
+- **Specific and broad questions** both work: "Why did we choose PostgreSQL?", "What meetings do we have notes from?", "Give me an overview of the Atlas project", "Who is Priya Raman?". Each document's items are shown with their quote and memory status (current, superseded and by what, pending review).
+- **Adding files from the chat.** Attach a file with the paperclip, or drop it on the message box. Without writer mode the chat asks for the passcode first (`POST /api/auth/check`; the passcode stays in the tab's memory, never in the thread or storage). Then it suggests a title, type and project, and uploads through `POST /api/documents` or `/api/connectors/import`. A question sent with the file is answered once the file is in memory. "Turn on writer mode" and "turn off writer mode" also work as chat messages.
 - **The evidence rule is unchanged.** Every claim needs a quote that is checked character for character against the source. Summaries are shown to the model but can never be quoted. A question about something memory does not hold still gets "Not found in memory" (eval cases N1–N6).
 - **Each chunk is searched with its document's title and project** (`chunks.context`). In the first full eval run, "How was the Beacon checkout outage fixed?" missed the post-mortem's "Fix" section, because that section never says "Beacon" or "checkout".
-- **Cost.** The overview grows the prompt from about 2,700 to about 7,200 tokens at demo size (measured: Ask p50 4.5 s, p95 10.7 s, 0.0008 credits per question). Loading the sources now takes one database round trip instead of up to three.
-- **Known limit.** The overview grows with memory: at 40 documents with about 6 items each it would be about 20,000 tokens per question. Past demo size it should keep item quotes only for the documents search found.
+- **Quote markers.** The model sometimes copies the `<<<` `>>>` markers that frame source text into a quote. They are removed from the ends of a quote before the exact-match check, which is otherwise unchanged (eval case F4, `eval/results-run2.md`).
+- **Cost.** About 8,300 input tokens per question at demo size, close to the earlier overview prompt (7,200), because the duplicate search passages are left out (measured: Ask p50 5.2 s, p95 10.4 s, 0.0008 credits per question). Loading the sources takes one database round trip.
+- **Known limit.** Full reading stops at 120,000 characters of text (about 30,000 tokens per question), and Ask then falls back to search plus opening lines. Even that overview grows with memory: at 40 documents with about 6 items each it would be about 20,000 tokens. Past demo size it should keep item quotes only for the documents search found.
 
 ## Connectors (email and meetings)
 
