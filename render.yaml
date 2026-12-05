@@ -1,0 +1,26 @@
+# Render Blueprint: one free web service runs the whole product (website + API).
+# Render dashboard -> New -> Blueprint -> pick this repository. It asks for the three secrets below
+# (sync: false); nothing secret is stored in this file. See docs/DEPLOY.md.
+services:
+  - type: web
+    name: echo-triv043
+    runtime: python
+    plan: free
+    region: singapore            # nearest Render region to the Supabase database (Tokyo)
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: ADAPTION_MODEL
+        value: stack/echo-fast
+      - key: ADAPTION_BUDGET_CREDITS
+        value: "25"
+      - key: ADAPTION_API_KEY      # Adaption -> Settings -> API keys
+        sync: false
+      - key: DATABASE_URL          # Supabase -> Connect -> Session pooler URI
+        sync: false
+      - key: WRITER_PASSCODE       # any phrase; needed to upload, delete, review
+        sync: false

@@ -1,0 +1,168 @@
+{
+  "alerts": [
+    {
+      "id": "al_L2_D04",
+      "kind": "prior_decision",
+      "strength": "strong",
+      "review_status": "new",
+      "created_at": "2026-12-05T11:20:00Z",
+      "trigger": {
+        "document_id": "L2",
+        "document_title": "Platform update: billing migration complete",
+        "item_title": "Billing migration removes event-store requirements",
+        "quote": {
+          "text": "With the billing migration complete, tracking events no longer need to be joined with billing records or written in the same transaction.",
+          "start": null,
+          "end": null,
+          "locator": "Summary"
+        }
+      },
+      "prior": {
+        "id": "it_D04_1",
+        "type": "decision",
+        "title": "Use PostgreSQL for billing-linked tracking events",
+        "statement": "Billing-linked tracking events are stored in PostgreSQL with monthly table partitioning.",
+        "document_id": "D04",
+        "document_title": "ADR-007: PostgreSQL for billing-linked tracking events",
+        "project": "Platform",
+        "source_date": "2026-04-10",
+        "effective_date": "2026-04-10",
+        "approval_state": "approved",
+        "memory_state": "current",
+        "quote": {
+          "text": "Shipment tracking events must be joined with billing records for invoicing, and some writes must update an event and its billing row in one transaction.",
+          "start": 174,
+          "end": 326,
+          "locator": "Context"
+        }
+      },
+      "why_relevant": "ADR-007 chose PostgreSQL for this event store because events had to be joined with billing records and written in one transaction with billing rows. This update says neither requirement applies any more.",
+      "scope_match": "same",
+      "assumptions": [
+        {
+          "assumption": "Tracking events must be joined with billing records",
+          "status": "changed",
+          "evidence": "With the billing migration complete, tracking events no longer need to be joined with billing records or written in the same transaction."
+        },
+        {
+          "assumption": "Some writes need one transaction across an event and its billing row",
+          "status": "changed",
+          "evidence": "With the billing migration complete, tracking events no longer need to be joined with billing records or written in the same transaction."
+        },
+        {
+          "assumption": "The team has deep PostgreSQL experience",
+          "status": "unknown",
+          "evidence": null
+        }
+      ],
+      "next_check": "Re-evaluate ADR-007 with the Platform team. ADR-007 stays in force until a review confirms a replacement.",
+      "review_link_id": "lk_L2_D04"
+    },
+    {
+      "id": "al_L1_D02",
+      "kind": "potential_solution",
+      "strength": "strong",
+      "review_status": "new",
+      "created_at": "2026-12-05T11:05:00Z",
+      "trigger": {
+        "document_id": "L1",
+        "document_title": "Ticket COMET-212: Nightly export jobs time out",
+        "item_title": "Nightly export jobs time out with too many connections",
+        "quote": {
+          "text": "The logs show \"too many connections\" from PostgreSQL shortly before each failure.",
+          "start": 190,
+          "end": 271,
+          "locator": "para 1"
+        }
+      },
+      "prior": {
+        "id": "it_D02_3",
+        "type": "solution",
+        "title": "Close sessions in the retry wrapper and tune the pool",
+        "statement": "Sessions opened by the retry wrapper are now context-managed and always closed; pool size set to 20 with pre-ping; PgBouncer added in transaction mode.",
+        "document_id": "D02",
+        "document_title": "PM-2026-03: Checkout timeouts and connection pool exhaustion",
+        "project": "Beacon",
+        "source_date": "2026-03-22",
+        "effective_date": "2026-03-22",
+        "approval_state": "completed",
+        "memory_state": "none",
+        "quote": {
+          "text": "Root cause: the retry wrapper opened a new session on every attempt and never closed it when the attempt failed.",
+          "start": null,
+          "end": null,
+          "locator": "Root cause"
+        }
+      },
+      "why_relevant": "Both reports describe jobs timing out while PostgreSQL reports too many connections, and both involve automatic retries. In March, Beacon traced this pattern to sessions leaked by its retry wrapper.",
+      "scope_match": "same",
+      "assumptions": [
+        {
+          "assumption": "Both systems use the shared PostgreSQL cluster",
+          "status": "still_holds",
+          "evidence": "Exports read from the shared PostgreSQL cluster."
+        },
+        {
+          "assumption": "Failures are retried automatically",
+          "status": "still_holds",
+          "evidence": "Failed jobs are retried automatically up to five times."
+        },
+        {
+          "assumption": "Comet's retry path leaks sessions the way Beacon's did",
+          "status": "unknown",
+          "evidence": null
+        }
+      ],
+      "next_check": "Watch open connections and pool usage during the export window, and check whether sessions opened in the retry path are closed when an attempt fails.",
+      "review_link_id": null
+    },
+    {
+      "id": "al_D08_D06",
+      "kind": "possible_conflict",
+      "strength": "strong",
+      "review_status": "new",
+      "created_at": "2026-12-05T09:00:09Z",
+      "trigger": {
+        "document_id": "D08",
+        "document_title": "Sales enablement notes - November",
+        "item_title": "Sales notes give 15 August as the launch date",
+        "quote": {
+          "text": "Atlas launches on 15 August with live tracking and in-app payments.",
+          "start": null,
+          "end": null,
+          "locator": "Atlas talking points"
+        }
+      },
+      "prior": {
+        "id": "it_D06_1",
+        "type": "decision",
+        "title": "Atlas launch target moved to 30 September",
+        "statement": "The Atlas launch target moves from 15 August to 30 September because of app-store review time and the Beacon payments API dependency.",
+        "document_id": "D06",
+        "document_title": "Re: Atlas launch date moved to 30 September",
+        "project": "Atlas",
+        "source_date": "2026-07-08",
+        "effective_date": "2026-07-08",
+        "approval_state": "approved",
+        "memory_state": "current",
+        "quote": {
+          "text": "We are moving the Atlas launch target to 30 September.",
+          "start": null,
+          "end": null,
+          "locator": "Email body, para 1"
+        }
+      },
+      "why_relevant": "The sales note gives 15 August as the launch date. The July email moved the target to 30 September, and the launch retrospective records the launch on 30 September.",
+      "scope_match": "same",
+      "assumptions": [
+        {
+          "assumption": "15 August is still the launch date",
+          "status": "changed",
+          "evidence": "We are moving the Atlas launch target to 30 September."
+        }
+      ],
+      "next_check": "Update the sales enablement notes. The approved launch decision does not need to change.",
+      "review_link_id": "lk_D08_D06"
+    }
+  ]
+}

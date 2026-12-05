@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ask Echo — ECHO Organizational Memory</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#05070B',
+        'on-surface': '#F4F7FC',
+        'surface-elevated': '#090D15',
+        'on-surface-elevated': '#F4F7FC',
+        'panel': '#101622',
+        'on-panel': '#F4F7FC',
+        'panel-elevated': '#151D2B',
+        'on-panel-elevated': '#F4F7FC',
+        'on-surface-variant': '#A5AFC0',
+        'muted': '#78869A',
+        'outline': '#232B3A',
+        'outline-active': '#5A9BFF',
+        'primary': '#539BFF',
+        'on-primary': '#05070B',
+        'primary-container': '#0F2442',
+        'on-primary-container': '#A8C8FF',
+        'secondary': '#9275FF',
+        'on-secondary': '#05070B',
+        'secondary-container': '#1E1640',
+        'on-secondary-container': '#CCBEFF',
+        'ice-cyan': '#72DFFF',
+        'on-ice-cyan': '#05070B',
+        'success': '#72D9AA',
+        'on-success': '#05070B',
+        'success-container': '#0D2B22',
+        'on-success-container': '#72D9AA',
+        'warning': '#F3BE72',
+        'on-warning': '#05070B',
+        'warning-container': '#2D210E',
+        'on-warning-container': '#F3BE72',
+        'error': '#F17F8A',
+        'on-error': '#05070B',
+        'error-container': '#321218',
+        'on-error-container': '#F17F8A',
+        'neutral': '#A0A8B7',
+        'on-neutral': '#05070B',
+        'neutral-container': '#1B2230',
+        'on-neutral-container': '#A0A8B7',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '21px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary/30 selection:text-on-surface">
+  <div class="min-h-[1024px] flex flex-col relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Global Floating Navigation Shell -->
+    <header class="sticky top-0 z-40 w-full px-page-margin pt-gutter-lg pb-gutter-sm">
+      <div class="max-w-[1280px] mx-auto rounded-full bg-panel/80 backdrop-blur-md border border-outline px-gutter-lg py-2.5 flex items-center justify-between gap-gutter-lg">
+        <a href="../library/Library.html" class="flex items-center gap-gutter-sm text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline-active rounded-full pr-2">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <circle cx="14" cy="14" r="12" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.25"></circle>
+            <circle cx="14" cy="14" r="8" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.25"></circle>
+            <circle cx="14" cy="14" r="3" fill="currentColor"></circle>
+          </svg>
+          <span class="font-display text-title-md tracking-wider uppercase" data-design-text-token="title-md">ECHO</span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-gutter-xs bg-surface-elevated/80 border border-outline rounded-full p-1">
+          <a href="../library/Library.html" class="px-gutter-md py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Library</span>
+          </a>
+          <a href="AskEcho.html" aria-current="page" class="px-gutter-md py-1.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Ask</span>
+          </a>
+          <a href="../echo-feed/EchoDiscoveryFeed.html" class="px-gutter-md py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change flex items-center gap-1.5">
+            <span data-design-text-token="label-lg">Echo</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-primary/20 text-ice-cyan font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-md">
+          <a href="../echo-feed/EchoDiscoveryFeed.html" class="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-elevated border border-outline text-on-surface-variant hover:border-outline-active transition-colors duration-state-change">
+            <span class="w-2 h-2 rounded-full bg-ice-cyan" aria-hidden="true"></span>
+            <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">3 new alerts</span>
+            <span class="text-muted" aria-hidden="true">·</span>
+            <span class="font-label text-label-md text-warning tabular-nums" data-design-text-token="label-md">1 review</span>
+          </a>
+
+          <button type="button" aria-pressed="false" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-panel-elevated border border-outline text-on-surface-variant hover:text-on-surface hover:border-outline-active font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit_note</span>
+            <span data-design-text-token="label-md">Writer mode</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Evidence Workspace -->
+    <main class="flex-1 w-full max-w-[1280px] mx-auto px-page-margin pt-gutter-lg pb-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+
+      <!-- Left: Conversation & Structured Claims -->
+      <section class="lg:col-span-7 flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-lg">
+          <!-- Workspace Header -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline pb-gutter-md">
+            <div class="flex flex-col gap-1">
+              <h1 class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Ask what your organization remembers.</h1>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                Answers are structured as verifiable claims linked directly to source quotations.
+              </p>
+            </div>
+            <button id="newConvBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-DEFAULT bg-panel border border-outline text-on-surface-variant hover:text-on-surface hover:border-outline-active font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+              <span data-design-text-token="label-md">New conversation</span>
+            </button>
+          </div>
+
+          <!-- Starter Prompts -->
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span class="font-label text-label-sm text-muted mr-1" data-design-text-token="label-sm">Try:</span>
+            <button type="button" class="starter-btn px-3 py-1 rounded-full bg-panel border border-outline text-on-surface-variant hover:text-on-surface hover:border-outline-active font-body text-body-sm transition-colors duration-state-change">
+              <span data-design-text-token="body-sm">Why did we choose PostgreSQL for tracking events?</span>
+            </button>
+            <button type="button" class="starter-btn px-3 py-1 rounded-full bg-panel border border-outline text-on-surface-variant hover:text-on-surface hover:border-outline-active font-body text-body-sm transition-colors duration-state-change">
+              <span data-design-text-token="body-sm">When did Atlas launch?</span>
+            </button>
+            <button type="button" class="starter-btn px-3 py-1 rounded-full bg-panel border border-outline text-on-surface-variant hover:text-on-surface hover:border-outline-active font-body text-body-sm transition-colors duration-state-change">
+              <span data-design-text-token="body-sm">What caused Beacon&#39;s checkout timeouts?</span>
+            </button>
+          </div>
+
+          <!-- Active Turn: User Question -->
+          <div id="conversationArea" class="flex flex-col gap-gutter-lg pt-gutter-sm">
+            <div class="self-end max-w-[85%] rounded-lg bg-panel-elevated border border-outline-active/40 px-gutter-lg py-gutter-md">
+              <p class="font-body text-body-md text-on-panel-elevated" data-design-text-token="body-md">
+                What caused Beacon&#39;s checkout timeouts, and why did we choose PostgreSQL for tracking events?
+              </p>
+            </div>
+
+            <!-- AI Evidence-Structured Answer (No chat bubble) -->
+            <article class="flex flex-col gap-gutter-md pl-1">
+              <!-- Answer State Indicator -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container border border-warning/30 font-label text-label-md">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">info</span>
+                  <span data-design-text-token="label-md">Partial · 1 gap noted</span>
+                </span>
+                <span class="font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">Response latency: 1.4s</span>
+              </div>
+
+              <!-- Structured Claim Sentences with Adjacent Source Chips -->
+              <div class="flex flex-col gap-gutter-md max-w-prose">
+                <p id="claim-S1" class="claim-block rounded-DEFAULT p-2 -mx-2 bg-primary-container/25 border border-outline-active/40 font-body text-body-lg text-on-surface transition-colors duration-state-change">
+                  <span data-design-text-token="body-lg">Beacon&#39;s November 2025 checkout and export timeouts were caused by async workers holding SQLAlchemy sessions open across exponential backoff sleep intervals, exhausting the 100-connection PostgreSQL pool.</span>
+                  <button type="button" data-source="S1" class="source-chip inline-flex items-center px-2 py-0.5 ml-1.5 rounded-sm bg-primary text-on-primary font-mono text-mono-sm align-baseline">
+                    <span data-design-text-token="mono-sm">S1</span>
+                  </button>
+                </p>
+
+                <p id="claim-S2" class="claim-block rounded-DEFAULT p-2 -mx-2 border border-transparent font-body text-body-lg text-on-surface transition-colors duration-state-change">
+                  <span data-design-text-token="body-lg">For tracking events, Kestrel Labs selected PostgreSQL over DynamoDB in ADR-019 because transactional joins with billing tables and predictable self-hosted latency outweighed horizontal write scaling.</span>
+                  <button type="button" data-source="S2" class="source-chip inline-flex items-center px-2 py-0.5 ml-1.5 rounded-sm bg-primary-container text-on-primary-container border border-outline-active/40 font-mono text-mono-sm align-baseline hover:bg-primary/25">
+                    <span data-design-text-token="mono-sm">S2</span>
+                  </button>
+                </p>
+              </div>
+
+              <!-- Returned Gap Note -->
+              <div class="rounded-lg bg-surface-elevated border border-outline p-gutter-md flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-warning text-[18px] mt-0.5" aria-hidden="true">report</span>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  <strong class="text-on-surface font-medium">Gap in memory:</strong> No indexed document records whether Beacon&#39;s checkout service still shares the same PgBouncer pool as Comet.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Question Composer (500 char limit) -->
+        <form class="rounded-xl bg-panel border border-outline p-gutter-md flex flex-col gap-gutter-sm">
+          <label for="askInput" class="sr-only">Ask Echo a question</label>
+          <textarea id="askInput" rows="2" maxlength="500" placeholder="Ask Echo about decisions, incidents, or historical context..." class="w-full resize-none bg-transparent border-0 text-body-md text-on-surface placeholder:text-muted focus:ring-0 p-1"></textarea>
+          <div class="flex items-center justify-between pt-2 border-t border-outline">
+            <span id="charCount" class="font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">0 / 500</span>
+            <button type="button" class="inline-flex items-center gap-2 px-gutter-lg py-1.5 rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-ice-cyan transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Ask Echo</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_upward</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right: Source Verification Drawer -->
+      <aside aria-label="Source verification" class="lg:col-span-5">
+        <div class="sticky top-24 rounded-xl bg-panel border border-outline-active/40 p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-2 border-b border-outline pb-gutter-md">
+            <div class="flex items-center gap-2">
+              <span id="drawerChip" class="px-2.5 py-0.5 rounded-sm bg-primary text-on-primary font-mono text-mono-sm" data-design-text-token="mono-sm">S1</span>
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Source verification</span>
+            </div>
+            <span id="drawerType" class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">Incident Report · 2025-11-18</span>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <h2 id="drawerTitle" class="font-headline text-title-lg text-on-panel" data-design-text-token="title-lg">
+              INC-412: Beacon retry loop session leak
+            </h2>
+            <p id="drawerMeta" class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">Project: Beacon · Author: M. Chen</p>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-label-md text-muted" data-design-text-token="label-md">Exact quotation</span>
+            <blockquote id="drawerQuote" class="rounded-lg bg-surface-elevated border border-outline p-gutter-md font-mono text-mono-md text-ice-cyan">
+              &#34;Session context remained bound across backoff.sleep(30); moving session.close() before retry sleep restored pool headroom within 90 seconds.&#34;
+            </blockquote>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-label-md text-muted" data-design-text-token="label-md">Surrounding excerpt</span>
+            <p id="drawerExcerpt" class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Root cause analysis confirmed that checkout and export jobs shared the primary SQLAlchemy engine. Under burst traffic, failed jobs entered a 3-attempt exponential backoff without releasing their connection.
+            </p>
+          </div>
+
+          <div class="pt-gutter-sm border-t border-outline">
+            <a href="../document-detail/DocumentDetail.html" class="inline-flex items-center justify-center gap-2 w-full px-gutter-md py-gutter-sm rounded-DEFAULT bg-panel-elevated border border-outline text-on-surface font-label text-label-lg hover:border-outline-active transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+              <span data-design-text-token="label-lg">Open full document</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const sources = {
+        S1: {
+          chip: 'S1',
+          type: 'Incident Report · 2025-11-18',
+          title: 'INC-412: Beacon retry loop session leak',
+          meta: 'Project: Beacon · Author: M. Chen',
+          quote: '"Session context remained bound across backoff.sleep(30); moving session.close() before retry sleep restored pool headroom within 90 seconds."',
+          excerpt: 'Root cause analysis confirmed that checkout and export jobs shared the primary SQLAlchemy engine. Under burst traffic, failed jobs entered a 3-attempt exponential backoff without releasing their connection.'
+        },
+        S2: {
+          chip: 'S2',
+          type: 'ADR · 2025-08-09',
+          title: 'ADR-019: PostgreSQL for tracking events',
+          meta: 'Project: Atlas · Author: R. Patel',
+          quote: '"We rejected DynamoDB because event attribution queries require atomic joins against customer billing tiers in PostgreSQL."',
+          excerpt: 'Benchmarking showed a single partitioned PostgreSQL 16 table handled 14k writes/sec with sub-12ms p95 latency while eliminating cross-store ETL sync.'
+        }
+      };
+
+      const chips = document.querySelectorAll('.source-chip');
+      chips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          const id = chip.getAttribute('data-source');
+          const data = sources[id];
+          if (!data) return;
+
+          document.getElementById('drawerChip').textContent = data.chip;
+          document.getElementById('drawerType').textContent = data.type;
+          document.getElementById('drawerTitle').textContent = data.title;
+          document.getElementById('drawerMeta').textContent = data.meta;
+          document.getElementById('drawerQuote').textContent = data.quote;
+          document.getElementById('drawerExcerpt').textContent = data.excerpt;
+
+          document.querySelectorAll('.claim-block').forEach(b => {
+            b.classList.remove('bg-primary-container/25', 'border-outline-active/40');
+            b.classList.add('border-transparent');
+          });
+          const activeClaim = document.getElementById('claim-' + id);
+          if (activeClaim) {
+            activeClaim.classList.add('bg-primary-container/25', 'border-outline-active/40');
+            activeClaim.classList.remove('border-transparent');
+          }
+        });
+      });
+
+      const askInput = document.getElementById('askInput');
+      const charCount = document.getElementById('charCount');
+      askInput.addEventListener('input', () => {
+        charCount.textContent = askInput.value.length + ' / 500';
+      });
+    })();
+  </script>
+
+
+</body></html>

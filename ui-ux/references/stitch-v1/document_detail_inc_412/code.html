@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Detail — INC-412 — ECHO</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#05070B',
+        'on-surface': '#F4F7FC',
+        'surface-elevated': '#090D15',
+        'on-surface-elevated': '#F4F7FC',
+        'panel': '#101622',
+        'on-panel': '#F4F7FC',
+        'panel-elevated': '#151D2B',
+        'on-panel-elevated': '#F4F7FC',
+        'on-surface-variant': '#A5AFC0',
+        'muted': '#78869A',
+        'outline': '#232B3A',
+        'outline-active': '#5A9BFF',
+        'primary': '#539BFF',
+        'on-primary': '#05070B',
+        'primary-container': '#0F2442',
+        'on-primary-container': '#A8C8FF',
+        'secondary': '#9275FF',
+        'on-secondary': '#05070B',
+        'secondary-container': '#1E1640',
+        'on-secondary-container': '#CCBEFF',
+        'ice-cyan': '#72DFFF',
+        'on-ice-cyan': '#05070B',
+        'success': '#72D9AA',
+        'on-success': '#05070B',
+        'success-container': '#0D2B22',
+        'on-success-container': '#72D9AA',
+        'warning': '#F3BE72',
+        'on-warning': '#05070B',
+        'warning-container': '#2D210E',
+        'on-warning-container': '#F3BE72',
+        'error': '#F17F8A',
+        'on-error': '#05070B',
+        'error-container': '#321218',
+        'on-error-container': '#F17F8A',
+        'neutral': '#A0A8B7',
+        'on-neutral': '#05070B',
+        'neutral-container': '#1B2230',
+        'on-neutral-container': '#A0A8B7',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '21px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary/30 selection:text-on-surface">
+  <div class="min-h-[1024px] flex flex-col relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Global Floating Navigation Shell (Detail page keeps nav & padding) -->
+    <header class="sticky top-0 z-40 w-full px-page-margin pt-gutter-lg pb-gutter-sm">
+      <div class="max-w-[1280px] mx-auto rounded-full bg-panel/80 backdrop-blur-md border border-outline px-gutter-lg py-2.5 flex items-center justify-between gap-gutter-lg">
+        <a href="../library/Library.html" class="flex items-center gap-gutter-sm text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline-active rounded-full pr-2">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <circle cx="14" cy="14" r="12" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.25"></circle>
+            <circle cx="14" cy="14" r="8" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.25"></circle>
+            <circle cx="14" cy="14" r="3" fill="currentColor"></circle>
+          </svg>
+          <span class="font-display text-title-md tracking-wider uppercase" data-design-text-token="title-md">ECHO</span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-gutter-xs bg-surface-elevated/80 border border-outline rounded-full p-1">
+          <a href="../library/Library.html" aria-current="page" class="px-gutter-md py-1.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Library</span>
+          </a>
+          <a href="../ask-echo/AskEcho.html" class="px-gutter-md py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Ask</span>
+          </a>
+          <a href="../echo-feed/EchoDiscoveryFeed.html" class="px-gutter-md py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change flex items-center gap-1.5">
+            <span data-design-text-token="label-lg">Echo</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-primary/20 text-ice-cyan font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-md">
+          <a href="../echo-feed/EchoDiscoveryFeed.html" class="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-elevated border border-outline text-on-surface-variant hover:border-outline-active transition-colors duration-state-change">
+            <span class="w-2 h-2 rounded-full bg-ice-cyan" aria-hidden="true"></span>
+            <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">3 new alerts</span>
+            <span class="text-muted" aria-hidden="true">·</span>
+            <span class="font-label text-label-md text-warning tabular-nums" data-design-text-token="label-md">1 review</span>
+          </a>
+
+          <button type="button" aria-pressed="true" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-container border border-outline-active text-on-primary-container font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit_note</span>
+            <span data-design-text-token="label-md">Writer mode</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <main class="flex-1 w-full max-w-[1280px] mx-auto px-page-margin pt-gutter-lg pb-section flex flex-col gap-gutter-xl">
+
+      <!-- 11.1 Document Header -->
+      <section class="rounded-xl bg-panel border border-outline p-gutter-xl flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <a href="../library/Library.html" class="inline-flex items-center gap-1.5 font-label text-label-md text-primary hover:text-ice-cyan transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-md">Back to Library</span>
+          </a>
+
+          <button id="deleteDocBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-DEFAULT bg-error-container text-on-error-container border border-error/30 font-label text-label-md hover:bg-error/20 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+            <span data-design-text-token="label-md">Delete document</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <span class="px-2.5 py-0.5 rounded-full bg-surface-elevated border border-outline font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Beacon</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-surface-elevated border border-outline font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Incident Report</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-surface-elevated border border-outline font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">2025-11-18</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Indexed</span>
+        </div>
+
+        <h1 class="font-display text-headline-lg text-on-panel" data-design-text-token="headline-lg">
+          INC-412: Beacon retry loop session leak
+        </h1>
+
+        <p class="font-body text-body-lg text-on-surface-variant max-w-prose" data-design-text-token="body-lg">
+          Postmortem of the November 18 checkout and export outage caused by SQLAlchemy sessions remaining bound across exponential backoff sleep intervals.
+        </p>
+      </section>
+
+      <!-- Split Layout: Extracted Knowledge (Left) + Original Source Viewer (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- 11.2 Extracted Knowledge -->
+        <section aria-label="Extracted organizational knowledge" class="lg:col-span-6 flex flex-col gap-gutter-lg">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Extracted knowledge</h2>
+
+          <!-- Item 1 -->
+          <article class="rounded-lg bg-panel border border-outline p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-md" data-design-text-token="label-md">Root Cause &amp; Fix</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Active memory</span>
+            </div>
+
+            <h3 class="font-title text-title-lg text-on-panel" data-design-text-token="title-lg">
+              Release SQLAlchemy session before retry backoff sleep
+            </h3>
+
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Async export and checkout workers must explicitly close or commit the database session prior to sleeping on retry, preventing connection pool exhaustion under burst load.
+            </p>
+
+            <div class="grid grid-cols-1 gap-gutter-sm text-body-sm">
+              <div class="rounded-DEFAULT bg-surface-elevated border border-outline p-3">
+                <span class="font-label text-label-sm text-muted block mb-1" data-design-text-token="label-sm">Rationale</span>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Pool size (100) was sufficient for active queries, but 30s sleep intervals multiplied concurrent held connections by 8x.</p>
+              </div>
+              <div class="rounded-DEFAULT bg-surface-elevated border border-outline p-3">
+                <span class="font-label text-label-sm text-muted block mb-1" data-design-text-token="label-sm">Rejected alternative</span>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Increasing PostgreSQL max_connections to 500 was rejected due to memory overhead per backend process.</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline">
+              <span class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">People: M. Chen, R. Patel</span>
+              <div class="flex items-center gap-3">
+                <button type="button" data-quote-target="quote-1" class="quote-jump font-label text-label-md text-primary hover:text-ice-cyan flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">format_quote</span>
+                  <span data-design-text-token="label-md">Highlight in source</span>
+                </button>
+                <button id="historyBtn" type="button" class="font-label text-label-md text-on-surface-variant hover:text-on-surface flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">history</span>
+                  <span data-design-text-token="label-md">View history</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Decision History Timeline (Toggled by View history) -->
+          <section id="historyTimeline" class="rounded-lg bg-surface-elevated border border-outline-active/40 p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Decision history · topic: beacon-db-retry-pooling</h3>
+              <span class="font-mono text-mono-sm text-success" data-design-text-token="mono-sm">Current</span>
+            </div>
+            <ol class="flex flex-col gap-3 border-l border-outline pl-4">
+              <li class="flex flex-col gap-0.5">
+                <span class="font-mono text-mono-sm text-ice-cyan" data-design-text-token="mono-sm">2025-11-18 · INC-412</span>
+                <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Established: Close session before backoff sleep.</span>
+              </li>
+              <li class="flex flex-col gap-0.5">
+                <span class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">2025-12-01 · RFC-088</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Reinforced: Bounded worker concurrency adopted for exports.</span>
+              </li>
+            </ol>
+          </section>
+        </section>
+
+        <!-- 11.3 Original Source Viewer (Opaque surface, preserves whitespace & line breaks) -->
+        <section aria-label="Original source text" class="lg:col-span-6 rounded-xl bg-panel border border-outline p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between border-b border-outline pb-gutter-md">
+            <h2 class="font-headline text-title-lg text-on-panel" data-design-text-token="title-lg">Original source text</h2>
+            <span class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">inc-412-beacon-postmortem.md</span>
+          </div>
+
+          <pre class="whitespace-pre-wrap font-mono text-mono-md text-on-surface-variant leading-relaxed"># INC-412: Beacon Export &amp; Checkout Timeout Outage
+Date: 2025-11-18
+Authors: M. Chen, R. Patel
+Status: Resolved
+
+## Summary
+Between 14:12 UTC and 14:48 UTC, Beacon checkout requests and scheduled CSV exports timed out with PoolTimeoutError.
+
+## Root Cause
+<mark id="quote-1" class="rounded-sm bg-primary-container text-on-surface px-1 py-0.5 border-b border-primary">Session context remained bound across backoff.sleep(30); moving session.close() before retry sleep restored pool headroom within 90 seconds.</mark>
+
+## Rejected Alternatives
+We evaluated raising PostgreSQL max_connections from 100 to 500, but rejected it because per-connection memory overhead would destabilize the primary RDS instance during vacuum cycles.
+          </pre>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.quote-jump').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.getAttribute('data-quote-target'));
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,23 @@
+Ticket BEACON-418: Checkout returns 504s under load
+Reported: 2026-03-18 by Wei Zhang (Backend engineer)
+Project: Beacon
+Priority: High
+
+Summary
+During the evening traffic peak, the checkout service returns intermittent 504 Gateway Timeout errors. About 3% of checkout attempts failed between 19:00 and 21:00 on 17 March, and the same pattern started again on 18 March.
+
+What we see
+- Latency on POST /checkout climbs from about 300 ms to over 30 seconds before the gateway gives up.
+- The application logs show "QueuePool limit of size 5 overflow 10 reached, connection timed out" shortly before the 504s.
+- Open database connections from the checkout pods stay at the maximum even after traffic drops.
+- Restarting the checkout pods clears the errors for a few hours.
+
+What we tried
+- Doubled the number of checkout pods. The errors came back within an hour, and the database showed even more idle connections.
+- Raised the gateway timeout from 30 to 60 seconds. Requests still timed out.
+
+Root cause
+Still under investigation. The symptoms look like connection pool exhaustion, but we do not yet know why connections are not returned to the pool. Sam Okafor (SRE) is checking connection lifetimes on the database side.
+
+Customer impact
+Failed checkouts are not charged, but customers have to try again. Support received 41 tickets about checkout errors on 17 March.

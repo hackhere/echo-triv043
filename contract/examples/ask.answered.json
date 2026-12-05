@@ -1,0 +1,88 @@
+{
+  "run_id": "run_0007",
+  "status": "answered",
+  "standalone_question": "Why did Kestrel Labs choose PostgreSQL for tracking events?",
+  "claims": [
+    {
+      "text": "PostgreSQL was approved on 10 April 2026 for tracking events that are linked to billing, using monthly table partitioning.",
+      "evidence": [
+        {
+          "ref": "S1",
+          "quote": {
+            "text": "We will store billing-linked tracking events in PostgreSQL, using monthly table partitioning.",
+            "start": 417,
+            "end": 510,
+            "locator": "Decision"
+          }
+        }
+      ]
+    },
+    {
+      "text": "The main reasons were that tracking events must be joined with billing records, and some writes must update an event and its billing row in one transaction.",
+      "evidence": [
+        {
+          "ref": "S1",
+          "quote": {
+            "text": "Shipment tracking events must be joined with billing records for invoicing, and some writes must update an event and its billing row in one transaction.",
+            "start": 174,
+            "end": 326,
+            "locator": "Context"
+          }
+        }
+      ]
+    },
+    {
+      "text": "MongoDB was considered and rejected because billing joins and multi-record transactions would be harder to guarantee, and it would add a second database to operate.",
+      "evidence": [
+        {
+          "ref": "S1",
+          "quote": {
+            "text": "MongoDB: rejected because billing joins and multi-record transactions would be harder to guarantee, and it would add a second database to operate.",
+            "start": 536,
+            "end": 682,
+            "locator": "Alternatives considered"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Team experience also mattered: in the 9 April review, the team noted it already runs PostgreSQL for Beacon.",
+      "evidence": [
+        {
+          "ref": "S2",
+          "quote": {
+            "text": "Priya: we already run Postgres for Beacon and everyone on call knows it.",
+            "start": null,
+            "end": null,
+            "locator": "Transcript, 14:12"
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "ref": "S1",
+      "document_id": "D04",
+      "document_title": "ADR-007: PostgreSQL for billing-linked tracking events",
+      "source_type": "adr",
+      "project": "Platform",
+      "source_date": "2026-04-10",
+      "excerpt": "Shipment tracking events must be joined with billing records for invoicing, and some writes must update an event and its billing row in one transaction. The team has deep PostgreSQL experience…",
+      "label": "current"
+    },
+    {
+      "ref": "S2",
+      "document_id": "D03",
+      "document_title": "Architecture review: event store database",
+      "source_type": "meeting",
+      "project": "Platform",
+      "source_date": "2026-04-09",
+      "excerpt": "Priya: we already run Postgres for Beacon and everyone on call knows it. Lena: MongoDB would give us flexible schemas, but billing joins get painful…",
+      "label": null
+    }
+  ],
+  "gaps": [],
+  "retrieval_mode": "hybrid",
+  "latency_ms": 4210
+}

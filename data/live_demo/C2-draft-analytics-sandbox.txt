@@ -1,0 +1,1 @@
+Use MongoDB for the isolated analytics sandbox so analysts can store ad-hoc event shapes.

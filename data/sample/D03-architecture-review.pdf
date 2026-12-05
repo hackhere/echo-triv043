@@ -1,0 +1,32 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1791 >>
+stream
+BT /F1 10.5 Tf 64 740 Td 13.5 TL (Architecture review: event store database) Tj T* (Meeting notes | Project: Platform | 9 April 2026) Tj T* (Attendees: Lena Fischer \(CTO\), Priya Raman \(Payments lead\), Sam Okafor \(SRE\), Tomas Novak) Tj T* (\(Platform lead\)) Tj T* T* (Purpose) Tj T* (Choose a database for the new shipment tracking event store. Tracking events are linked to) Tj T* (billing: invoices are built from them.) Tj T* T* (Constraints raised) Tj T* (- Events must be joined with billing records when invoices are generated.) Tj T* (- Some writes must update an event and its billing row in one transaction.) Tj T* (- Expected volume is about 2 million events per month.) Tj T* (- The on-call rotation is small, so a new database must be worth the extra operations work.) Tj T* T* (Discussion) Tj T* (Tomas: we have three options on the table: PostgreSQL, MongoDB, or a dedicated time-series) Tj T* (database.) Tj T* (Priya: we already run Postgres for Beacon and everyone on call knows it.) Tj T* (Lena: MongoDB would give us flexible schemas, but billing joins get painful, and we would be) Tj T* (running two databases.) Tj T* (Sam: a time-series database is built for far higher volumes than 2 million events a month. It) Tj T* (would be one more system to run and back up.) Tj T* (Tomas: if we pick PostgreSQL, monthly partitioning keeps the event tables manageable.) Tj T* (Lena: agreed. This is about events linked to billing. Analytics experiments can still use) Tj T* (whatever fits them.) Tj T* T* (Outcome) Tj T* (The group prefers PostgreSQL for the billing-linked event store. Sam will write it up as) Tj T* (ADR-007 for approval.) Tj T* T* (Actions) Tj T* (- Sam Okafor: draft ADR-007 by 10 April.) Tj T* (- Tomas Novak: estimate the partitioning work.) Tj T* ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000338 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2181
+%%EOF

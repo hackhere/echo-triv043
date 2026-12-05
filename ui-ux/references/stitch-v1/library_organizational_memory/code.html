@@ -1,0 +1,547 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library — ECHO Organizational Memory</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#05070B',
+        'on-surface': '#F4F7FC',
+        'surface-elevated': '#090D15',
+        'on-surface-elevated': '#F4F7FC',
+        'panel': '#101622',
+        'on-panel': '#F4F7FC',
+        'panel-elevated': '#151D2B',
+        'on-panel-elevated': '#F4F7FC',
+        'on-surface-variant': '#A5AFC0',
+        'muted': '#78869A',
+        'outline': '#232B3A',
+        'outline-active': '#5A9BFF',
+        'primary': '#539BFF',
+        'on-primary': '#05070B',
+        'primary-container': '#0F2442',
+        'on-primary-container': '#A8C8FF',
+        'secondary': '#9275FF',
+        'on-secondary': '#05070B',
+        'secondary-container': '#1E1640',
+        'on-secondary-container': '#CCBEFF',
+        'ice-cyan': '#72DFFF',
+        'on-ice-cyan': '#05070B',
+        'success': '#72D9AA',
+        'on-success': '#05070B',
+        'success-container': '#0D2B22',
+        'on-success-container': '#72D9AA',
+        'warning': '#F3BE72',
+        'on-warning': '#05070B',
+        'warning-container': '#2D210E',
+        'on-warning-container': '#F3BE72',
+        'error': '#F17F8A',
+        'on-error': '#05070B',
+        'error-container': '#321218',
+        'on-error-container': '#F17F8A',
+        'neutral': '#A0A8B7',
+        'on-neutral': '#05070B',
+        'neutral-container': '#1B2230',
+        'on-neutral-container': '#A0A8B7',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '21px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes echo-orbit-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes echo-orbit-reverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes echo-pulse-soft { 0%, 100% { opacity: 0.55; transform: scale(0.98); } 50% { opacity: 0.95; transform: scale(1.03); } }
+    @media (prefers-reduced-motion: reduce) {
+      .echo-animate-orbit, .echo-animate-orbit-rev, .echo-animate-pulse { animation: none !important; }
+    }
+    .echo-animate-orbit { animation: echo-orbit-slow 36s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .echo-animate-orbit-rev { animation: echo-orbit-reverse 26s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .echo-animate-pulse { animation: echo-pulse-soft 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary/30 selection:text-on-surface">
+  <div class="min-h-[1024px] flex flex-col relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Subtle atmospheric radial illumination -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+      <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[960px] h-[480px] rounded-full bg-primary/10 blur-3xl"></div>
+      <div class="absolute top-32 right-0 w-[420px] h-[420px] rounded-full bg-secondary/10 blur-3xl"></div>
+    </div>
+
+    <!-- Global Floating Navigation Shell -->
+    <header class="sticky top-0 z-40 w-full px-page-margin pt-gutter-lg pb-gutter-sm">
+      <div class="max-w-[1280px] mx-auto rounded-full bg-panel/80 backdrop-blur-md border border-outline px-gutter-lg py-2.5 flex items-center justify-between gap-gutter-lg">
+        <!-- Brand Left -->
+        <a href="Library.html" class="flex items-center gap-gutter-sm text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline-active rounded-full pr-2">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <circle cx="14" cy="14" r="12" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.25"></circle>
+            <circle cx="14" cy="14" r="8" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.25"></circle>
+            <circle cx="14" cy="14" r="3" fill="currentColor"></circle>
+          </svg>
+          <span class="font-display text-title-md tracking-wider uppercase" data-design-text-token="title-md">ECHO</span>
+        </a>
+
+        <!-- Center Primary Navigation -->
+        <nav aria-label="Primary" class="flex items-center gap-gutter-xs bg-surface-elevated/80 border border-outline rounded-full p-1">
+          <a href="Library.html" aria-current="page" class="px-gutter-md py-1.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Library</span>
+          </a>
+          <a href="../ask-echo/AskEcho.html" class="px-gutter-md py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Ask</span>
+          </a>
+          <a href="../echo-feed/EchoDiscoveryFeed.html" class="px-gutter-md py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change flex items-center gap-1.5">
+            <span data-design-text-token="label-lg">Echo</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-primary/20 text-ice-cyan font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3</span>
+          </a>
+        </nav>
+
+        <!-- Right System Counters & Writer Mode -->
+        <div class="flex items-center gap-gutter-md">
+          <a href="../echo-feed/EchoDiscoveryFeed.html" class="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-elevated border border-outline text-on-surface-variant hover:border-outline-active transition-colors duration-state-change">
+            <span class="w-2 h-2 rounded-full bg-ice-cyan" aria-hidden="true"></span>
+            <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">3 new alerts</span>
+            <span class="text-muted" aria-hidden="true">·</span>
+            <span class="font-label text-label-md text-warning tabular-nums" data-design-text-token="label-md">1 review</span>
+          </a>
+
+          <button id="writerModeToggle" type="button" aria-pressed="false" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-panel-elevated border border-outline text-on-surface-variant hover:text-on-surface hover:border-outline-active font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline-active">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit_note</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Writer mode</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 w-full max-w-[1280px] mx-auto px-page-margin pt-gutter-lg pb-section flex flex-col gap-section relative z-10">
+
+      <!-- Compact Cinematic Hero + Memory Core -->
+      <section aria-labelledby="hero-heading" class="rounded-xl bg-surface-elevated/90 border border-outline p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center relative overflow-hidden">
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-panel border border-outline">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+            <span class="font-mono text-mono-sm text-on-surface-variant tracking-wide uppercase" data-design-text-token="mono-sm">ECHO / ORGANIZATIONAL MEMORY</span>
+          </div>
+
+          <h1 id="hero-heading" class="font-display text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+            REMEMBER.<br>REDISCOVER.<br>EVOLVE.
+          </h1>
+
+          <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+            Your organization&#39;s knowledge, connected across time. Echo captures technical decisions, postmortems, and architecture context so teams never solve the same problem twice without knowing why.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+            <!-- COMPONENT: button-primary -->
+            <button id="heroAddKnowledgeBtn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label font-medium transition-colors duration-state-change ease-state-change hover:bg-ice-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline-active">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Add knowledge</span>
+            </button>
+
+            <!-- COMPONENT: button-secondary -->
+            <a href="../ask-echo/AskEcho.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-panel-elevated text-on-panel-elevated border border-outline font-label font-medium transition-colors duration-state-change ease-state-change hover:border-outline-active hover:bg-primary-container/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline-active">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">forum</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Ask Echo</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Abstract Memory Core -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center gap-gutter-md">
+          <div class="relative w-64 h-64 flex items-center justify-center">
+            <div class="absolute inset-4 rounded-full bg-primary/15 blur-2xl echo-animate-pulse" aria-hidden="true"></div>
+            <svg viewBox="0 0 240 240" class="w-60 h-60" role="img" aria-label="Echo Memory Core symbolic visualization">
+              <defs>
+                <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#72DFFF" stop-opacity="0.95"></stop>
+                  <stop offset="45%" stop-color="#539BFF" stop-opacity="0.45"></stop>
+                  <stop offset="100%" stop-color="#9275FF" stop-opacity="0"></stop>
+                </radialGradient>
+              </defs>
+              <!-- Outer orbital rings -->
+              <circle cx="120" cy="120" r="102" stroke="#539BFF" stroke-opacity="0.2" stroke-width="1" fill="none" stroke-dasharray="4 6" class="echo-animate-orbit"></circle>
+              <circle cx="120" cy="120" r="82" stroke="#9275FF" stroke-opacity="0.32" stroke-width="1" fill="none" stroke-dasharray="18 8 3 8" class="echo-animate-orbit-rev"></circle>
+              <ellipse cx="120" cy="120" rx="94" ry="42" transform="rotate(-24 120 120)" stroke="#72DFFF" stroke-opacity="0.28" stroke-width="1" fill="none"></ellipse>
+              <ellipse cx="120" cy="120" rx="94" ry="42" transform="rotate(32 120 120)" stroke="#539BFF" stroke-opacity="0.24" stroke-width="1" fill="none"></ellipse>
+              <!-- Central luminous core -->
+              <circle cx="120" cy="120" r="46" fill="url(#coreGlow)" class="echo-animate-pulse"></circle>
+              <circle cx="120" cy="120" r="24" fill="#101622" stroke="#72DFFF" stroke-opacity="0.7" stroke-width="1.5"></circle>
+              <circle cx="120" cy="120" r="9" fill="#72DFFF"></circle>
+              <!-- Orbital signal nodes -->
+              <circle cx="202" cy="120" r="3.5" fill="#72DFFF"></circle>
+              <circle cx="62" cy="62" r="3" fill="#9275FF"></circle>
+              <circle cx="176" cy="180" r="2.5" fill="#539BFF"></circle>
+            </svg>
+          </div>
+          <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-panel border border-outline">
+            <span class="w-2 h-2 rounded-full bg-ice-cyan" aria-hidden="true"></span>
+            <span id="coreStateLabel" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Memory Core · Idle · Kestrel Labs</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Knowledge Overview Stats (GET /api/stats) -->
+      <section aria-label="Knowledge overview" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+        <div class="rounded-lg bg-panel border border-outline p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-muted" data-design-text-token="label-md">Documents indexed</span>
+          <span class="font-display text-headline-lg text-on-panel tabular-nums" data-design-text-token="headline-lg">14</span>
+        </div>
+        <div class="rounded-lg bg-panel border border-outline p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-muted" data-design-text-token="label-md">Active projects</span>
+          <span class="font-display text-headline-lg text-on-panel tabular-nums" data-design-text-token="headline-lg">4</span>
+        </div>
+        <div class="rounded-lg bg-panel border border-outline p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-muted" data-design-text-token="label-md">New alerts</span>
+          <span class="font-display text-headline-lg text-ice-cyan tabular-nums" data-design-text-token="headline-lg">3</span>
+        </div>
+        <div class="rounded-lg bg-panel border border-outline p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-muted" data-design-text-token="label-md">Pending reviews</span>
+          <span class="font-display text-headline-lg text-warning tabular-nums" data-design-text-token="headline-lg">1</span>
+        </div>
+      </section>
+
+      <!-- Writer Mode Upload Panel (Hidden until Writer Mode enabled or Add Knowledge clicked) -->
+      <section id="uploadPanel" class="hidden rounded-xl bg-panel border border-outline-active/50 p-gutter-xl flex-col gap-gutter-lg" aria-labelledby="upload-heading">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline pb-gutter-md">
+          <div class="flex flex-col gap-1">
+            <h2 id="upload-heading" class="font-headline text-headline-md text-on-panel" data-design-text-token="headline-md">Add knowledge to memory</h2>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              Upload a PDF, TXT, or Markdown file (max 5 MB), or paste text (up to 20,000 characters). Echo extracts decisions and checks historical memory.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 bg-surface-elevated border border-outline rounded-full p-1">
+            <button type="button" id="modeFileBtn" class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">
+              <span data-design-text-token="label-md">Upload file</span>
+            </button>
+            <button type="button" id="modePasteBtn" class="px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">Paste text</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="uploadForm" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Document title</span>
+              <input type="text" value="COMET-804: Export job timeouts &amp; PostgreSQL pool exhaustion" class="rounded-DEFAULT bg-surface-elevated border border-outline px-3 py-2 text-body-md text-on-surface focus:border-outline-active focus:ring-1 focus:ring-outline-active">
+            </label>
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Project</span>
+                <select class="rounded-DEFAULT bg-surface-elevated border border-outline px-3 py-2 text-body-md text-on-surface focus:border-outline-active focus:ring-1 focus:ring-outline-active">
+                  <option selected>Comet</option>
+                  <option>Beacon</option>
+                  <option>Atlas</option>
+                  <option>Horizon</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Source type</span>
+                <select class="rounded-DEFAULT bg-surface-elevated border border-outline px-3 py-2 text-body-md text-on-surface focus:border-outline-active focus:ring-1 focus:ring-outline-active">
+                  <option selected>Bug Ticket</option>
+                  <option>Incident Report</option>
+                  <option>ADR</option>
+                  <option>Meeting Notes</option>
+                </select>
+              </label>
+            </div>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Source date (optional)</span>
+              <input type="date" value="2026-12-04" class="rounded-DEFAULT bg-surface-elevated border border-outline px-3 py-2 text-body-md text-on-surface focus:border-outline-active focus:ring-1 focus:ring-outline-active">
+            </label>
+          </div>
+
+          <div class="lg:col-span-6 flex flex-col justify-between gap-gutter-md">
+            <div id="fileDropZone" class="flex-1 rounded-lg border border-dashed border-outline-active/50 bg-surface-elevated/70 p-gutter-lg flex flex-col items-center justify-center text-center gap-2">
+              <span class="material-symbols-outlined text-primary text-[28px]" aria-hidden="true">upload_file</span>
+              <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Drop PDF, TXT, or Markdown here, or browse</p>
+              <p class="font-mono text-mono-sm text-muted" data-design-text-token="mono-sm">Max 5 MB · 20,000 extracted chars · Synchronous check</p>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span class="font-body text-body-sm text-muted" data-design-text-token="body-sm">Reading, extraction, and memory check may take up to a minute.</span>
+              <button type="button" id="simulateDiscoveryBtn" class="inline-flex items-center gap-2 px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-ice-cyan transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+                <span data-design-text-token="label-lg">Analyze &amp; save</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Post-Upload Discovery Banner (Revealed on upload discovery) -->
+      <section id="echoFoundSection" class="hidden rounded-xl bg-primary-container/35 border border-outline-active p-gutter-xl flex-col gap-gutter-md" aria-live="polite">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-ice-cyan text-[22px]" aria-hidden="true">sensors</span>
+            <span class="font-mono text-mono-sm text-ice-cyan uppercase tracking-wider" data-design-text-token="mono-sm">ECHO FOUND SOMETHING</span>
+          </div>
+          <a href="../echo-feed/EchoDiscoveryFeed.html" class="font-label text-label-md text-primary hover:text-ice-cyan flex items-center gap-1">
+            <span data-design-text-token="label-md">Inspect full AlertCard</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+        <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+          Comet ← Beacon: We&#39;ve encountered this before.
+        </h3>
+        <p class="font-body text-body-md text-on-surface-variant max-w-prose" data-design-text-token="body-md">
+          COMET-804 shares export timeout and PostgreSQL connection exhaustion symptoms with Beacon incident INC-412 (leaked sessions in retry logic). Comet&#39;s root cause remains unconfirmed.
+        </p>
+      </section>
+
+      <!-- Document Collection -->
+      <section aria-labelledby="collection-heading" class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <h2 id="collection-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Document collection</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Browse Kestrel Labs engineering records indexed in organizational memory.
+            </p>
+          </div>
+
+          <!-- Project & Source-Type Filters -->
+          <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter by project">
+            <!-- COMPONENT: chip-filter-active -->
+            <button data-filter="all" data-component-id="chip-filter-active" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="filter-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-primary-container text-on-primary-container border border-outline-active/60 font-label transition-colors duration-state-change">
+              <span class="font-label text-label-md" data-design-text-token="label-md">All projects</span>
+            </button>
+            <button data-filter="Comet" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="filter-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-panel text-on-surface-variant border border-outline font-label hover:text-on-surface hover:border-outline-active/50 transition-colors duration-state-change">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Comet</span>
+            </button>
+            <button data-filter="Beacon" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="filter-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-panel text-on-surface-variant border border-outline font-label hover:text-on-surface hover:border-outline-active/50 transition-colors duration-state-change">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Beacon</span>
+            </button>
+            <button data-filter="Atlas" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="filter-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-panel text-on-surface-variant border border-outline font-label hover:text-on-surface hover:border-outline-active/50 transition-colors duration-state-change">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Atlas</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Editorial Document Table -->
+        <div class="rounded-lg bg-panel border border-outline overflow-hidden">
+          <div class="grid grid-cols-12 gap-gutter-md px-gutter-lg py-3 bg-surface-elevated border-b border-outline font-label text-label-md text-muted">
+            <div class="col-span-5" data-design-text-token="label-md">Document</div>
+            <div class="col-span-2" data-design-text-token="label-md">Project</div>
+            <div class="col-span-2" data-design-text-token="label-md">Source type</div>
+            <div class="col-span-1 text-right" data-design-text-token="label-md">Items</div>
+            <div class="col-span-2 text-right" data-design-text-token="label-md">Status &amp; Alerts</div>
+          </div>
+
+          <div id="docRows" class="divide-y divide-outline">
+            <!-- Row 1 -->
+            <a href="../document-detail/DocumentDetail.html" data-project="Comet" class="doc-row grid grid-cols-12 gap-gutter-md px-gutter-lg py-4 items-center hover:bg-panel-elevated transition-colors duration-state-change focus-visible:outline-none focus-visible:bg-panel-elevated">
+              <div class="col-span-5 flex flex-col gap-1">
+                <span class="font-title text-title-md text-on-panel" data-design-text-token="title-md">COMET-804: Export job timeouts &amp; pool exhaustion</span>
+                <span class="font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">2026-12-04</span>
+              </div>
+              <div class="col-span-2">
+                <span class="inline-flex px-2.5 py-0.5 rounded-full bg-surface-elevated border border-outline font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Comet</span>
+              </div>
+              <div class="col-span-2 font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Bug Ticket</div>
+              <div class="col-span-1 text-right font-mono text-mono-md text-on-panel tabular-nums" data-design-text-token="mono-md">4</div>
+              <div class="col-span-2 flex items-center justify-end gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-md tabular-nums" data-design-text-token="label-md">1 alert</span>
+              </div>
+            </a>
+
+            <!-- Row 2 -->
+            <a href="../document-detail/DocumentDetail.html" data-project="Beacon" class="doc-row grid grid-cols-12 gap-gutter-md px-gutter-lg py-4 items-center hover:bg-panel-elevated transition-colors duration-state-change focus-visible:outline-none focus-visible:bg-panel-elevated">
+              <div class="col-span-5 flex flex-col gap-1">
+                <span class="font-title text-title-md text-on-panel" data-design-text-token="title-md">INC-412: Beacon retry loop session leak</span>
+                <span class="font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">2025-11-18</span>
+              </div>
+              <div class="col-span-2">
+                <span class="inline-flex px-2.5 py-0.5 rounded-full bg-surface-elevated border border-outline font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Beacon</span>
+              </div>
+              <div class="col-span-2 font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Incident Report</div>
+              <div class="col-span-1 text-right font-mono text-mono-md text-on-panel tabular-nums" data-design-text-token="mono-md">6</div>
+              <div class="col-span-2 flex items-center justify-end gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Indexed</span>
+              </div>
+            </a>
+
+            <!-- Row 3 -->
+            <a href="../document-detail/DocumentDetail.html" data-project="Atlas" class="doc-row grid grid-cols-12 gap-gutter-md px-gutter-lg py-4 items-center hover:bg-panel-elevated transition-colors duration-state-change focus-visible:outline-none focus-visible:bg-panel-elevated">
+              <div class="col-span-5 flex flex-col gap-1">
+                <span class="font-title text-title-md text-on-panel" data-design-text-token="title-md">ADR-019: PostgreSQL for tracking events</span>
+                <span class="font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">2025-08-09</span>
+              </div>
+              <div class="col-span-2">
+                <span class="inline-flex px-2.5 py-0.5 rounded-full bg-surface-elevated border border-outline font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Atlas</span>
+              </div>
+              <div class="col-span-2 font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">ADR</div>
+              <div class="col-span-1 text-right font-mono text-mono-md text-on-panel tabular-nums" data-design-text-token="mono-md">5</div>
+              <div class="col-span-2 flex items-center justify-end gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Indexed</span>
+              </div>
+            </a>
+
+            <!-- Row 4 -->
+            <a href="../document-detail/DocumentDetail.html" data-project="Atlas" class="doc-row grid grid-cols-12 gap-gutter-md px-gutter-lg py-4 items-center hover:bg-panel-elevated transition-colors duration-state-change focus-visible:outline-none focus-visible:bg-panel-elevated">
+              <div class="col-span-5 flex flex-col gap-1">
+                <span class="font-title text-title-md text-on-panel" data-design-text-token="title-md">Atlas v2.4 Launch Readiness &amp; Rollout</span>
+                <span class="font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">2025-10-02</span>
+              </div>
+              <div class="col-span-2">
+                <span class="inline-flex px-2.5 py-0.5 rounded-full bg-surface-elevated border border-outline font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Atlas</span>
+              </div>
+              <div class="col-span-2 font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Project Update</div>
+              <div class="col-span-1 text-right font-mono text-mono-md text-on-panel tabular-nums" data-design-text-token="mono-md">3</div>
+              <div class="col-span-2 flex items-center justify-end gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md tabular-nums" data-design-text-token="label-md">1 review</span>
+              </div>
+            </a>
+
+            <!-- Row 5 -->
+            <a href="../document-detail/DocumentDetail.html" data-project="Beacon" class="doc-row grid grid-cols-12 gap-gutter-md px-gutter-lg py-4 items-center hover:bg-panel-elevated transition-colors duration-state-change focus-visible:outline-none focus-visible:bg-panel-elevated">
+              <div class="col-span-5 flex flex-col gap-1">
+                <span class="font-title text-title-md text-on-panel" data-design-text-token="title-md">RFC-088: Bounded worker concurrency for exports</span>
+                <span class="font-mono text-mono-sm text-muted tabular-nums" data-design-text-token="mono-sm">2025-12-01</span>
+              </div>
+              <div class="col-span-2">
+                <span class="inline-flex px-2.5 py-0.5 rounded-full bg-surface-elevated border border-outline font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Beacon</span>
+              </div>
+              <div class="col-span-2 font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Architecture RFC</div>
+              <div class="col-span-1 text-right font-mono text-mono-md text-on-panel tabular-nums" data-design-text-token="mono-md">4</div>
+              <div class="col-span-2 flex items-center justify-end gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-md tabular-nums" data-design-text-token="label-md">1 alert</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const writerToggle = document.getElementById('writerModeToggle');
+      const uploadPanel = document.getElementById('uploadPanel');
+      const heroAddBtn = document.getElementById('heroAddKnowledgeBtn');
+      const simulateBtn = document.getElementById('simulateDiscoveryBtn');
+      const echoFound = document.getElementById('echoFoundSection');
+      const coreStateLabel = document.getElementById('coreStateLabel');
+
+      let writerMode = false;
+      function setWriterMode(next) {
+        writerMode = next;
+        writerToggle.setAttribute('aria-pressed', String(next));
+        if (next) {
+          writerToggle.classList.add('bg-primary-container', 'text-on-primary-container', 'border-outline-active');
+          uploadPanel.classList.remove('hidden');
+          uploadPanel.classList.add('flex');
+        } else {
+          writerToggle.classList.remove('bg-primary-container', 'text-on-primary-container', 'border-outline-active');
+          uploadPanel.classList.add('hidden');
+          uploadPanel.classList.remove('flex');
+        }
+      }
+
+      writerToggle.addEventListener('click', () => setWriterMode(!writerMode));
+      heroAddBtn.addEventListener('click', () => {
+        setWriterMode(true);
+        uploadPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      simulateBtn.addEventListener('click', () => {
+        coreStateLabel.textContent = 'Memory Core · Discovering · Comparing against Beacon & Atlas';
+        simulateBtn.disabled = true;
+        setTimeout(() => {
+          coreStateLabel.textContent = 'Memory Core · Discovery complete · 1 alert';
+          echoFound.classList.remove('hidden');
+          echoFound.classList.add('flex');
+          simulateBtn.disabled = false;
+        }, 650);
+      });
+
+      const filterChips = document.querySelectorAll('.filter-chip');
+      const docRows = document.querySelectorAll('.doc-row');
+      filterChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          const target = chip.getAttribute('data-filter');
+          filterChips.forEach(c => {
+            const active = c === chip;
+            c.setAttribute('aria-pressed', String(active));
+            c.classList.toggle('bg-primary-container', active);
+            c.classList.toggle('text-on-primary-container', active);
+            c.classList.toggle('border-outline-active/60', active);
+            c.classList.toggle('bg-panel', !active);
+            c.classList.toggle('text-on-surface-variant', !active);
+            c.classList.toggle('border-outline', !active);
+          });
+          docRows.forEach(row => {
+            const proj = row.getAttribute('data-project');
+            row.classList.toggle('hidden', target !== 'all' && proj !== target);
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

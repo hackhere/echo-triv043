@@ -1,0 +1,1 @@
+Proposal: move the shipment tracking event store from PostgreSQL to MongoDB. Billing joins and shared transactions are gone after the billing migration, and MongoDB would let each carrier send its own event format.

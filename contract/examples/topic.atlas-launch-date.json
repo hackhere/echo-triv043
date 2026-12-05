@@ -1,0 +1,85 @@
+{
+  "topic_key": "atlas-launch-date",
+  "label": "Atlas launch date",
+  "project": "Atlas",
+  "current_item_id": "it_D06_1",
+  "pending_review_count": 1,
+  "timeline": [
+    {
+      "item": {
+        "id": "it_D05_2",
+        "type": "decision",
+        "title": "Atlas launch target: 15 August",
+        "statement": "The May roadmap meeting set 15 August as the Atlas launch target.",
+        "document_id": "D05",
+        "document_title": "Atlas roadmap meeting - May",
+        "project": "Atlas",
+        "source_date": "2026-05-06",
+        "effective_date": "2026-05-06",
+        "approval_state": "approved",
+        "memory_state": "superseded",
+        "quote": { "text": "Target launch date for Atlas is 15 August.", "start": null, "end": null, "locator": "Decisions" }
+      },
+      "links": [
+        { "id": "lk_D06_D05", "relation": "supersedes", "review_state": "confirmed", "src_item_id": "it_D06_1", "dst_item_id": "it_D05_2", "explanation": "The July email moved the target to 30 September.", "reason": "Authorized in the D06 email", "reviewer": "seed script", "reviewed_at": "2026-12-05T09:00:05Z", "effective_date": "2026-07-08" }
+      ]
+    },
+    {
+      "item": {
+        "id": "it_D06_1",
+        "type": "decision",
+        "title": "Atlas launch target moved to 30 September",
+        "statement": "The Atlas launch target moves from 15 August to 30 September because of app-store review time and the Beacon payments API dependency.",
+        "document_id": "D06",
+        "document_title": "Re: Atlas launch date moved to 30 September",
+        "project": "Atlas",
+        "source_date": "2026-07-08",
+        "effective_date": "2026-07-08",
+        "approval_state": "approved",
+        "memory_state": "current",
+        "quote": { "text": "We are moving the Atlas launch target to 30 September.", "start": null, "end": null, "locator": "Email body, para 1" }
+      },
+      "links": [
+        { "id": "lk_D06_D05", "relation": "supersedes", "review_state": "confirmed", "src_item_id": "it_D06_1", "dst_item_id": "it_D05_2", "explanation": "The July email moved the target to 30 September.", "reason": "Authorized in the D06 email", "reviewer": "seed script", "reviewed_at": "2026-12-05T09:00:05Z", "effective_date": "2026-07-08" }
+      ]
+    },
+    {
+      "item": {
+        "id": "it_D07_1",
+        "type": "event",
+        "title": "Atlas launched on 30 September",
+        "statement": "Atlas went live on 30 September, on the revised target date.",
+        "document_id": "D07",
+        "document_title": "Atlas launch retrospective",
+        "project": "Atlas",
+        "source_date": "2026-09-30",
+        "effective_date": "2026-09-30",
+        "approval_state": "completed",
+        "memory_state": "none",
+        "quote": { "text": "Atlas went live on 30 September, six weeks after the original target.", "start": null, "end": null, "locator": "Summary" }
+      },
+      "links": [
+        { "id": "lk_D07_D06", "relation": "related", "review_state": "auto", "src_item_id": "it_D07_1", "dst_item_id": "it_D06_1", "explanation": "The retrospective records the launch on the revised date.", "reason": null, "reviewer": null, "reviewed_at": null, "effective_date": null }
+      ]
+    },
+    {
+      "item": {
+        "id": "it_D08_1",
+        "type": "project_update",
+        "title": "Sales notes give 15 August as the launch date",
+        "statement": "The November sales enablement notes still say Atlas launches on 15 August.",
+        "document_id": "D08",
+        "document_title": "Sales enablement notes - November",
+        "project": "Sales",
+        "source_date": "2026-11-05",
+        "effective_date": null,
+        "approval_state": "reported",
+        "memory_state": "pending_review",
+        "quote": { "text": "Atlas launches on 15 August with live tracking and in-app payments.", "start": null, "end": null, "locator": "Atlas talking points" }
+      },
+      "links": [
+        { "id": "lk_D08_D06", "relation": "possible_conflict", "review_state": "pending", "src_item_id": "it_D08_1", "dst_item_id": "it_D06_1", "explanation": "Repeats the old 15 August target that the July email replaced.", "reason": null, "reviewer": null, "reviewed_at": null, "effective_date": null }
+      ]
+    }
+  ]
+}

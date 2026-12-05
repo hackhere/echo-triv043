@@ -1,0 +1,149 @@
+{
+  "document": {
+    "id": "L1",
+    "title": "Ticket COMET-212: Nightly export jobs time out",
+    "source_type": "ticket",
+    "project": "Comet",
+    "source_date": "2026-12-05",
+    "ingested_at": "2026-12-05T11:05:00Z",
+    "status": "ready",
+    "discovery_status": "done",
+    "summary": "Comet's nightly export jobs time out while PostgreSQL reports too many connections. Root cause unknown.",
+    "item_count": 1,
+    "alert_count": 1,
+    "error": null,
+    "source_text": "Ticket COMET-212: Nightly export jobs time out\nReported: 2026-12-05 by Arjun Mehta (Data engineer)\nProject: Comet\n\nSince Tuesday, the nightly customer export jobs time out after 30 minutes. The logs show \"too many connections\" from PostgreSQL shortly before each failure. Exports read from the shared PostgreSQL cluster. Failed jobs are retried automatically up to five times.\n\nRoot cause: unknown.\nImpact: three enterprise customers did not receive their daily export files.",
+    "items": [
+      {
+        "id": "it_L1_1",
+        "type": "issue",
+        "title": "Nightly export jobs time out with too many connections",
+        "statement": "Comet's nightly customer exports time out after 30 minutes while PostgreSQL reports too many connections; failed jobs retry up to five times.",
+        "document_id": "L1",
+        "document_title": "Ticket COMET-212: Nightly export jobs time out",
+        "project": "Comet",
+        "source_date": "2026-12-05",
+        "effective_date": "2026-12-05",
+        "approval_state": "reported",
+        "memory_state": "none",
+        "quote": {
+          "text": "The logs show \"too many connections\" from PostgreSQL shortly before each failure.",
+          "start": 190,
+          "end": 271,
+          "locator": "para 1"
+        },
+        "topic_key": "comet-export-timeouts",
+        "scope": "Comet nightly customer exports",
+        "rationale": null,
+        "alternatives": [],
+        "assumptions": [],
+        "people": [
+          "Arjun Mehta"
+        ]
+      }
+    ],
+    "related": [
+      {
+        "link": {
+          "id": "lk_L1_D02",
+          "relation": "related",
+          "review_state": "auto",
+          "src_item_id": "it_L1_1",
+          "dst_item_id": "it_D02_3",
+          "explanation": "Echo found a potentially relevant fix from Beacon (PM-2026-03).",
+          "reason": null,
+          "reviewer": null,
+          "reviewed_at": null,
+          "effective_date": null
+        },
+        "this_item_id": "it_L1_1",
+        "other": {
+          "id": "it_D02_3",
+          "type": "solution",
+          "title": "Close sessions in the retry wrapper and tune the pool",
+          "statement": "Sessions opened by the retry wrapper are now context-managed and always closed; pool size set to 20 with pre-ping; PgBouncer added in transaction mode.",
+          "document_id": "D02",
+          "document_title": "PM-2026-03: Checkout timeouts and connection pool exhaustion",
+          "project": "Beacon",
+          "source_date": "2026-03-22",
+          "effective_date": "2026-03-22",
+          "approval_state": "completed",
+          "memory_state": "none",
+          "quote": {
+            "text": "Root cause: the retry wrapper opened a new session on every attempt and never closed it when the attempt failed.",
+            "start": null,
+            "end": null,
+            "locator": "Root cause"
+          }
+        }
+      }
+    ]
+  },
+  "alerts": [
+    {
+      "id": "al_L1_D02",
+      "kind": "potential_solution",
+      "strength": "strong",
+      "review_status": "new",
+      "created_at": "2026-12-05T11:05:00Z",
+      "trigger": {
+        "document_id": "L1",
+        "document_title": "Ticket COMET-212: Nightly export jobs time out",
+        "item_title": "Nightly export jobs time out with too many connections",
+        "quote": {
+          "text": "The logs show \"too many connections\" from PostgreSQL shortly before each failure.",
+          "start": 190,
+          "end": 271,
+          "locator": "para 1"
+        }
+      },
+      "prior": {
+        "id": "it_D02_3",
+        "type": "solution",
+        "title": "Close sessions in the retry wrapper and tune the pool",
+        "statement": "Sessions opened by the retry wrapper are now context-managed and always closed; pool size set to 20 with pre-ping; PgBouncer added in transaction mode.",
+        "document_id": "D02",
+        "document_title": "PM-2026-03: Checkout timeouts and connection pool exhaustion",
+        "project": "Beacon",
+        "source_date": "2026-03-22",
+        "effective_date": "2026-03-22",
+        "approval_state": "completed",
+        "memory_state": "none",
+        "quote": {
+          "text": "Root cause: the retry wrapper opened a new session on every attempt and never closed it when the attempt failed.",
+          "start": null,
+          "end": null,
+          "locator": "Root cause"
+        }
+      },
+      "why_relevant": "Both reports describe jobs timing out while PostgreSQL reports too many connections, and both involve automatic retries. In March, Beacon traced this pattern to sessions leaked by its retry wrapper.",
+      "scope_match": "same",
+      "assumptions": [
+        {
+          "assumption": "Both systems use the shared PostgreSQL cluster",
+          "status": "still_holds",
+          "evidence": "Exports read from the shared PostgreSQL cluster."
+        },
+        {
+          "assumption": "Failures are retried automatically",
+          "status": "still_holds",
+          "evidence": "Failed jobs are retried automatically up to five times."
+        },
+        {
+          "assumption": "Comet's retry path leaks sessions the way Beacon's did",
+          "status": "unknown",
+          "evidence": null
+        }
+      ],
+      "next_check": "Watch open connections and pool usage during the export window, and check whether sessions opened in the retry path are closed when an attempt fails.",
+      "review_link_id": null
+    }
+  ],
+  "warnings": [],
+  "timings_ms": {
+    "parse": 40,
+    "extract": 6800,
+    "embed": 900,
+    "discover": 7400
+  }
+}

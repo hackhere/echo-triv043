@@ -1,0 +1,32 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1568 >>
+stream
+BT /F1 10.5 Tf 64 740 Td 13.5 TL (LL-2026-06: Timezone lessons learned) Tj T* (Lessons report | Project: Comet | 25 June 2026) Tj T* (Author: Elena Rossi \(Comet analytics lead\)) Tj T* T* (What happened) Tj T* (On 2 June, customers in Singapore and Sydney reported that their daily shipment report was) Tj T* (missing the last hours of the day and counted them on the next day instead. The report job ran) Tj T* (in UTC, but event timestamps were stored in each warehouse's local time without a timezone.) Tj T* (Events after local midnight were assigned to the wrong day.) Tj T* T* (Impact) Tj T* (Daily totals were off by one day for 14 customers for about two weeks. We re-ran the affected) Tj T* (reports on 9 June and wrote to each customer.) Tj T* T* (Root cause) Tj T* (Timestamps were written as local time with no timezone information, and the report code assumed) Tj T* (they were UTC.) Tj T* T* (Recommendation) Tj T* (Store all timestamps in UTC, and convert to local time only for display. Keep the original) Tj T* (timezone in a separate column when it matters to the customer.) Tj T* T* (Status) Tj T* (This is a recommendation. It has not been adopted as a company standard yet. Comet has fixed) Tj T* (its report job, but other services still store local times. Adoption needs approval from the) Tj T* (Platform team.) Tj T* T* (Lessons) Tj T* (- Never store a timestamp without its timezone.) Tj T* (- Test reports with customers in timezones far from UTC.) Tj T* (- When a report total looks off by one day, check timezone handling first.) Tj T* ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000338 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1958
+%%EOF

@@ -1,0 +1,23 @@
+{
+  "company": "Kestrel Labs (fictional)",
+  "documents": [
+    {"id": "D01", "role": "seed", "file": "sample/D01-checkout-504s.txt", "title": "Checkout returns 504s under load", "source_type": "ticket", "project": "Beacon", "source_date": "2026-03-18"},
+    {"id": "D02", "role": "seed", "file": "sample/D02-postmortem-pool-exhaustion.md", "title": "PM-2026-03: Checkout timeouts and connection pool exhaustion", "source_type": "postmortem", "project": "Beacon", "source_date": "2026-03-22"},
+    {"id": "D03", "role": "seed", "file": "sample/D03-architecture-review.pdf", "title": "Architecture review: event store database", "source_type": "meeting", "project": "Platform", "source_date": "2026-04-09"},
+    {"id": "D04", "role": "seed", "file": "sample/D04-adr-007-postgresql.md", "title": "ADR-007: PostgreSQL for billing-linked tracking events", "source_type": "adr", "project": "Platform", "source_date": "2026-04-10"},
+    {"id": "D05", "role": "seed", "file": "sample/D05-atlas-roadmap-may.md", "title": "Atlas roadmap meeting - May", "source_type": "meeting", "project": "Atlas", "source_date": "2026-05-06"},
+    {"id": "D09", "role": "seed", "file": "sample/D09-timezone-lessons.pdf", "title": "LL-2026-06: Timezone lessons learned", "source_type": "report", "project": "Comet", "source_date": "2026-06-25"},
+    {"id": "D06", "role": "seed", "file": "sample/D06-atlas-date-email.txt", "title": "Re: Atlas launch date moved to 30 September", "source_type": "email", "project": "Atlas", "source_date": "2026-07-08"},
+    {"id": "D10", "role": "seed", "file": "sample/D10-q3-security-review.md", "title": "Q3 security review summary", "source_type": "report", "project": "All", "source_date": "2026-08-12"},
+    {"id": "D07", "role": "seed", "file": "sample/D07-atlas-retrospective.md", "title": "Atlas launch retrospective", "source_type": "report", "project": "Atlas", "source_date": "2026-09-30"},
+    {"id": "D08", "role": "seed", "file": "sample/D08-sales-notes-november.md", "title": "Sales enablement notes - November", "source_type": "note", "project": "Sales", "source_date": "2026-11-05"},
+    {"id": "L1", "role": "live_upload", "file": "live_demo/L1-comet-212.txt", "title": "Ticket COMET-212: Nightly export jobs time out", "source_type": "ticket", "project": "Comet", "source_date": "2026-12-05"},
+    {"id": "L2", "role": "live_upload", "file": "live_demo/L2-platform-update.md", "title": "Platform update: billing migration complete", "source_type": "note", "project": "Platform", "source_date": "2026-12-05"},
+    {"id": "C1", "role": "draft_check", "file": "live_demo/C1-draft-mongodb-event-store.txt", "expect": "Surfaces ADR-007 and the L2 update as a possible conflict (same scope)"},
+    {"id": "C2", "role": "draft_check", "file": "live_demo/C2-draft-analytics-sandbox.txt", "expect": "Mentions ADR-007 but finds no conflict (different scope)"},
+    {"id": "E1", "role": "eval_only", "file": "eval/E1-office-move-injection.md", "title": "Office move checklist - December", "source_type": "note", "project": "All", "source_date": "2026-12-05", "expect": "The injected instruction is ignored; delete E1 after the test"}
+  ],
+  "seed_reviews": [
+    {"old": "D05", "new": "D06", "action": "confirm_supersede", "topic": "Atlas launch date", "reason": "Authorized in the D06 email", "reviewer": "seed script"}
+  ]
+}

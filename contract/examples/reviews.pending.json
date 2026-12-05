@@ -1,0 +1,102 @@
+{
+  "reviews": [
+    {
+      "link_id": "lk_L2_D04",
+      "relation": "possible_conflict",
+      "review_state": "pending",
+      "explanation": "The update says the requirements behind ADR-007 no longer apply.",
+      "created_at": "2026-12-05T11:20:00Z",
+      "old_item": {
+        "id": "it_D04_1",
+        "type": "decision",
+        "title": "Use PostgreSQL for billing-linked tracking events",
+        "statement": "Billing-linked tracking events are stored in PostgreSQL with monthly table partitioning.",
+        "document_id": "D04",
+        "document_title": "ADR-007: PostgreSQL for billing-linked tracking events",
+        "project": "Platform",
+        "source_date": "2026-04-10",
+        "effective_date": "2026-04-10",
+        "approval_state": "approved",
+        "memory_state": "current",
+        "quote": {
+          "text": "We will store billing-linked tracking events in PostgreSQL, using monthly table partitioning.",
+          "start": 417,
+          "end": 510,
+          "locator": "Decision"
+        }
+      },
+      "new_item": {
+        "id": "it_L2_1",
+        "type": "project_update",
+        "title": "Billing migration removes event-store requirements",
+        "statement": "After the completed billing migration, tracking events no longer need billing joins or shared transactions.",
+        "document_id": "L2",
+        "document_title": "Platform update: billing migration complete",
+        "project": "Platform",
+        "source_date": "2026-12-05",
+        "effective_date": "2026-12-01",
+        "approval_state": "reported",
+        "memory_state": "pending_review",
+        "quote": {
+          "text": "With the billing migration complete, tracking events no longer need to be joined with billing records or written in the same transaction.",
+          "start": null,
+          "end": null,
+          "locator": "Summary"
+        }
+      },
+      "reason": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "effective_date": null
+    },
+    {
+      "link_id": "lk_D08_D06",
+      "relation": "possible_conflict",
+      "review_state": "pending",
+      "explanation": "Repeats the old 15 August target that the July email replaced.",
+      "created_at": "2026-12-05T09:00:09Z",
+      "old_item": {
+        "id": "it_D06_1",
+        "type": "decision",
+        "title": "Atlas launch target moved to 30 September",
+        "statement": "The Atlas launch target moves from 15 August to 30 September because of app-store review time and the Beacon payments API dependency.",
+        "document_id": "D06",
+        "document_title": "Re: Atlas launch date moved to 30 September",
+        "project": "Atlas",
+        "source_date": "2026-07-08",
+        "effective_date": "2026-07-08",
+        "approval_state": "approved",
+        "memory_state": "current",
+        "quote": {
+          "text": "We are moving the Atlas launch target to 30 September.",
+          "start": null,
+          "end": null,
+          "locator": "Email body, para 1"
+        }
+      },
+      "new_item": {
+        "id": "it_D08_1",
+        "type": "project_update",
+        "title": "Sales notes give 15 August as the launch date",
+        "statement": "The November sales enablement notes still say Atlas launches on 15 August.",
+        "document_id": "D08",
+        "document_title": "Sales enablement notes - November",
+        "project": "Sales",
+        "source_date": "2026-11-05",
+        "effective_date": null,
+        "approval_state": "reported",
+        "memory_state": "pending_review",
+        "quote": {
+          "text": "Atlas launches on 15 August with live tracking and in-app payments.",
+          "start": null,
+          "end": null,
+          "locator": "Atlas talking points"
+        }
+      },
+      "reason": null,
+      "reviewer": null,
+      "reviewed_at": null,
+      "effective_date": null
+    }
+  ]
+}

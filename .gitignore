@@ -1,0 +1,24 @@
+# secrets: never commit real keys or connection strings
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node (if a React app is added later)
+node_modules/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Design reference recordings of other sites: large and not ours to publish
+ui-ux/references/*.mp4

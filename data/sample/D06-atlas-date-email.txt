@@ -1,0 +1,21 @@
+Subject: Re: Atlas launch date moved to 30 September
+From: Lena Fischer (CTO)
+To: Atlas team; Sales; Support
+Date: 8 July 2026
+
+Hi all,
+
+Following Daniel's note below, I have approved the change. We are moving the Atlas launch target to 30 September.
+
+There are two reasons:
+1. App-store review. Apple asked for changes to how we explain location tracking, and the resubmitted build is expected to spend about three more weeks in review.
+2. Beacon payments API v2. In-app payments need version 2, which Priya now expects in early September instead of late July.
+
+This replaces the 15 August target from the May roadmap meeting. Daniel will update the roadmap, and sales should stop quoting August to customers.
+
+Nothing else changes: the scope agreed in May and the phased rollout stay the same. We will hold a go/no-go check on 20 September.
+
+Lena
+
+> On 7 July 2026, Daniel Brooks (Atlas product manager) wrote:
+> The app-store resubmission and the payments API dependency make 15 August unrealistic. I propose 30 September as the new target, with a go/no-go check on 20 September. Please confirm so I can tell sales and support.

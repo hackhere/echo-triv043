@@ -1,0 +1,95 @@
+{
+  "id": "D04",
+  "title": "ADR-007: PostgreSQL for billing-linked tracking events",
+  "source_type": "adr",
+  "project": "Platform",
+  "source_date": "2026-04-10",
+  "ingested_at": "2026-12-05T09:00:02Z",
+  "status": "ready",
+  "discovery_status": "done",
+  "summary": "Approves PostgreSQL with monthly partitioning for tracking events linked to billing. MongoDB and a time-series database were rejected.",
+  "item_count": 1,
+  "alert_count": 0,
+  "error": null,
+  "source_text": "ADR-007: PostgreSQL for billing-linked tracking events\nStatus: Approved\nDate: 2026-04-10\nDeciders: Lena Fischer (CTO), Priya Raman (Payments lead), Sam Okafor (SRE)\n\nContext\nShipment tracking events must be joined with billing records for invoicing, and some writes must update an event and its billing row in one transaction. The team has deep PostgreSQL experience and already runs PostgreSQL for Beacon.\n\nDecision\nWe will store billing-linked tracking events in PostgreSQL, using monthly table partitioning.\n\nAlternatives considered\nMongoDB: rejected because billing joins and multi-record transactions would be harder to guarantee, and it would add a second database to operate.\nA dedicated time-series database: rejected for now because the expected volume (about 2 million events per month) does not justify a new system.\n\nScope\nThis decision covers tracking events that are linked to billing. It does not restrict databases for isolated analytics or experiments.\n\nConsequences\nBeacon and tracking share operational tooling. Revisit if billing joins or transactional requirements change.",
+  "items": [
+    {
+      "id": "it_D04_1",
+      "type": "decision",
+      "title": "Use PostgreSQL for billing-linked tracking events",
+      "statement": "Billing-linked tracking events are stored in PostgreSQL with monthly table partitioning.",
+      "document_id": "D04",
+      "document_title": "ADR-007: PostgreSQL for billing-linked tracking events",
+      "project": "Platform",
+      "source_date": "2026-04-10",
+      "effective_date": "2026-04-10",
+      "approval_state": "approved",
+      "memory_state": "current",
+      "quote": {
+        "text": "We will store billing-linked tracking events in PostgreSQL, using monthly table partitioning.",
+        "start": 417,
+        "end": 510,
+        "locator": "Decision"
+      },
+      "topic_key": "event-store-database",
+      "scope": "Tracking events linked to billing",
+      "rationale": "Events must be joined with billing records and some writes need one transaction across an event and its billing row; the team already runs PostgreSQL.",
+      "alternatives": [
+        {
+          "option": "MongoDB",
+          "why_rejected": "Billing joins and multi-record transactions would be harder to guarantee, and it adds a second database to operate."
+        },
+        {
+          "option": "Dedicated time-series database",
+          "why_rejected": "About 2 million events per month does not justify a new system."
+        }
+      ],
+      "assumptions": [
+        "Tracking events must be joined with billing records",
+        "Some writes need one transaction across an event and its billing row",
+        "The team has deep PostgreSQL experience"
+      ],
+      "people": [
+        "Lena Fischer",
+        "Priya Raman",
+        "Sam Okafor"
+      ]
+    }
+  ],
+  "related": [
+    {
+      "link": {
+        "id": "lk_D04_D03",
+        "relation": "related",
+        "review_state": "auto",
+        "src_item_id": "it_D04_1",
+        "dst_item_id": "it_D03_2",
+        "explanation": "The 9 April architecture review discussed the options that ADR-007 decided.",
+        "reason": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "effective_date": null
+      },
+      "this_item_id": "it_D04_1",
+      "other": {
+        "id": "it_D03_2",
+        "type": "discussion",
+        "title": "Options for the billing-linked event store",
+        "statement": "PostgreSQL, MongoDB and a time-series database were compared; joins with billing, transactions and team expertise were the main constraints.",
+        "document_id": "D03",
+        "document_title": "Architecture review: event store database",
+        "project": "Platform",
+        "source_date": "2026-04-09",
+        "effective_date": null,
+        "approval_state": "reported",
+        "memory_state": "none",
+        "quote": {
+          "text": "Priya: we already run Postgres for Beacon and everyone on call knows it.",
+          "start": null,
+          "end": null,
+          "locator": "Transcript, 14:12"
+        }
+      }
+    }
+  ]
+}

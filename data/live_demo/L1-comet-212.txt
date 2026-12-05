@@ -1,0 +1,8 @@
+Ticket COMET-212: Nightly export jobs time out
+Reported: 2026-12-05 by Arjun Mehta (Data engineer)
+Project: Comet
+
+Since Tuesday, the nightly customer export jobs time out after 30 minutes. The logs show "too many connections" from PostgreSQL shortly before each failure. Exports read from the shared PostgreSQL cluster. Failed jobs are retried automatically up to five times.
+
+Root cause: unknown.
+Impact: three enterprise customers did not receive their daily export files.

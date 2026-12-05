@@ -1,0 +1,28 @@
+WEBVTT
+
+NOTE
+Atlas weekly sync, exported from the meeting tool. Fictional demo data (Kestrel Labs).
+
+1
+00:00:02.000 --> 00:00:09.500
+<v Daniel Brooks>Main topic today is offline mode. We moved it out of the launch scope in May, so it is next on the roadmap.
+
+2
+00:00:10.000 --> 00:00:18.000
+<v Hana Sato>The mobile team can start on 11 January. We need about six weeks, so a release in late February.
+
+3
+00:00:18.500 --> 00:00:27.000
+<v Hana Sato>Offline mode changes how we use location in the background, so the app goes through app-store review again.
+
+4
+00:00:27.500 --> 00:00:35.000
+<v Daniel Brooks>Then let's plan for a long review this time. Decision: offline mode targets the end of February, not earlier.
+
+5
+00:00:35.500 --> 00:00:42.000
+<v Priya Raman>Offline payments are out of scope. Payments stay online-only through the Beacon payments API.
+
+6
+00:00:42.500 --> 00:00:48.000
+<v Daniel Brooks>Agreed. Hana, please share the review plan by 18 December.

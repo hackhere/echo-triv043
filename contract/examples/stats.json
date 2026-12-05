@@ -1,0 +1,8 @@
+{
+  "documents": 10,
+  "items": 31,
+  "new_alerts": 3,
+  "pending_reviews": 2,
+  "projects": ["All", "Atlas", "Beacon", "Comet", "Platform", "Sales"],
+  "source_types": ["adr", "email", "meeting", "note", "postmortem", "report", "ticket"]
+}

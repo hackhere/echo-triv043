@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- bundle:head:start -->
+<title>Echo UI Concept</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Futuristic UI concept for Echo, the organizational memory for software teams. Built on the API contract mock data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<!-- bundle:head:end -->
+<link rel="stylesheet" href="css/echo.css">
+</head>
+<body>
+<!-- bundle:body:start -->
+<div class="bg" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#library" aria-label="Echo, go to Library">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="3" fill="currentColor"/><path d="M21.3 10.7a7.5 7.5 0 0 1 0 10.6M25.2 6.8a13 13 0 0 1 0 18.4M10.7 21.3a7.5 7.5 0 0 1 0-10.6M6.8 25.2a13 13 0 0 1 0-18.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span class="wm">ECHO</span><span class="org">Kestrel Labs</span>
+    </a>
+    <nav class="pills" aria-label="Main">
+      <a href="#library" data-nav="library">Library</a>
+      <a href="#ask" data-nav="ask">Ask</a>
+      <a href="#echo" data-nav="echo">Echo <span class="badge" id="navCount" aria-label="new echoes">3</span></a>
+    </nav>
+    <div class="top-r">
+      <span class="sys" id="sys" title="Mock mode: every response comes from contract/examples"><i class="led"></i><span id="sysTxt">API OK · Mock</span></span>
+      <div class="writer-wrap">
+        <button class="writer" id="writerBtn" type="button" data-act="writer" aria-expanded="false" aria-controls="writerPop"></button>
+        <form class="writer-pop" id="writerPop" hidden>
+          <label for="pass">Writer passcode</label>
+          <input id="pass" type="password" autocomplete="off" placeholder="Passcode">
+          <p class="form-err" id="passErr" role="alert"></p>
+          <button class="btn-primary sm" type="submit">Turn on writer mode</button>
+          <p class="note">Writer mode lets you add, delete and review. Mock mode accepts any passcode.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="rail" aria-hidden="true"><span id="railLbl">Library</span><span class="rail-track"><i id="railBar"></i></span><span>Scroll</span></div>
+
+<main id="main">
+  <!-- ================= LIBRARY ================= -->
+  <section class="view" id="v-library">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Organizational memory · Kestrel Labs</p>
+        <h1 class="boxed" aria-label="Remember. Rediscover. Evolve."><span>Remember.</span><span>Rediscover.</span><span>Evolve.</span></h1>
+        <p class="lede">Your organization's knowledge, connected across time. When a new ticket, decision or report arrives, Echo checks it against what your team already decided, fixed and learned, and shows you the evidence.</p>
+        <div class="cta">
+          <button class="btn-primary" type="button" data-act="goto-upload"><i data-i="upload"></i>Add knowledge</button>
+          <a class="btn-ghost" href="#ask">Ask Echo <i data-i="send"></i></a>
+        </div>
+      </div>
+      <div class="stage">
+        <canvas id="ribbons" aria-hidden="true"></canvas>
+        <div data-core="hero"></div>
+        <ul class="callouts" id="callouts" aria-label="Memory at a glance"></ul>
+        <p class="core-status" id="heroStatus" aria-live="polite"><i class="led"></i><span>Core idle · listening</span></p>
+      </div>
+    </div>
+
+    <ol class="how" aria-label="How Echo works">
+      <li><span class="n">1</span><div><b>Add</b><p>Upload a document, an email or a meeting transcript.</p></div></li>
+      <li><span class="n">2</span><div><b>Echo remembers</b><p>AI pulls out the decisions, problems, fixes and lessons, each with the exact sentence it came from, and checks them against what memory already holds.</p></div></li>
+      <li><span class="n">3</span><div><b>Use it</b><p><a href="#ask">Ask</a> anything and get answers quoted from your sources. <a href="#echo">Echo</a> shows old knowledge that matters to something new.</p></div></li>
+    </ol>
+
+    <section class="block" id="upload" aria-labelledby="upH">
+      <header class="sec-h">
+        <div><p class="eyebrow">Add knowledge</p><h2 id="upH">Feed the memory</h2></div>
+        <p class="sec-note">Documents, emails (.eml) and meeting transcripts (.vtt, .srt) up to 5 MB, or pasted text up to 20,000 characters.</p>
+      </header>
+      <div class="console frame brk">
+        <div class="locked" id="upLocked">
+          <i data-i="lock"></i>
+          <div><b>Writer mode is off.</b><p>Turn it on to add documents. Reading, asking and Draft Check work without it.</p></div>
+          <button class="btn-ghost sm" type="button" data-act="writer">Turn on writer mode</button>
+        </div>
+        <form id="upForm" hidden novalidate>
+          <div class="seg" role="tablist" aria-label="Input type">
+            <button type="button" role="tab" aria-selected="true" data-act="up-mode" data-mode="paste">Paste text</button>
+            <button type="button" role="tab" aria-selected="false" data-act="up-mode" data-mode="file">Upload file</button>
+          </div>
+          <div class="up-grid">
+            <div class="up-body">
+              <div id="pastePane">
+                <label for="upText">Text</label>
+                <textarea id="upText" rows="10" placeholder="Paste a ticket, meeting note, decision record or report"></textarea>
+                <p class="count" id="upCount">0 / 20,000</p>
+              </div>
+              <div id="filePane" hidden>
+                <label class="drop" for="upFile" id="drop"><i data-i="upload"></i><b>Drop a file here or choose one</b><span>PDF, TXT, MD, an email (.eml) or a meeting transcript (.vtt, .srt), up to 5 MB</span><span class="mono" id="fileName"></span></label>
+                <input id="upFile" class="sr" type="file" accept=".pdf,.txt,.md,.markdown,.eml,.vtt,.srt,application/pdf,text/plain,text/markdown,message/rfc822,text/vtt">
+              </div>
+            </div>
+            <div class="up-meta">
+              <div><label for="upTitle">Title</label><input id="upTitle" type="text" maxlength="200" placeholder="e.g. Ticket COMET-212: Nightly export jobs time out"></div>
+              <div class="two">
+                <div><label for="upType">Source type</label><select id="upType"></select></div>
+                <div><label for="upProject">Project</label><select id="upProject"></select></div>
+              </div>
+              <div><label for="upDate">Source date <span class="opt">(optional)</span></label><input id="upDate" type="date"></div>
+              <p class="form-err" id="upErr" role="alert"></p>
+              <div class="up-actions">
+                <button class="btn-primary" id="upSubmit" type="submit">Add and check memory</button>
+                <button class="btn-ghost sm" type="button" data-act="demo-fill">Fill with demo ticket</button>
+              </div>
+            </div>
+          </div>
+        </form>
+        <div class="working" id="upWorking" hidden aria-live="polite">
+          <div data-core="work"></div>
+          <div class="scanner" aria-hidden="true"><i></i></div>
+          <p><b>Echo is reading the document.</b> It extracts decisions, issues and lessons, then checks memory for anything related. This can take up to a minute.</p>
+          <p class="hud">Elapsed <span id="upElapsed">00:00</span> · one request · results arrive together</p>
+        </div>
+      </div>
+      <div class="conn" id="connectors" aria-labelledby="connH">
+        <p class="eyebrow" id="connH">Connected sources</p>
+        <ul class="conn-list" id="connList"></ul>
+        <p class="form-err" id="connErr" role="alert"></p>
+      </div>
+    </section>
+
+    <section class="found" id="found" hidden aria-live="polite"></section>
+
+    <section class="block" id="index" aria-labelledby="idxH">
+      <header class="sec-h">
+        <div><p class="eyebrow">Memory index</p><h2 id="idxH">Documents</h2></div>
+        <div class="filters" id="filters"></div>
+      </header>
+      <div class="docs" id="docList"></div>
+    </section>
+  </section>
+
+  <!-- ================= ASK ================= -->
+  <section class="view" id="v-ask" hidden>
+    <div class="ask-grid">
+      <div class="ask-main">
+        <header class="ask-head" id="askHead">
+          <div data-core="ask"></div>
+          <div class="ask-copy">
+            <p class="eyebrow">Ask Echo</p>
+            <h1>Ask what your organization remembers.</h1>
+            <p class="lede">Ask about a decision, a project, a person, a meeting or what memory holds. Every claim is quoted from a source in memory; when memory has nothing, Echo says so.</p>
+            <div class="starters">
+              <button class="starter" type="button" data-act="starter">Why did we choose PostgreSQL for tracking events?</button>
+              <button class="starter live-only" type="button" data-act="starter">What meetings do we have notes from?</button>
+              <button class="starter live-only" type="button" data-act="starter">Give me an overview of the Atlas project.</button>
+              <button class="starter live-only" type="button" data-act="starter">Who is Priya Raman?</button>
+              <button class="starter" type="button" data-act="starter">What is Kestrel Labs' parental leave policy?</button>
+            </div>
+            <p class="mock-note">Mock mode: questions about PostgreSQL or tracking events return the answered example. Anything else returns Not found.</p>
+          </div>
+          <button class="btn-ghost sm newc" id="newConv" type="button" data-act="new-conv" hidden>New conversation</button>
+        </header>
+        <div class="thread" id="thread" aria-live="polite"></div>
+        <form class="composer" id="askForm">
+          <label class="sr" for="q">Your question</label>
+          <textarea id="q" rows="1" maxlength="500" placeholder="Ask about a decision, project, person, meeting or file"></textarea>
+          <span class="qcount mono" id="qCount">0 / 500</span>
+          <button class="send" id="askSend" type="submit" aria-label="Ask"><i data-i="send"></i></button>
+        </form>
+        <p class="form-err" id="askErr" role="alert"></p>
+      </div>
+      <aside class="evidence-panel frame brk" id="evidence" aria-label="Evidence" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <!-- ================= ECHO ================= -->
+  <section class="view" id="v-echo" hidden>
+    <header class="page-h">
+      <p class="eyebrow spectral">Proactive discovery</p>
+      <h1 class="display">Knowledge that finds you.</h1>
+      <p class="lede">Every new document is checked against memory. When Echo finds a past decision, fix or lesson that bears on it, it shows the evidence and what to verify before you reuse it.</p>
+    </header>
+    <div class="echo-grid">
+      <div class="echo-main">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Echo status"></div>
+        <div class="alert-list" id="alertList"></div>
+      </div>
+      <aside class="echo-side">
+        <section class="frame side-block brk" id="reviews" aria-labelledby="rvH">
+          <header class="side-h"><p class="eyebrow" id="rvH">Decision reviews</p><span class="count-pill" id="rvCount">0</span></header>
+          <p class="hint">A newer document never replaces a decision on its own. A person confirms it here.</p>
+          <div class="rv-list" id="reviewList"></div>
+        </section>
+        <section class="frame side-block" id="gaps" aria-labelledby="gpH">
+          <header class="side-h"><p class="eyebrow" id="gpH">Unanswered questions</p></header>
+          <p class="hint">Questions Echo could not answer from memory. Each one is a gap worth writing down.</p>
+          <ul class="gap-list" id="gapList"></ul>
+        </section>
+      </aside>
+    </div>
+
+    <section class="block" id="draft" aria-labelledby="drH">
+      <header class="sec-h">
+        <div><p class="eyebrow">Draft check</p><h2 id="drH">Check a draft before you decide</h2></div>
+        <p class="sec-note">Paste a draft decision, plan or ticket. Echo runs the same memory check as an upload and stores nothing.</p>
+      </header>
+      <div class="draft-grid">
+        <form id="draftForm" class="frame pad brk">
+          <label for="draft">Draft text</label>
+          <textarea id="draft" rows="7" placeholder="e.g. Use MongoDB for the new analytics sandbox"></textarea>
+          <div class="row">
+            <button class="btn-primary" type="submit"><i data-i="search"></i>Check against memory</button>
+            <button class="btn-ghost sm" type="button" data-act="draft-demo">Use demo draft</button>
+          </div>
+        </form>
+        <div class="draft-result" id="draftResult">
+          <div class="frame pad"><p class="hint">Results appear here. Draft results are not saved, so they have no Useful or Dismiss buttons.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="history" aria-label="Decision history"></section>
+  </section>
+
+  <!-- ================= DOCUMENT ================= -->
+  <section class="view" id="v-doc" hidden></section>
+</main>
+
+<footer class="foot">
+  <p id="footTxt">Echo UI concept · data from contract/examples (Kestrel Labs, fictional) · API contract v1.0 draft</p>
+  <label class="mtoggle" for="mockErr"><input type="checkbox" id="mockErr"> Make the next Ask answer fail with “provider busy”</label>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- bundle:body:end -->
+<script src="js/mock-data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

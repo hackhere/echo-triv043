@@ -1,0 +1,986 @@
+<title>Echo Frontend Handbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: engineering handbook. A sticky contents rail sits beside a ~72ch reading column; tables, code and the reference Echo card use the column's full width. */
+:root{
+  --paper:#F4F6F8; --sheet:#FFFFFF; --ink:#16202A; --muted:#566271; --rule:#D8DEE5; --rule-strong:#B6C0CA;
+  --accent:#0A6A74; --accent-ink:#FFFFFF; --accent-soft:#E0EFF0;
+  --ok:#1C7340; --ok-soft:#E2F2E7; --warn:#955500; --warn-soft:#FAEEDA; --bad:#AE271E; --bad-soft:#FAE4E1;
+  --gone:#67717D; --gone-soft:#E9ECEF; --code-bg:#EDF1F4; --quote-bg:#F1F4F6;
+  --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1318; --sheet:#151C23; --ink:#E4E9EE; --muted:#9AA6B2; --rule:#26303A; --rule-strong:#3A4652;
+    --accent:#55BAC4; --accent-ink:#0A1A1D; --accent-soft:#102E36;
+    --ok:#63C98F; --ok-soft:#0F2F1D; --warn:#E7A755; --warn-soft:#32240D; --bad:#F28D83; --bad-soft:#391613;
+    --gone:#909AA6; --gone-soft:#1E262E; --code-bg:#10171E; --quote-bg:#121A21; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1318; --sheet:#151C23; --ink:#E4E9EE; --muted:#9AA6B2; --rule:#26303A; --rule-strong:#3A4652;
+  --accent:#55BAC4; --accent-ink:#0A1A1D; --accent-soft:#102E36;
+  --ok:#63C98F; --ok-soft:#0F2F1D; --warn:#E7A755; --warn-soft:#32240D; --bad:#F28D83; --bad-soft:#391613;
+  --gone:#909AA6; --gone-soft:#1E262E; --code-bg:#10171E; --quote-bg:#121A21; color-scheme:dark;
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion: no-preference){ html{scroll-behavior:smooth} }
+body{background:var(--paper); color:var(--ink); font:16px/1.62 var(--f-body); -webkit-font-smoothing:antialiased}
+a{color:var(--accent); text-underline-offset:2px}
+a:focus-visible, button:focus-visible, summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px}
+.wrap{max-width:1200px; margin-inline:auto; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px))}
+
+/* masthead */
+.masthead{background:var(--sheet); border-bottom:1px solid var(--rule); margin-top:calc(-1 * env(safe-area-inset-top, 0px)); padding-top:env(safe-area-inset-top, 0px)}
+.masthead .wrap{padding-block:2.6rem 2.2rem}
+.eyebrow{font:500 .78rem/1.3 var(--f-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--accent)}
+h1{font:700 clamp(2rem, 4.2vw, 2.9rem)/1.1 var(--f-display); letter-spacing:-.02em; margin:.5rem 0 .8rem; text-wrap:balance}
+.lead{font-size:1.12rem; color:var(--muted); max-width:66ch; margin:0}
+.meta{display:flex; flex-wrap:wrap; gap:.4rem 1.4rem; margin-top:1.2rem; font-size:.88rem; color:var(--muted)}
+.meta b{color:var(--ink); font-weight:600}
+
+/* layout */
+.layout{display:grid; grid-template-columns:210px minmax(0,1fr); gap:56px; padding-block:2rem 4rem}
+.toc{position:sticky; top:calc(env(safe-area-inset-top, 0px) + 1.5rem); align-self:start; max-height:calc(100vh - 3rem); overflow:auto; font-size:.9rem}
+.toc p{font:600 .72rem/1 var(--f-body); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 .8rem}
+.toc ol{list-style:none; margin:0; padding:0; display:grid; gap:.15rem}
+.toc a{display:flex; gap:.6rem; padding:.3rem .5rem; border-radius:6px; color:var(--ink); text-decoration:none}
+.toc a:hover{background:var(--accent-soft)}
+.toc a span{font-family:var(--f-mono); color:var(--muted); font-size:.8rem; min-width:1.6rem}
+main{min-width:0}
+main > section{padding-block:2.4rem; border-top:1px solid var(--rule)}
+main > section:first-child{border-top:0; padding-top:0}
+.sec-no{font:500 .8rem/1 var(--f-mono); color:var(--accent); letter-spacing:.04em}
+h2{font:600 1.75rem/1.2 var(--f-display); letter-spacing:-.01em; margin:.45rem 0 1rem; text-wrap:balance}
+h3{font:600 1.18rem/1.3 var(--f-display); margin:2rem 0 .6rem; text-wrap:balance}
+h4{font:600 1rem/1.35 var(--f-body); margin:1.4rem 0 .4rem}
+main p, main li{max-width:72ch}
+main p{margin:.6rem 0}
+main ul, main ol{padding-left:1.3rem; margin:.5rem 0}
+main li{margin:.25rem 0}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+
+/* callouts */
+.callout{background:var(--accent-soft); border:1px solid var(--accent); border-radius:10px; padding:1.1rem 1.3rem; margin:1rem 0}
+.callout h3{margin-top:0}
+.callout ol{margin-bottom:0}
+.note{border-left:3px solid var(--warn); background:var(--warn-soft); padding:.75rem 1rem; border-radius:0 8px 8px 0; margin:1rem 0; max-width:72ch}
+blockquote.pull{margin:1.2rem 0; padding:.2rem 0 .2rem 1.1rem; border-left:3px solid var(--accent); font:500 1.12rem/1.5 var(--f-display); max-width:62ch}
+
+/* code */
+code{font-family:var(--f-mono); font-size:.86em; background:var(--code-bg); padding:.08em .35em; border-radius:4px; overflow-wrap:anywhere}
+pre{margin:0}
+.codebox{position:relative; margin:1rem 0}
+.codebox pre{background:var(--code-bg); border:1px solid var(--rule); border-radius:8px; padding:1rem 1.1rem; overflow-x:auto; font:12.8px/1.6 var(--f-mono); max-height:560px}
+.codebox pre code{background:none; padding:0; font-size:inherit}
+.codebox .copy{position:absolute; top:.55rem; right:.55rem}
+.diagram{background:var(--sheet); border:1px solid var(--rule); border-radius:8px; padding:1rem 1.1rem; overflow-x:auto; font:12.5px/1.5 var(--f-mono); margin:1rem 0}
+
+/* tables */
+.scroll{overflow-x:auto; border:1px solid var(--rule); border-radius:8px; background:var(--sheet); margin:1rem 0}
+table{border-collapse:collapse; width:100%; font-size:.92rem}
+th, td{padding:.6rem .8rem; border-bottom:1px solid var(--rule); text-align:left; vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:600 .72rem/1.3 var(--f-body); letter-spacing:.07em; text-transform:uppercase; color:var(--muted); background:var(--paper)}
+td code{white-space:nowrap}
+td.wrapcode code{white-space:normal}
+.num{font-variant-numeric:tabular-nums; white-space:nowrap}
+tr.freeze td{background:var(--warn-soft); font-weight:600}
+
+/* badges */
+.b{display:inline-flex; align-items:center; gap:.3em; font:600 .7rem/1 var(--f-body); letter-spacing:.06em; text-transform:uppercase; padding:.34em .6em; border-radius:999px; border:1px solid transparent; white-space:nowrap; vertical-align:middle}
+.b-ok{color:var(--ok); background:var(--ok-soft)}
+.b-warn{color:var(--warn); background:var(--warn-soft)}
+.b-bad{color:var(--bad); background:var(--bad-soft)}
+.b-gone{color:var(--gone); background:var(--gone-soft)}
+.b-acc{color:var(--accent); background:var(--accent-soft)}
+.b-line{color:var(--muted); border-color:var(--rule-strong)}
+.swatches{display:flex; flex-wrap:wrap; gap:.5rem; margin:.8rem 0}
+
+/* flow */
+ol.flow{list-style:none; padding:0; margin:1.2rem 0; display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; counter-reset:step}
+ol.flow li{background:var(--sheet); border:1px solid var(--rule); border-top:3px solid var(--accent); border-radius:0 0 8px 8px; padding:.8rem .9rem; margin:0; counter-increment:step; font-size:.9rem; min-width:0}
+ol.flow li::before{content:counter(step); font:600 .78rem/1 var(--f-mono); color:var(--accent); display:block; margin-bottom:.35rem}
+ol.flow b{display:block; font:600 1rem/1.3 var(--f-display); margin-bottom:.25rem}
+
+/* screen blocks */
+.screens{display:grid; gap:14px; margin:1rem 0}
+.screen{background:var(--sheet); border:1px solid var(--rule); border-radius:10px; padding:1rem 1.2rem; min-width:0}
+.screen h4{margin:0 0 .4rem; display:flex; flex-wrap:wrap; gap:.5rem; align-items:baseline}
+.screen h4 code{font-size:.8rem}
+.screen ul{margin:.3rem 0 0}
+
+/* Echo card reference */
+.ec{background:var(--sheet); border:1px solid var(--rule-strong); border-radius:10px; overflow:hidden; max-width:740px; margin:1.2rem 0; box-shadow:0 1px 0 var(--rule)}
+.ec-head{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem 1rem; padding:.85rem 1.1rem; border-bottom:1px solid var(--rule)}
+.ec-kind{display:flex; flex-wrap:wrap; gap:.4rem; align-items:center}
+.ec-route{font:500 .82rem/1.3 var(--f-mono); color:var(--muted)}
+.ec-trigger{padding:.55rem 1.1rem; font-size:.85rem; color:var(--muted); border-bottom:1px solid var(--rule); background:var(--paper)}
+.ec-sec{padding:.85rem 1.1rem; border-bottom:1px solid var(--rule)}
+.ec-label{font:600 .7rem/1 var(--f-body); letter-spacing:.09em; text-transform:uppercase; color:var(--muted); margin-bottom:.5rem; display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap}
+.ec-title{font-weight:600}
+.ec-src{font-size:.82rem; color:var(--muted)}
+.ec-src a{margin-left:.4rem}
+.q{margin:.5rem 0 0; padding:.55rem .8rem; background:var(--quote-bg); border-left:3px solid var(--rule-strong); font:12.8px/1.55 var(--f-mono); border-radius:0 6px 6px 0; overflow-wrap:anywhere}
+.ec ul.asm{list-style:none; padding:0; margin:0; display:grid; gap:.35rem}
+.ec ul.asm li{display:flex; gap:.6rem; align-items:baseline; margin:0}
+.mark{font:600 .78rem/1 var(--f-mono); width:1.4rem; height:1.4rem; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; flex:none}
+.m-ok{color:var(--ok); background:var(--ok-soft)} .m-warn{color:var(--warn); background:var(--warn-soft)} .m-gone{color:var(--gone); background:var(--gone-soft)}
+.ec-advice{font-style:italic}
+.ec-foot{display:flex; flex-wrap:wrap; justify-content:space-between; gap:.6rem; padding:.75rem 1.1rem; background:var(--paper)}
+.ec-foot div{display:flex; gap:.5rem; flex-wrap:wrap}
+
+/* buttons */
+.btn{font:500 .84rem/1 var(--f-body); padding:.5rem .8rem; border-radius:6px; border:1px solid var(--rule-strong); background:var(--sheet); color:var(--ink); cursor:pointer}
+.btn:hover{border-color:var(--accent); color:var(--accent)}
+.btn-primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+.btn-primary:hover{color:var(--accent-ink); filter:brightness(1.06)}
+
+/* mocks */
+#mock-list{display:grid; gap:10px; margin:1rem 0}
+details.mock{background:var(--sheet); border:1px solid var(--rule); border-radius:8px; min-width:0}
+details.mock > summary{padding:.7rem .95rem; cursor:pointer; display:flex; flex-wrap:wrap; gap:.3rem 1rem; align-items:baseline; list-style:none}
+details.mock > summary::-webkit-details-marker{display:none}
+details.mock > summary::before{content:"+"; font:600 .9rem/1 var(--f-mono); color:var(--accent); width:1rem}
+details.mock[open] > summary::before{content:"−"}
+details.mock .fname{font:500 .88rem/1.4 var(--f-mono)}
+details.mock .fdesc{font-size:.86rem; color:var(--muted)}
+details.mock .codebox{margin:0 .8rem .8rem}
+
+dl.gloss{display:grid; grid-template-columns:minmax(120px, 190px) minmax(0,1fr); gap:.55rem 1.2rem; margin:1rem 0}
+dl.gloss dt{font-weight:600}
+dl.gloss dd{margin:0; color:var(--ink)}
+
+footer{border-top:1px solid var(--rule); color:var(--muted); font-size:.88rem}
+footer .wrap{padding-block:1.6rem 2.4rem}
+
+@media (max-width: 920px){
+  .layout{grid-template-columns:minmax(0,1fr); gap:1.2rem}
+  .toc{position:static; max-height:none; border:1px solid var(--rule); background:var(--sheet); border-radius:10px; padding:.9rem}
+  .toc ol{display:flex; flex-wrap:wrap; gap:.3rem}
+  .toc a{padding:.3rem .55rem; border:1px solid var(--rule)}
+}
+@media (max-width: 560px){
+  dl.gloss{grid-template-columns:minmax(0,1fr); gap:.15rem}
+  dl.gloss dd{margin-bottom:.6rem}
+}
+</style>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">TRIVORA 2026 · Team TRIV043 · Project Echo</div>
+    <h1>Echo Frontend Handbook</h1>
+    <p class="lead">Everything you need to start building the Echo frontend today: the problem statement in plain words, what we are building, the demo, how we work together, your frontend plan, the draft API contract and the mock data.</p>
+    <div class="meta">
+      <span><b>For:</b> frontend owner</span>
+      <span><b>From:</b> backend owner</span>
+      <span><b>Version:</b> 1 · 5 December 2026</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <nav class="toc" aria-label="Contents">
+    <p>Contents</p>
+    <ol>
+      <li><a href="#start"><span>0</span>Start here</a></li>
+      <li><a href="#ps"><span>1</span>Problem statement</a></li>
+      <li><a href="#echo"><span>2</span>What we're building</a></li>
+      <li><a href="#demo"><span>3</span>The demo</a></li>
+      <li><a href="#data"><span>4</span>Sample data</a></li>
+      <li><a href="#team"><span>5</span>How we work</a></li>
+      <li><a href="#timeline"><span>6</span>Timeline</a></li>
+      <li><a href="#plan"><span>7</span>Frontend plan</a></li>
+      <li><a href="#contract"><span>8</span>API contract</a></li>
+      <li><a href="#mocks"><span>9</span>Mock data</a></li>
+      <li><a href="#glossary"><span>10</span>Glossary</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <!-- 0 -->
+    <section id="start">
+      <div class="sec-no">§0</div>
+      <h2>Start here: your first hour</h2>
+      <div class="callout">
+        <ol>
+          <li><b>Read §1 to §3</b> (about 10 minutes). The problem, the product and the 4-minute demo. Every screen exists to make that demo work.</li>
+          <li><b>Review the API contract in §8</b> (15 minutes) using the checklist in §8.1. Send your changes to the backend owner. Once you both agree, the contract is <b>frozen as v1.0</b>.</li>
+          <li><b>Set up the app</b> (about 30 minutes): Vite + React + TypeScript + Tailwind, with a mock mode that returns the JSON files in §9. Copy the types from §8.6.</li>
+          <li><b>Deploy the empty shell to Vercel</b> and send the URL to the backend owner, who adds it to the server's allowed origins (CORS).</li>
+        </ol>
+      </div>
+      <p>You don't need the backend to start. Every screen can be built against the mock data first. The backend owner switches endpoints to real data one at a time and tells you when each one is live.</p>
+    </section>
+
+    <!-- 1 -->
+    <section id="ps">
+      <div class="sec-no">§1</div>
+      <h2>The problem statement, in plain words</h2>
+      <p>The hackathon brief is a 3-page PDF called <b>Project Echo</b>. Here is what each part asks for, and where it shows up in your UI.</p>
+
+      <h3>The problem (brief §1)</h3>
+      <p>Companies produce knowledge all the time in meetings, emails, project documents, technical discussions and reports. That knowledge ends up scattered across tools and files. Decisions and the reasons behind them get forgotten, people search for hours, and teams repeat discussions or re-solve problems another team already solved.</p>
+      <p>The challenge is to build an <b>AI-powered organizational memory</b>: one place that takes in this scattered knowledge, keeps it searchable, remembers the history behind it, connects related pieces and uses generative AI to make it useful.</p>
+
+      <h3>The objective (brief §2)</h3>
+      <p>A working prototype that shows AI capturing, organizing, retaining and retrieving an organization's knowledge. It has to go <b>beyond file storage and keyword search</b>: the system should understand context.</p>
+
+      <h3>Core requirements (brief §3, all mandatory)</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Section</th><th>What it asks for</th><th>What it means for us</th><th>Where it shows in your UI</th></tr></thead>
+        <tbody>
+          <tr><td><b>3.1</b> Knowledge ingestion</td><td>Accept documents, reports, meeting transcripts and text. Extract meaningful information. Organize it into searchable knowledge units. Support many documents and sources.</td><td>Upload a file or paste text. The AI turns it into <b>items</b> (decisions, issues, fixes and more), each with an exact quote from the source.</td><td>Library: upload panel, document list, document detail</td></tr>
+          <tr><td><b>3.2</b> Intelligent retrieval</td><td>Natural-language questions. Answers drawn from several sources. Understand the context of the question. Reference the original sources. Support follow-up questions.</td><td>Ask in plain English. Every sentence of the answer links to the exact quote it came from. Follow-ups like "Who was involved?" work.</td><td>Ask: chat, source chips, source drawer</td></tr>
+          <tr><td><b>3.3</b> Organizational memory</td><td>Keep decisions, discussions, events and project updates. Connect related information across documents. Retrieve historical context. Show how new information updates or extends what was known.</td><td>Old decisions are kept, never overwritten. When something changes you can see the history, and conflicts wait for a person to review them.</td><td>Timeline, related links, review queue</td></tr>
+          <tr><td><b>3.4</b> Generative AI</td><td>Use AI meaningfully (extraction, understanding, summaries, answers). Show what the AI contributes. Minimize unsupported or made-up answers. Attribute sources.</td><td>The AI extracts, answers and explains matches. Every claim must carry a quote that the server checks against the source. With no evidence, Echo says "Not found in memory".</td><td>Status badges, quotes everywhere, the "Not found" card</td></tr>
+          <tr><td><b>3.5</b> User experience</td><td>An intuitive interface for uploading, managing and accessing knowledge. Simple, efficient retrieval. Answers shown clearly with their supporting information.</td><td>This requirement is mostly yours.</td><td>Every screen</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Optional extras (brief §4) and what we chose</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Capability</th><th>Our decision</th></tr></thead>
+        <tbody>
+          <tr><td>Knowledge graph</td><td>We store links between items and show them as lists. <b>No graph drawing.</b></td></tr>
+          <tr><td>Memory evolution</td><td><span class="b b-ok">Yes</span> The decision timeline shows how a decision changed, with old versions kept.</td></tr>
+          <tr><td>Conflict detection</td><td><span class="b b-ok">Yes</span> A disagreeing document creates a pending review instead of overwriting anything.</td></tr>
+          <tr><td>Decision intelligence</td><td><span class="b b-ok">Yes</span> Decision items carry their rationale, rejected alternatives and assumptions.</td></tr>
+          <tr><td>Knowledge discovery</td><td><span class="b b-ok">Yes</span> This is our headline feature (next section).</td></tr>
+          <tr><td>Personalized retrieval</td><td><span class="b b-gone">No</span> Out of scope.</td></tr>
+          <tr><td>Knowledge analytics</td><td><span class="b b-warn">If time</span> Only a small "knowledge gaps" list of questions Echo couldn't answer.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>The innovation element (brief §4.1): Forgotten Knowledge Discovery</h3>
+      <blockquote class="pull">"Can your AI remember something users have forgotten they knew?"</blockquote>
+      <p>The organizers want a system that <b>speaks up without being asked</b>. Their example: a development team hits a technical problem, and six months earlier another team documented a fix for the same kind of problem in an unrelated project report. The system should:</p>
+      <div class="scroll"><table>
+        <thead><tr><th>The brief asks the system to</th><th>Where the Echo card shows it</th></tr></thead>
+        <tbody>
+          <tr><td>Identify similarities between the current issue and history</td><td>"Why it's relevant now", with a quote from the new document</td></tr>
+          <tr><td>Discover previously documented solutions</td><td>"Past knowledge": the earlier fix and its source</td></tr>
+          <tr><td>Connect information across projects and documents</td><td>Project route in the card header, e.g. <code>Comet ← Beacon</code></td></tr>
+          <tr><td>Explain why the discovered information is relevant</td><td>"Why it's relevant now" plus the "Still applies?" checklist</td></tr>
+          <tr><td>Provide references to the original sources</td><td>Quotes with an "open" link to the source document</td></tr>
+        </tbody>
+      </table></div>
+      <p>The brief also suggests surfacing forgotten decisions when a similar decision comes up again, and highlighting lessons relevant to current work. Our "past decision" and "related lesson" cards cover both.</p>
+
+      <h3>Technical requirements (brief §5)</h3>
+      <ul>
+        <li><b>Generative AI:</b> use it meaningfully, explain the models and techniques, <b>evaluate the AI's outputs</b>, and handle information responsibly. The backend owner runs the evaluation. You show the results in the demo.</li>
+        <li><b>Cloud:</b> at least one working component must be deployed to the cloud, demonstrated, and explained (architecture, reliability, scaling, cost). Your Vercel frontend and the Render backend both count.</li>
+        <li><b>Technology:</b> free choice, but every choice must be justified. Keep a list of every npm package you add.</li>
+      </ul>
+
+      <h3>What we must submit (brief §6)</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Deliverable</th><th>Who</th></tr></thead>
+        <tbody>
+          <tr><td>1. Working prototype</td><td>Both</td></tr>
+          <tr><td>2. Cloud deployment</td><td>Both (Vercel + Render)</td></tr>
+          <tr><td>3. Architecture documentation</td><td>Backend owner (you review the frontend parts)</td></tr>
+          <tr><td>4. AI implementation explanation</td><td>Backend owner</td></tr>
+          <tr><td>5. Reproducible demo with a sample dataset</td><td>Both. You record the backup demo video.</td></tr>
+          <tr><td>6. Source code with setup instructions</td><td>Both. You write the frontend setup section.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Rules (brief §7 to §9)</h3>
+      <ul>
+        <li>Disclose every existing component, library, API and third-party tool, including AI coding assistants.</li>
+        <li>Respect privacy and security: we use <b>fictional data only</b>, and no secrets ever go into the frontend.</li>
+        <li>Both of us must be able to explain the implementation and run the demo.</li>
+        <li>Follow the event Code of Conduct. It wasn't included in the PDF, so check it separately.</li>
+        <li>The brief's closing challenge: build a system that "remembers what an organization knows, understands why it matters and makes that knowledge useful whenever it is needed."</li>
+      </ul>
+    </section>
+
+    <!-- 2 -->
+    <section id="echo">
+      <div class="sec-no">§2</div>
+      <h2>What we're building: Echo</h2>
+      <p><b>Echo is "we've solved this before" for software teams.</b> When new work arrives, such as a bug report, meeting notes or a proposal, Echo finds the decision or fix the organization already has, explains why it matters now, and says what to check before reusing it.</p>
+      <blockquote class="pull">Echo finds the decision or fix your team forgot, shows why it matters now, and identifies what to verify before reusing it.</blockquote>
+
+      <h3>How it works</h3>
+      <ol class="flow">
+        <li><b>Upload</b>A ticket, meeting notes, a decision record, an email or a report.</li>
+        <li><b>Extract</b>The AI pulls out items: decisions, issues, solutions, events, lessons. Each has an exact quote.</li>
+        <li><b>Remember</b>Items, source text and search indexes are saved in a Postgres database that persists.</li>
+        <li><b>Ask</b>Answers are built only from stored sources, sentence by sentence, each with a quote.</li>
+        <li><b>Echo</b>After every upload, new items are compared with history. A card appears when past knowledge could help.</li>
+      </ol>
+
+      <h3>The Echo card has four parts</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Part</th><th>What it shows</th></tr></thead>
+        <tbody>
+          <tr><td><b>Past knowledge</b></td><td>The earlier fix or decision, with its source title, date and exact quote</td></tr>
+          <tr><td><b>Why it's relevant now</b></td><td>The specific overlap, with a quote from the new document</td></tr>
+          <tr><td><b>Still applies?</b></td><td>Each assumption marked <span class="b b-ok">still holds</span> <span class="b b-warn">changed</span> or <span class="b b-gone">unknown</span>, and whether the scope is the same</td></tr>
+          <tr><td><b>Suggested check</b></td><td>What to verify next. Always labelled as advice, never as fact.</td></tr>
+        </tbody>
+      </table></div>
+      <p>There's a full rendered example in <a href="#plan-card">§7.5</a>.</p>
+
+      <h3>Memory rules the UI must reflect</h3>
+      <ul>
+        <li><b>Nothing is overwritten.</b> Old decisions stay visible, marked <span class="b b-gone">superseded</span>.</li>
+        <li><b>A newer document that disagrees doesn't win automatically.</b> It creates a <span class="b b-warn">pending review</span>, and the older decision stays <span class="b b-ok">current</span>.</li>
+        <li><b>Only a person can confirm a replacement</b>, through the review dialog.</li>
+        <li><b>No percentages.</b> Matches are labelled <span class="b b-acc">strong</span> or <span class="b b-warn">needs review</span>, based on evidence.</li>
+      </ul>
+
+      <h3>Where we stand among existing tools</h3>
+      <p>Tools like Glean, Atlassian Rovo, Notion AI, Slack AI, NotebookLM and Microsoft Copilot already search and answer over company knowledge. Graphiti and RoBrain are open-source building blocks for tracking how facts change. Proactive suggestions and conflict detection exist elsewhere too, so <b>we never claim to be first</b>. Our edge is one focused workflow done clearly, plus the "Still applies?" check.</p>
+
+      <h3>Not in scope</h3>
+      <p>Graph drawing, analytics dashboards, Slack or email connectors, OCR for scanned PDFs, user accounts and roles. If you're tempted to build one of these, check with the backend owner first.</p>
+
+      <h3>Architecture</h3>
+<pre class="diagram">Browser ──► Vercel: React + Vite + TypeScript (frontend/)      [you]
+               │  HTTPS / JSON, as defined in the API contract (§8)
+               ▼
+           Render: FastAPI (backend/)                          [backend owner]
+             routes · request checks · writer passcode · rate limit · CORS
+             parse → extract → embed → save → discover (Echo)
+             retrieve → answer with claims + quotes
+               │                          │
+     ┌─────────▼──────────┐     ┌─────────▼─────────┐
+     │ Supabase Postgres  │     │ Gemini API        │
+     │ + pgvector         │     │ extraction,       │
+     │ persistent memory  │     │ answers, matching │
+     └────────────────────┘     └───────────────────┘
+The frontend's only setting is VITE_API_BASE. All keys stay on the server.</pre>
+    </section>
+
+    <!-- 3 -->
+    <section id="demo">
+      <div class="sec-no">§3</div>
+      <h2>The demo: 4 minutes</h2>
+      <p>This is what the judges will see. Build in an order that makes every step work, and test each one on the hosted URLs.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Time</th><th>What happens</th><th>Screen</th></tr></thead>
+        <tbody>
+          <tr><td class="num">0:00–0:25</td><td>The problem in one line. The Library with 10 documents across 4 projects. Open the ADR (D04) to show the extracted decision, rationale and rejected options.</td><td>Library, document detail</td></tr>
+          <tr><td class="num">0:25–1:10</td><td>Ask "Why did we choose PostgreSQL for tracking events?" and open a quote. Follow up with "Who was involved?" Then ask about the parental leave policy and get <i>Not found in memory</i>.</td><td>Ask, source drawer</td></tr>
+          <tr><td class="num">1:10–2:00</td><td><b>The key moment.</b> Upload the new Comet ticket (L1) without asking anything. The Echo card appears: Beacon's March fix, quotes from both sides, root cause marked unconfirmed, and a suggested check.</td><td>Library upload → Echo card</td></tr>
+          <tr><td class="num">2:00–2:45</td><td>Upload the Platform update (L2). Echo recalls the April decision, marks its assumptions as <i>changed</i> and opens a review instead of declaring a new answer. If built, Draft Check with C2 shows "different scope, no conflict".</td><td>Echo feed, review, Draft Check</td></tr>
+          <tr><td class="num">2:45–3:20</td><td>Ask "When did Atlas launch?" → 30 September. Show the timeline: 15 Aug target → 30 Sep revision → launched. The November sales note is shown as stale, not as the truth.</td><td>Ask, timeline</td></tr>
+          <tr><td class="num">3:20–4:00</td><td>Evaluation results, the hosted URLs, the architecture, and the pitch line.</td><td>Slides</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 4 -->
+    <section id="data">
+      <div class="sec-no">§4</div>
+      <h2>Sample data: Kestrel Labs (fictional)</h2>
+      <p>All demo data comes from an invented company, so the mocks and the real data look alike. The projects are <b>Beacon</b> (payments), <b>Atlas</b> (mobile app), <b>Comet</b> (analytics) and <b>Platform</b> (shared infrastructure). "Today" in the demo is 5 December 2026.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>ID</th><th>Date</th><th>Type · project</th><th>Role in the story</th></tr></thead>
+        <tbody>
+          <tr><td>D01</td><td class="num">18 Mar</td><td>Ticket · Beacon</td><td>Checkout 504 errors under load; root cause unknown at the time</td></tr>
+          <tr><td>D02</td><td class="num">22 Mar</td><td>Post-mortem · Beacon</td><td>The fix: sessions leaked by retry logic; cleanup, pool tuning, PgBouncer</td></tr>
+          <tr><td>D03</td><td class="num">9 Apr</td><td>Meeting · Platform</td><td>Options for the billing-linked event store</td></tr>
+          <tr><td>D04</td><td class="num">10 Apr</td><td>ADR · Platform</td><td>PostgreSQL chosen; MongoDB rejected, with reasons and scope</td></tr>
+          <tr><td>D05</td><td class="num">6 May</td><td>Meeting · Atlas</td><td>Launch target 15 August</td></tr>
+          <tr><td>D06</td><td class="num">8 Jul</td><td>Email · Atlas</td><td>Target moved to 30 September (approved)</td></tr>
+          <tr><td>D07</td><td class="num">30 Sep</td><td>Retro · Atlas</td><td>Atlas launched on 30 September</td></tr>
+          <tr><td>D08</td><td class="num">5 Nov</td><td>Sales note</td><td>Still says 15 August: stale, flagged for review</td></tr>
+          <tr><td>D09</td><td class="num">25 Jun</td><td>Lessons report · Comet</td><td>Recommends storing timestamps in UTC (not adopted)</td></tr>
+          <tr><td>D10</td><td class="num">12 Aug</td><td>Security review</td><td>Neutral control: should trigger no cards</td></tr>
+          <tr><td>L1</td><td class="num">5 Dec</td><td>Live ticket · Comet</td><td>Export jobs time out, "too many connections" → should surface D02</td></tr>
+          <tr><td>L2</td><td class="num">5 Dec</td><td>Live update · Platform</td><td>Billing requirements removed → re-evaluate D04 (pending review)</td></tr>
+          <tr><td>C1, C2</td><td class="num">n/a</td><td>Draft Check texts</td><td>MongoDB proposal: same scope (C1) vs isolated sandbox (C2, no conflict)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 5 -->
+    <section id="team">
+      <div class="sec-no">§5</div>
+      <h2>How we work together</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Who</th><th>Owns</th></tr></thead>
+        <tbody>
+          <tr><td><b>You</b> (frontend owner)</td><td><code>frontend/</code>, the Vercel deploy, and after the feature freeze the slides and backup video</td></tr>
+          <tr><td><b>Backend owner</b></td><td><code>backend/</code>, <code>data/</code>, <code>eval/</code>, <code>docs/</code>, the Render deploy. Works with Claude Code as an AI assistant (disclosed in the submission).</td></tr>
+          <tr><td><b>Both</b></td><td>The API contract (§8), integration testing, demo rehearsal</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Mock-first workflow</h3>
+      <ol>
+        <li>You build every screen against the mock JSON in §9 from the first minute.</li>
+        <li>In the first hour the backend serves the <b>same JSON</b> from placeholder endpoints on Render, so URLs and CORS work before any real feature exists.</li>
+        <li>The backend owner replaces placeholders with real logic one endpoint at a time and posts <b>"✅ <code>/api/…</code> live"</b> in chat.</li>
+        <li>You switch that endpoint off mocks and test it within 15 minutes.</li>
+      </ol>
+
+      <h3>Ground rules</h3>
+      <ul>
+        <li><b>Folder ownership:</b> don't edit the other person's folder; ask instead. The backend owner helps on the frontend only with components agreed at a sync (good candidates: the review dialog, the Draft Check panel, the gaps tab), in their own files.</li>
+        <li><b>Contract changes:</b> new optional fields or endpoints can be added by the backend owner with a heads-up. Renames, removals or type changes need both of you to agree first.</li>
+        <li><b>Git:</b> pull <code>main</code> every hour; commit small and often.</li>
+        <li><b>Syncs:</b> 5 minutes at each checkpoint (H1, H3, H5, H7.5, H9, H10): what's live, what's still on mocks, what's blocking.</li>
+      </ul>
+    </section>
+
+    <!-- 6 -->
+    <section id="timeline">
+      <div class="sec-no">§6</div>
+      <h2>Timeline</h2>
+      <p>H0 is when coding starts. The plan has a 15-hour track and a compressed 12-hour track (in brackets). Each checkpoint must pass on the hosted URLs.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>By</th><th>You build (with mocks)</th><th>Switch to the real API</th></tr></thead>
+        <tbody>
+          <tr><td class="num"><b>H1</b> [H1]</td><td>Shell, routing, <code>client.ts</code>, <code>mocks.ts</code>, writer dialog, warm-up banner. <b>Deployed on Vercel.</b></td><td><code>/health</code></td></tr>
+          <tr><td class="num"><b>H3</b> [H2.5]</td><td>Library list, upload panel, document detail + source viewer</td><td><code>/documents</code>, <code>/stats</code></td></tr>
+          <tr><td class="num"><b>H5</b> [H4.5]</td><td>Ask: claims, source chips, drawer, status badges, follow-ups</td><td><code>/ask</code></td></tr>
+          <tr><td class="num"><b>H7.5</b> [H6.5]</td><td>Echo card, Echo feed, the post-upload "Echo found something" section</td><td><code>/alerts</code>, upload's <code>alerts</code></td></tr>
+          <tr><td class="num"><b>H9</b> [H8]</td><td>Timeline, review dialog, Draft Check (if on schedule)</td><td><code>/topics</code>, <code>/reviews</code>, <code>/echo-check</code></td></tr>
+          <tr class="freeze"><td class="num">H10 [H8]</td><td colspan="2">Feature freeze: no new screens after this point. Bug fixes and polish only.</td></tr>
+          <tr><td class="num">H10–13</td><td>Polish, empty and error states, projector test, gaps tab (if built)</td><td><code>/gaps</code></td></tr>
+          <tr><td class="num">H13–14</td><td>Record the backup demo video; slides</td><td></td></tr>
+        </tbody>
+      </table></div>
+      <p><b>If you fall behind, cut in this order:</b> gaps tab → Draft Check → side-by-side styling in the review dialog (three plain buttons are fine) → filters.</p>
+      <p><b>Never cut:</b> the post-upload Echo section, the Echo card, Ask with source chips, and the timeline.</p>
+    </section>
+
+    <!-- 7 -->
+    <section id="plan">
+      <div class="sec-no">§7</div>
+      <h2>Frontend plan</h2>
+      <p>This plan is yours to change. Anything about <i>how</i> the UI is built is your call. Only the API contract needs agreement.</p>
+
+      <h3>7.1 Stack</h3>
+      <p><b>Vite + React + TypeScript + Tailwind CSS + React Router + TanStack Query</b>, deployed on Vercel. TanStack Query takes care of loading, error and retry states for each request. The contract doesn't depend on a framework, so use something else if you're much faster with it.</p>
+
+      <h3>7.2 Setup</h3>
+<div class="diagram">frontend/
+├── src/
+│   ├── api/         client.ts · types.ts (§8.6) · mocks.ts · hooks.ts
+│   ├── pages/       LibraryPage · DocumentPage · AskPage · EchoPage
+│   ├── components/  (see 7.4)
+│   └── App.tsx      router + shell
+├── .env.local       VITE_API_BASE=http://localhost:8000
+│                    VITE_USE_MOCKS=true
+└── vercel.json      SPA rewrite to index.html</div>
+      <ul>
+        <li><b><code>client.ts</code></b> is a fetch wrapper. It prepends <code>VITE_API_BASE</code>, adds the <code>X-Writer-Passcode</code> header when writer mode is on, aborts after 90 seconds, and turns <code>{ error }</code> bodies into a typed error.</li>
+        <li><b><code>mocks.ts</code></b> returns the §9 files after a 600–1500 ms delay. Make it switchable <b>per endpoint</b>, and add a debug toggle that returns the error example so you can test error states.</li>
+        <li><b>Vercel:</b> root directory <code>frontend/</code>, environment variable <code>VITE_API_BASE</code> = the Render URL. Nothing else goes in Vercel's settings.</li>
+      </ul>
+
+      <h3>7.3 Screens</h3>
+      <div class="screens">
+        <div class="screen">
+          <h4>App shell</h4>
+          <ul>
+            <li>Header with <b>Echo</b>, navigation (Library · Ask · Echo) and counters from <code>GET /api/stats</code>, such as "3 new alerts" and "2 pending reviews".</li>
+            <li><b>Writer mode</b> button: a dialog calls <code>POST /api/auth/check</code>, then keeps the passcode in memory or <code>sessionStorage</code>. Upload, delete, review, Draft Check and Useful/Dismiss stay hidden or disabled without it.</li>
+            <li><b>Warm-up banner:</b> call <code>GET /api/health</code> on load. If there's no reply within 3 seconds, show "Waking up the server (free hosting), up to a minute…" and hide it once health answers.</li>
+          </ul>
+        </div>
+        <div class="screen">
+          <h4>Library <code>/library</code></h4>
+          <ul>
+            <li>List of documents: title, type badge, project, source date, status, item and alert counts. Filters for project and type (options from <code>stats</code>).</li>
+            <li><b>Upload panel</b> (writer only): tabs for <i>Upload file</i> and <i>Paste text</i>; fields for title, source type, project and source date. While waiting, show "Reading → extracting → checking memory (up to a minute)".</li>
+            <li><b>After upload:</b> show the returned <code>alerts</code> straight away in a highlighted "Echo found something" section. <b>This is the key demo moment.</b> Show <code>warnings</code> if any, and a "Retry Echo check" button when <code>discovery_status</code> is <code>failed</code>.</li>
+          </ul>
+        </div>
+        <div class="screen">
+          <h4>Document detail <code>/library/:id</code></h4>
+          <ul>
+            <li>Summary, metadata and the <b>source viewer</b>: the full <code>source_text</code> with quotes highlighted (rule 5 in §8.5).</li>
+            <li>Extracted items as cards: type, title, statement, rationale, rejected alternatives, assumptions, people and a memory-state badge. Clicking a quote scrolls to its highlight.</li>
+            <li>Related links to other documents' items. A "View history" button for items with a <code>topic_key</code> opens the timeline.</li>
+            <li>Delete (writer only), with a confirmation step built into the page.</li>
+          </ul>
+        </div>
+        <div class="screen">
+          <h4>Ask <code>/ask</code></h4>
+          <ul>
+            <li>Chat layout. Each answer is a set of <b>claim sentences</b>, each followed by source chips like <code>[S1]</code>. A chip opens the source drawer: title, type, date, label badge, excerpt, exact quote and "Open full document".</li>
+            <li>Status: <code>answered</code> needs no badge; <code>partial</code> gets an amber badge with the <code>gaps</code> listed; <code>conflicting</code> shows both sides; <code>not_found</code> is a calm grey "Not found in memory" card.</li>
+            <li>Follow-ups send the last 6 turns as <code>history</code>. Add a "New conversation" button, three clickable starter questions, and a small "answered in 4.2 s" note from <code>latency_ms</code>.</li>
+          </ul>
+        </div>
+        <div class="screen">
+          <h4>Echo <code>/echo</code></h4>
+          <ul>
+            <li>A feed of Echo cards from <code>GET /api/alerts</code>, with tabs New · Useful · Dismissed · All. Useful and Dismiss send a <code>PATCH</code>.</li>
+            <li><b>Draft Check</b> (writer only, if time): a textarea and project select. Results reuse the Echo card without Useful/Dismiss, plus a "Not saved" note.</li>
+            <li><b>Pending reviews</b> from <code>GET /api/reviews?state=pending</code>. Each opens the review dialog: old and new items side by side with quotes, and three buttons: <b>Confirm replacement</b> (needs an effective date and reason), <b>Keep current decision</b>, <b>Not related</b>. Afterwards refresh the timeline and counters.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>7.4 Components</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Component</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>AlertCard</code></td><td>The most important component. See 7.5.</td></tr>
+          <tr><td><code>ClaimList</code>, <code>SourceChip</code></td><td>Claim sentences with <code>[S#]</code> chips; a chip opens the source drawer</td></tr>
+          <tr><td><code>SourceDrawer</code>, <code>SourceViewer</code></td><td>Highlight by <code>start</code>/<code>end</code>, fall back to searching the quote text, scroll the highlight into view</td></tr>
+          <tr><td><code>Timeline</code></td><td>Oldest to newest. Superseded: grey with strikethrough. Current: bold with a green mark. Pending review: amber with a "Review" button. Each entry lists its links.</td></tr>
+          <tr><td><code>ReviewDialog</code></td><td>Side-by-side items, three actions, reason and effective-date fields</td></tr>
+          <tr><td><code>UploadPanel</code></td><td>File or paste input, metadata, progress, post-upload Echo section</td></tr>
+          <tr><td><code>Badge</code></td><td>Variants for memory state, source label, strength, kind, source type and assumption status</td></tr>
+          <tr><td class="wrapcode"><code>WriterModeDialog</code>, <code>WarmUpBanner</code>, <code>ErrorBanner</code>, <code>EmptyState</code>, <code>LoadingState</code></td><td>Shared states (7.6)</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 id="plan-card">7.5 Reference: the Echo card</h3>
+      <p>This is the L1 → D02 card from the mock data (<code>upload.L1.json</code>), rendered the way we'd like it to look. Match its structure; the styling is up to you.</p>
+
+      <article class="ec" aria-label="Example Echo card">
+        <div class="ec-head">
+          <div class="ec-kind"><span class="b b-acc">Potential solution</span><span class="b b-ok">Strong</span></div>
+          <div class="ec-route">Comet ← Beacon · 22 Mar 2026</div>
+        </div>
+        <div class="ec-trigger">Triggered by: Ticket COMET-212 · Nightly export jobs time out · 5 Dec 2026</div>
+        <div class="ec-sec">
+          <div class="ec-label">Past knowledge</div>
+          <div class="ec-title">Close sessions in the retry wrapper and tune the pool</div>
+          <div class="ec-src">PM-2026-03: Checkout timeouts and connection pool exhaustion · post-mortem · 22 Mar 2026<a href="#mocks">open</a></div>
+          <p class="q">"Root cause: the retry wrapper opened a new session on every attempt and never closed it when the attempt failed."</p>
+        </div>
+        <div class="ec-sec">
+          <div class="ec-label">Why it's relevant now</div>
+          <div>Both reports describe jobs timing out while PostgreSQL reports too many connections, and both involve automatic retries. In March, Beacon traced this pattern to sessions leaked by its retry wrapper.</div>
+          <p class="q">New: "The logs show "too many connections" from PostgreSQL shortly before each failure."</p>
+        </div>
+        <div class="ec-sec">
+          <div class="ec-label"><span>Still applies?</span><span>Scope: same</span></div>
+          <ul class="asm">
+            <li><span class="mark m-ok" aria-label="still holds">✓</span><span>Both systems use the shared PostgreSQL cluster</span></li>
+            <li><span class="mark m-ok" aria-label="still holds">✓</span><span>Failures are retried automatically</span></li>
+            <li><span class="mark m-gone" aria-label="unknown">?</span><span>Comet's retry path leaks sessions the way Beacon's did</span></li>
+          </ul>
+        </div>
+        <div class="ec-sec">
+          <div class="ec-label">Suggested check (advice, not a fact)</div>
+          <div class="ec-advice">Watch open connections and pool usage during the export window, and check whether sessions opened in the retry path are closed when an attempt fails.</div>
+        </div>
+        <div class="ec-foot">
+          <div><button class="btn" type="button">Useful</button><button class="btn" type="button">Dismiss</button></div>
+          <button class="btn btn-primary" type="button">Open review</button>
+        </div>
+      </article>
+      <ul class="small">
+        <li>Kind labels: <code>potential_solution</code> → "Potential solution", <code>prior_decision</code> → "Past decision", <code>possible_conflict</code> → "Possible conflict", <code>related_lesson</code> → "Related lesson".</li>
+        <li>Assumption marks: ✓ still holds (green), ⚠ changed (amber), ? unknown (grey).</li>
+        <li>"Open review" appears only when <code>review_link_id</code> is set. It's shown here only to illustrate the layout.</li>
+      </ul>
+
+      <h3>7.6 States every screen needs</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>State</th><th>What to show</th></tr></thead>
+        <tbody>
+          <tr><td>Loading</td><td>Skeletons for lists; progress text for upload, ask and Draft Check</td></tr>
+          <tr><td>Empty</td><td>Friendly text and the next action, e.g. "No documents yet. Upload one to start."</td></tr>
+          <tr><td>Error</td><td>The error's <code>message</code> and a Retry button. For <code>provider_busy</code> and <code>rate_limited</code>, count down from <code>retry_after_s</code>. For <code>unauthorized</code>, open the writer dialog.</td></tr>
+          <tr><td>Cold start</td><td>The warm-up banner (7.3)</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>7.7 Look and feel</h3>
+      <ul>
+        <li><b>Projector-friendly:</b> base font 16–18 px, high contrast, generous spacing. Test at 1280×720 and full-screen 1080p.</li>
+        <li><b>Colours always mean the same thing</b>, and always come with a text label:</li>
+      </ul>
+      <div class="swatches">
+        <span class="b b-ok">current</span><span class="b b-ok">still holds</span>
+        <span class="b b-gone">superseded</span><span class="b b-gone">unknown</span>
+        <span class="b b-warn">pending review</span><span class="b b-warn">changed</span><span class="b b-warn">needs review</span>
+        <span class="b b-bad">conflicting</span>
+        <span class="b b-acc">strong</span>
+      </div>
+      <ul>
+        <li>Show source quotes in a monospace or serif block with a left border, and AI-written text in normal type, so a reader can always tell <b>source</b> from <b>AI wording</b>.</li>
+        <li>Dates as <code>22 Mar 2026</code>.</li>
+      </ul>
+
+      <h3>7.8 Rules</h3>
+      <ul>
+        <li>Never put the writer passcode, API keys or database URLs in code, committed <code>.env</code> files or Vercel settings. The only setting is <code>VITE_API_BASE</code>.</li>
+        <li>Render every string from the API as <b>text</b>. No <code>dangerouslySetInnerHTML</code>; document text is untrusted.</li>
+        <li>Don't invent anything the API doesn't send: no confidence percentages, no "time saved", no made-up counts.</li>
+        <li>No hard-coded demo answers. With <code>VITE_USE_MOCKS=false</code>, every screen must show live data.</li>
+      </ul>
+    </section>
+
+    <!-- 8 -->
+    <section id="contract">
+      <div class="sec-no">§8</div>
+      <h2>API contract (draft v1.0)</h2>
+      <div class="note"><b>Status: DRAFT.</b> The backend owner drafted it from the plan. Your review (8.1) is the last step. Once you both agree, it becomes <b>FROZEN v1.0</b>, and the backend builds exactly this.</div>
+
+      <h3>8.1 Your review checklist (15 minutes)</h3>
+      <ol>
+        <li>For each screen in 7.3, can you build it from these endpoints alone? Is any field or call missing?</li>
+        <li>Are the names and enum values fine for your components? Renaming is cheap now and expensive later.</li>
+        <li>Lists are small (about 15 documents), so there's no pagination. Do you need sorting or filtering beyond what's listed?</li>
+        <li>Upload is one request that can take up to a minute. Is an indeterminate progress indicator acceptable?</li>
+        <li>Is the error shape (8.4) enough to render every state in 7.6?</li>
+        <li>Are the date formats and the writer-passcode header workable?</li>
+        <li>Does anything in the mock data (§9) look wrong or confusing?</li>
+      </ol>
+      <p>Send your list of changes to the backend owner. Agree on them, update the contract, and mark it FROZEN.</p>
+
+      <h3>8.2 Basics</h3>
+      <div class="scroll"><table>
+        <tbody>
+          <tr><td><b>Base URL</b></td><td><code>VITE_API_BASE</code>: <code>http://localhost:8000</code> locally, the Render URL in production. Every path starts with <code>/api</code>.</td></tr>
+          <tr><td><b>Format</b></td><td>JSON everywhere, except upload, which is <code>multipart/form-data</code></td></tr>
+          <tr><td><b>Dates</b></td><td><code>YYYY-MM-DD</code> for source and effective dates; ISO 8601 UTC for timestamps (<code>2026-12-05T10:15:00Z</code>)</td></tr>
+          <tr><td><b>IDs</b></td><td>Opaque strings. Fixture documents use readable IDs (<code>D04</code>, <code>L1</code>); items <code>it_…</code>, links <code>lk_…</code>, alerts <code>al_…</code></td></tr>
+          <tr><td><b>Text</b></td><td>Plain text only. Never render as HTML.</td></tr>
+          <tr><td><b>Writer mode</b></td><td>Endpoints marked ✍️ need the header <code>X-Writer-Passcode</code>. The presenter types the passcode in the UI.</td></tr>
+          <tr><td><b>CORS</b></td><td>The backend allows <code>http://localhost:5173</code> and your Vercel URL</td></tr>
+          <tr><td><b>Timeouts</b></td><td>Use 90 s. Typical: upload 15–60 s, ask 3–10 s, Draft Check 5–20 s, first request after idle up to about 60 s.</td></tr>
+          <tr><td><b>Limits</b></td><td>File ≤ 5 MB; extracted text ≤ 20,000 characters; <code>.pdf</code>, <code>.txt</code>, <code>.md</code>; question ≤ 500 characters; history ≤ 6 turns; Draft Check text ≤ 5,000 characters</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>8.3 Endpoints</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>#</th><th>Method and path</th><th>✍️</th><th>Request</th><th>Response</th><th>Mock</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>GET /api/health</code></td><td></td><td></td><td><code>Health</code></td><td><code>health.json</code></td></tr>
+          <tr><td>2</td><td><code>POST /api/auth/check</code></td><td></td><td><code>{ passcode }</code></td><td><code>{ ok: true }</code> or 401</td><td></td></tr>
+          <tr><td>3</td><td><code>GET /api/stats</code></td><td></td><td></td><td><code>Stats</code></td><td><code>stats.json</code></td></tr>
+          <tr><td>4</td><td><code>GET /api/documents</code></td><td></td><td>query: <code>project</code>, <code>source_type</code>, <code>status</code></td><td><code>{ documents: DocumentSummary[] }</code>, newest source date first</td><td><code>documents.list.json</code></td></tr>
+          <tr><td>5</td><td><code>GET /api/documents/{id}</code></td><td></td><td></td><td><code>DocumentDetail</code></td><td><code>document.D04.json</code></td></tr>
+          <tr><td>6</td><td><code>POST /api/documents</code></td><td>✍️</td><td>multipart: <code>file?</code> or <code>text?</code>, <code>title</code>, <code>source_type</code>, <code>project</code>, <code>source_date?</code></td><td><code>UploadResponse</code> (201)</td><td><code>upload.L1.json</code></td></tr>
+          <tr><td>7</td><td><code>DELETE /api/documents/{id}</code></td><td>✍️</td><td></td><td>204</td><td></td></tr>
+          <tr><td>8</td><td><code>POST /api/documents/{id}/discover</code></td><td>✍️</td><td></td><td><code>{ alerts: Alert[] }</code></td><td></td></tr>
+          <tr><td>9</td><td><code>POST /api/ask</code></td><td></td><td><code>AskRequest</code></td><td><code>AskResponse</code></td><td><code>ask.answered.json</code>, <code>ask.not_found.json</code></td></tr>
+          <tr><td>10</td><td><code>GET /api/alerts</code></td><td></td><td>query: <code>review_status</code>, <code>kind</code>, <code>trigger_document_id</code></td><td><code>{ alerts: Alert[] }</code>, newest first</td><td><code>alerts.list.json</code></td></tr>
+          <tr><td>11</td><td><code>PATCH /api/alerts/{id}</code></td><td>✍️</td><td><code>{ review_status: "useful" | "dismissed" }</code></td><td><code>Alert</code></td><td></td></tr>
+          <tr><td>12</td><td><code>POST /api/echo-check</code></td><td>✍️</td><td><code>{ text, project? }</code></td><td><code>{ matches: Alert[] }</code>, nothing stored</td><td><code>echo-check.C2.json</code></td></tr>
+          <tr><td>13</td><td><code>GET /api/topics</code></td><td></td><td></td><td><code>{ topics: Topic[] }</code></td><td></td></tr>
+          <tr><td>14</td><td><code>GET /api/topics/{topic_key}</code></td><td></td><td></td><td><code>Topic</code></td><td><code>topic.atlas-launch-date.json</code></td></tr>
+          <tr><td>15</td><td><code>GET /api/reviews?state=pending</code></td><td></td><td></td><td><code>{ reviews: Review[] }</code></td><td><code>reviews.pending.json</code></td></tr>
+          <tr><td>16</td><td><code>POST /api/reviews/{link_id}</code></td><td>✍️</td><td><code>ReviewRequest</code></td><td><code>Review</code></td><td></td></tr>
+          <tr><td>17</td><td><code>GET /api/gaps</code></td><td></td><td></td><td><code>{ gaps: Gap[] }</code></td><td><code>gaps.json</code></td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>8.4 Errors</h3>
+      <p>Every error response has this body: <code>{ "error": { "code", "message", "retry_after_s" } }</code></p>
+      <div class="scroll"><table>
+        <thead><tr><th>Code</th><th>HTTP</th><th>When</th><th>The UI should</th></tr></thead>
+        <tbody>
+          <tr><td><code>bad_request</code></td><td class="num">400</td><td>Missing or invalid field</td><td>Show the message next to the form</td></tr>
+          <tr><td><code>unauthorized</code></td><td class="num">401</td><td>Missing or wrong passcode</td><td>Open the writer dialog</td></tr>
+          <tr><td><code>not_found</code></td><td class="num">404</td><td>Unknown ID</td><td>"Not found" with a back link</td></tr>
+          <tr><td><code>duplicate</code></td><td class="num">409</td><td>Same content already uploaded (<code>details.existing_document_id</code>)</td><td>Offer to open the existing document</td></tr>
+          <tr><td><code>too_large</code></td><td class="num">413</td><td>File or text over the limits</td><td>Show the message</td></tr>
+          <tr><td><code>unsupported_type</code></td><td class="num">415</td><td>File type not allowed</td><td>Show the message</td></tr>
+          <tr><td><code>no_text</code></td><td class="num">422</td><td>PDF with no extractable text (scanned)</td><td>Show the message</td></tr>
+          <tr><td><code>rate_limited</code></td><td class="num">429</td><td>Too many requests</td><td>Disable the button for <code>retry_after_s</code></td></tr>
+          <tr><td><code>provider_busy</code></td><td class="num">503</td><td>AI provider quota or outage</td><td>Message and a retry countdown</td></tr>
+          <tr><td><code>internal</code></td><td class="num">500</td><td>Anything else</td><td>Generic error and retry</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>8.5 Behaviour rules both sides rely on</h3>
+      <ol>
+        <li><b>The backend decides memory state.</b> Display <code>memory_state</code>, <code>label</code> and <code>review_state</code> as given; never calculate them.</li>
+        <li><b>Uploading never changes a decision.</b> A conflicting upload creates a pending link and an alert with <code>review_link_id</code>. The newer item is <code>pending_review</code>; the older decision stays <code>current</code> until a review confirms a replacement.</li>
+        <li><b>Every claim has evidence.</b> <code>claims[].evidence</code> is never empty. For <code>not_found</code>, <code>claims</code> is empty and <code>gaps</code> explains why. <code>partial</code> means some parts are answered (show <code>gaps</code>). <code>conflicting</code> means sources disagree (show both).</li>
+        <li><b>No percentages.</b> Strength is <code>strong</code> or <code>needs_review</code>; assumptions are <code>still_holds</code>, <code>changed</code> or <code>unknown</code>.</li>
+        <li><b>Quote highlighting:</b> if <code>start</code> and <code>end</code> are set, highlight that range of <code>source_text</code>. Otherwise search for <code>quote.text</code> and highlight the first match. If there's no match, just show the quote.</li>
+        <li><b><code>next_check</code> is advice.</b> Label it as a suggestion.</li>
+        <li><b>Draft Check results</b> have <code>id</code>, <code>review_status</code> and <code>trigger.document_id</code> set to <code>null</code>. Reuse the Echo card and hide Useful/Dismiss.</li>
+        <li><b>Follow-up history:</b> send the last 6 turns. An assistant turn is the plain text of its claims joined with spaces.</li>
+        <li><b>Upload is synchronous.</b> Show an indeterminate progress indicator. If <code>discovery_status</code> is <code>failed</code>, offer "Retry Echo check" (endpoint 8).</li>
+      </ol>
+
+      <h3>8.6 TypeScript types</h3>
+      <p>Copy these into <code>frontend/src/api/types.ts</code>. They're also in the repo as <code>contract/types.ts</code>.</p>
+      <div class="codebox">
+        <button class="btn copy" type="button" data-copy="types-code">Copy</button>
+        <pre><code id="types-code">// ---------- enums ----------
+export type SourceType = 'meeting' | 'email' | 'report' | 'ticket' | 'postmortem' | 'adr' | 'note' | 'other';
+export type DocStatus = 'processing' | 'ready' | 'failed';
+export type DiscoveryStatus = 'done' | 'failed' | 'skipped';
+export type ItemType = 'decision' | 'discussion' | 'issue' | 'solution' | 'event' | 'project_update' | 'lesson' | 'action';
+export type ApprovalState = 'proposed' | 'approved' | 'completed' | 'recommendation' | 'reported' | 'unknown';
+export type MemoryState = 'current' | 'superseded' | 'pending_review' | 'none';
+export type SourceLabel = 'current' | 'superseded' | 'pending_review' | 'plan' | 'completed' | 'recommendation' | null;
+export type AnswerStatus = 'answered' | 'partial' | 'not_found' | 'conflicting';
+export type AlertKind = 'potential_solution' | 'prior_decision' | 'possible_conflict' | 'related_lesson';
+export type Strength = 'strong' | 'needs_review';
+export type AlertReview = 'new' | 'useful' | 'dismissed';
+export type AssumptionStatus = 'still_holds' | 'changed' | 'unknown';
+export type ScopeMatch = 'same' | 'different' | 'unclear';
+export type Relation = 'resolves' | 'revises' | 'supersedes' | 'related' | 'possible_conflict';
+export type ReviewState = 'auto' | 'pending' | 'confirmed' | 'dismissed';   // auto = informational link, no review needed
+export type ReviewAction = 'confirm_supersede' | 'keep_current' | 'not_related';
+
+// ---------- shared ----------
+export interface Quote {
+  text: string;              // exact text copied from the document
+  start: number | null;      // char offset into that document's source_text (null → find `text` yourself)
+  end: number | null;
+  locator: string | null;    // e.g. "p.2", "Decision", "para 3"
+}
+
+export interface ItemRef {   // compact item, used inside other objects
+  id: string; type: ItemType; title: string; statement: string;
+  document_id: string; document_title: string; project: string;
+  source_date: string | null; effective_date: string | null;
+  approval_state: ApprovalState; memory_state: MemoryState;
+  quote: Quote;
+}
+
+export interface Item extends ItemRef {
+  topic_key: string | null; scope: string | null; rationale: string | null;
+  alternatives: { option: string; why_rejected: string | null }[];
+  assumptions: string[]; people: string[];
+}
+
+export interface Link {
+  id: string; relation: Relation; review_state: ReviewState;
+  src_item_id: string; dst_item_id: string;      // "src supersedes dst", "src resolves dst", …
+  explanation: string | null; reason: string | null;
+  reviewer: string | null; reviewed_at: string | null; effective_date: string | null;
+}
+
+// ---------- documents ----------
+export interface DocumentSummary {
+  id: string; title: string; source_type: SourceType; project: string;
+  source_date: string | null; ingested_at: string;
+  status: DocStatus; discovery_status: DiscoveryStatus;
+  summary: string | null; item_count: number; alert_count: number;
+}
+export interface DocumentDetail extends DocumentSummary {
+  source_text: string; error: string | null;
+  items: Item[];
+  related: { link: Link; this_item_id: string; other: ItemRef }[];
+}
+export interface UploadResponse {
+  document: DocumentDetail;
+  alerts: Alert[];                  // proactive Echo results — show them immediately
+  warnings: string[];               // e.g. "3 extracted items dropped: quote not found in source"
+  timings_ms: { parse: number; extract: number; embed: number; discover: number };
+}
+
+// ---------- ask ----------
+export interface ChatTurn { role: 'user' | 'assistant'; content: string }
+export interface AskRequest { question: string; history: ChatTurn[] }   // send last ≤ 6 turns
+export interface Claim { text: string; evidence: { ref: string; quote: Quote }[] }   // ref → Source.ref
+export interface Source {
+  ref: string;                       // "S1", "S2", …
+  document_id: string; document_title: string; source_type: SourceType;
+  project: string; source_date: string | null;
+  excerpt: string; label: SourceLabel;
+}
+export interface AskResponse {
+  run_id: string; status: AnswerStatus; standalone_question: string;
+  claims: Claim[]; sources: Source[]; gaps: string[];
+  retrieval_mode: 'hybrid' | 'lexical_only'; latency_ms: number;
+}
+
+// ---------- echo ----------
+export interface Alert {
+  id: string | null;                 // null for Draft Check results (not stored)
+  kind: AlertKind; strength: Strength;
+  review_status: AlertReview | null; created_at: string | null;
+  trigger: { document_id: string | null; document_title: string | null; item_title: string | null; quote: Quote };
+  prior: ItemRef;                    // the past knowledge
+  why_relevant: string;
+  scope_match: ScopeMatch;
+  assumptions: { assumption: string; status: AssumptionStatus; evidence: string | null }[];
+  next_check: string;                // advice, not fact — label it so in the UI
+  review_link_id: string | null;     // set when a decision review was opened → link to Review
+}
+
+// ---------- memory ----------
+export interface Topic {
+  topic_key: string; label: string; project: string | null;
+  current_item_id: string | null; pending_review_count: number;
+  timeline: { item: ItemRef; links: Link[] }[];      // oldest → newest by effective/source date
+}
+export interface Review {
+  link_id: string; relation: Relation; review_state: ReviewState;
+  explanation: string | null; created_at: string;
+  old_item: ItemRef; new_item: ItemRef;
+  reason: string | null; reviewer: string | null; reviewed_at: string | null; effective_date: string | null;
+}
+export interface ReviewRequest { action: ReviewAction; reason: string; reviewer: string; effective_date?: string }
+
+// ---------- misc ----------
+export interface Health { status: 'ok'; db: 'ok' | 'down'; version: string }
+export interface Stats {
+  documents: number; items: number; new_alerts: number; pending_reviews: number;
+  projects: string[]; source_types: SourceType[];
+}
+export interface Gap { question: string; count: number; last_asked_at: string }
+export interface ApiError { error: { code: string; message: string; retry_after_s: number | null; details?: Record&lt;string, unknown&gt; } }</code></pre>
+      </div>
+
+      <h3>8.7 Changing the contract later</h3>
+      <ul>
+        <li><b>Additive changes</b> (a new optional field or endpoint): the backend owner can make them and tells you.</li>
+        <li><b>Breaking changes</b> (rename, removal, type change, new required field): both of you agree first. The version goes up (v1.1, …), and the contract, the mocks and the backend models change in the same commit.</li>
+        <li>The backend's live <code>/docs</code> page (FastAPI) shows the real schemas. If it disagrees with the contract, raise it straight away.</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section id="mocks">
+      <div class="sec-no">§9</div>
+      <h2>Mock data</h2>
+      <p>These are the exact responses your mock mode should return. They're also in the repo under <code>contract/examples/</code>. Open any file to view it and copy it.</p>
+      <ul>
+        <li><code>GET /api/documents/{id}</code>: return <code>document.D04.json</code> for <code>D04</code>, the <code>document</code> field of <code>upload.L1.json</code> for <code>L1</code>, and a 404 for anything else (it tests your error state).</li>
+        <li><code>POST /api/ask</code>: return <code>ask.not_found.json</code> if the question contains "leave", otherwise <code>ask.answered.json</code>.</li>
+        <li>The quotes in D04 and L1 have real <code>start</code>/<code>end</code> offsets, so highlighting works. Quotes from other documents have <code>null</code> offsets, which tests your fallback.</li>
+      </ul>
+      <div id="mock-list"></div>
+      <noscript><p class="muted">Turn on JavaScript to view the mock files.</p></noscript>
+    </section>
+
+    <!-- 10 -->
+    <section id="glossary">
+      <div class="sec-no">§10</div>
+      <h2>Glossary</h2>
+      <dl class="gloss">
+        <dt>Document</dt><dd>An uploaded file or pasted text: a ticket, meeting notes, an ADR, an email, a report.</dd>
+        <dt>ADR</dt><dd>Architecture decision record: a short document that records one technical decision and why it was made.</dd>
+        <dt>Item</dt><dd>One piece of knowledge the AI extracted from a document, with a type (decision, issue, solution, event, lesson…) and an exact quote.</dd>
+        <dt>Quote</dt><dd>Exact text from the source document. <code>start</code>/<code>end</code> are character positions in that document's <code>source_text</code>, used for highlighting.</dd>
+        <dt>topic_key</dt><dd>A label that groups items about the same subject across documents, such as <code>atlas-launch-date</code>. It powers the timeline.</dd>
+        <dt>memory_state</dt><dd><code>current</code> (the decision in force), <code>superseded</code> (replaced, kept for history), <code>pending_review</code> (newer information waiting for a person), <code>none</code> (not a decision).</dd>
+        <dt>Link</dt><dd>A relation between two items: resolves, revises, supersedes, related or possible conflict. <code>auto</code> links are informational and need no review.</dd>
+        <dt>Review</dt><dd>A person's decision on a pending link: confirm replacement, keep current or not related.</dd>
+        <dt>Alert / Echo card</dt><dd>A match Echo found automatically after an upload. It has four parts (§2).</dd>
+        <dt>Draft Check</dt><dd>The same matching run on pasted text. Nothing is saved.</dd>
+        <dt>Strength</dt><dd><code>strong</code> or <code>needs_review</code>: a label based on the evidence, not a probability.</dd>
+        <dt>Writer mode</dt><dd>Passcode-protected actions: upload, delete, review, Draft Check, Useful/Dismiss.</dd>
+        <dt>Mock mode</dt><dd>The frontend returns the §9 files instead of calling the backend.</dd>
+        <dt>H0, checkpoint, freeze</dt><dd>H0 is when coding starts. A checkpoint must pass on the hosted URLs before moving on. After the feature freeze, only bug fixes and polish.</dd>
+      </dl>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    Source files in the repo: <code>docs/FINAL-PLAN.md</code>, <code>docs/FRONTEND-PLAN.md</code>, <code>docs/API-CONTRACT.md</code>, <code>contract/</code>. If this page and the repo ever disagree, the repo wins.
+  </div>
+</footer>
+
+<script type="application/json" data-mock="health.json">{"status":"ok","db":"ok","version":"0.1.0"}</script>
+<script type="application/json" data-mock="stats.json">{"documents":10,"items":31,"new_alerts":3,"pending_reviews":2,"projects":["All","Atlas","Beacon","Comet","Platform","Sales"],"source_types":["adr","email","meeting","note","postmortem","report","ticket"]}</script>
+<script type="application/json" data-mock="documents.list.json">{"documents":[{"id":"D08","title":"Sales enablement notes - November","source_type":"note","project":"Sales","source_date":"2026-11-05","ingested_at":"2026-12-05T09:00:08Z","status":"ready","discovery_status":"done","summary":"Talking points for the sales team, including Atlas features and a launch date of 15 August.","item_count":2,"alert_count":1},{"id":"D07","title":"Atlas launch retrospective","source_type":"report","project":"Atlas","source_date":"2026-09-30","ingested_at":"2026-12-05T09:00:07Z","status":"ready","discovery_status":"done","summary":"Atlas launched on 30 September. Covers what went well, the delay from the original August target, and follow-ups.","item_count":4,"alert_count":0},{"id":"D10","title":"Q3 security review summary","source_type":"report","project":"All","source_date":"2026-08-12","ingested_at":"2026-12-05T09:00:06Z","status":"ready","discovery_status":"done","summary":"Quarterly security review: dependency updates, access reviews and two low-severity findings.","item_count":3,"alert_count":0},{"id":"D06","title":"Re: Atlas launch date moved to 30 September","source_type":"email","project":"Atlas","source_date":"2026-07-08","ingested_at":"2026-12-05T09:00:05Z","status":"ready","discovery_status":"done","summary":"The Atlas launch target moves from 15 August to 30 September because of app-store review time and the Beacon payments API dependency.","item_count":2,"alert_count":0},{"id":"D09","title":"LL-2026-06: Timezone lessons learned","source_type":"report","project":"Comet","source_date":"2026-06-25","ingested_at":"2026-12-05T09:00:04Z","status":"ready","discovery_status":"done","summary":"After an off-by-one-day report bug, the team recommends storing timestamps in UTC and converting only for display. Not yet adopted.","item_count":3,"alert_count":0},{"id":"D05","title":"Atlas roadmap meeting - May","source_type":"meeting","project":"Atlas","source_date":"2026-05-06","ingested_at":"2026-12-05T09:00:03Z","status":"ready","discovery_status":"done","summary":"Roadmap review for the Atlas mobile app. Launch target set for 15 August.","item_count":4,"alert_count":0},{"id":"D04","title":"ADR-007: PostgreSQL for billing-linked tracking events","source_type":"adr","project":"Platform","source_date":"2026-04-10","ingested_at":"2026-12-05T09:00:02Z","status":"ready","discovery_status":"done","summary":"Approves PostgreSQL with monthly partitioning for tracking events linked to billing. MongoDB and a time-series database were rejected.","item_count":1,"alert_count":0},{"id":"D03","title":"Architecture review: event store database","source_type":"meeting","project":"Platform","source_date":"2026-04-09","ingested_at":"2026-12-05T09:00:02Z","status":"ready","discovery_status":"done","summary":"Discussion of PostgreSQL, MongoDB and a time-series database for the billing-linked event store.","item_count":3,"alert_count":0},{"id":"D02","title":"PM-2026-03: Checkout timeouts and connection pool exhaustion","source_type":"postmortem","project":"Beacon","source_date":"2026-03-22","ingested_at":"2026-12-05T09:00:01Z","status":"ready","discovery_status":"done","summary":"Root cause of the March checkout 504s: sessions leaked by retry logic exhausted the connection pool. Fixed with context-managed sessions, pool tuning and PgBouncer.","item_count":5,"alert_count":1},{"id":"D01","title":"Checkout returns 504s under load","source_type":"ticket","project":"Beacon","source_date":"2026-03-18","ingested_at":"2026-12-05T09:00:00Z","status":"ready","discovery_status":"done","summary":"Intermittent 504 errors at checkout during peak traffic, with signs of connection pool exhaustion. Root cause under investigation.","item_count":4,"alert_count":0}]}</script>
+<script type="application/json" data-mock="document.D04.json">{"id":"D04","title":"ADR-007: PostgreSQL for billing-linked tracking events","source_type":"adr","project":"Platform","source_date":"2026-04-10","ingested_at":"2026-12-05T09:00:02Z","status":"ready","discovery_status":"done","summary":"Approves PostgreSQL with monthly partitioning for tracking events linked to billing. MongoDB and a time-series database were rejected.","item_count":1,"alert_count":0,"error":null,"source_text":"ADR-007: PostgreSQL for billing-linked tracking events\nStatus: Approved\nDate: 2026-04-10\nDeciders: Lena Fischer (CTO), Priya Raman (Payments lead), Sam Okafor (SRE)\n\nContext\nShipment tracking events must be joined with billing records for invoicing, and some writes must update an event and its billing row in one transaction. The team has deep PostgreSQL experience and already runs PostgreSQL for Beacon.\n\nDecision\nWe will store billing-linked tracking events in PostgreSQL, using monthly table partitioning.\n\nAlternatives considered\nMongoDB: rejected because billing joins and multi-record transactions would be harder to guarantee, and it would add a second database to operate.\nA dedicated time-series database: rejected for now because the expected volume (about 2 million events per month) does not justify a new system.\n\nScope\nThis decision covers tracking events that are linked to billing. It does not restrict databases for isolated analytics or experiments.\n\nConsequences\nBeacon and tracking share operational tooling. Revisit if billing joins or transactional requirements change.","items":[{"id":"it_D04_1","type":"decision","title":"Use PostgreSQL for billing-linked tracking events","statement":"Billing-linked tracking events are stored in PostgreSQL with monthly table partitioning.","document_id":"D04","document_title":"ADR-007: PostgreSQL for billing-linked tracking events","project":"Platform","source_date":"2026-04-10","effective_date":"2026-04-10","approval_state":"approved","memory_state":"current","quote":{"text":"We will store billing-linked tracking events in PostgreSQL, using monthly table partitioning.","start":417,"end":510,"locator":"Decision"},"topic_key":"event-store-database","scope":"Tracking events linked to billing","rationale":"Events must be joined with billing records and some writes need one transaction across an event and its billing row; the team already runs PostgreSQL.","alternatives":[{"option":"MongoDB","why_rejected":"Billing joins and multi-record transactions would be harder to guarantee, and it adds a second database to operate."},{"option":"Dedicated time-series database","why_rejected":"About 2 million events per month does not justify a new system."}],"assumptions":["Tracking events must be joined with billing records","Some writes need one transaction across an event and its billing row","The team has deep PostgreSQL experience"],"people":["Lena Fischer","Priya Raman","Sam Okafor"]}],"related":[{"link":{"id":"lk_D04_D03","relation":"related","review_state":"auto","src_item_id":"it_D04_1","dst_item_id":"it_D03_2","explanation":"The 9 April architecture review discussed the options that ADR-007 decided.","reason":null,"reviewer":null,"reviewed_at":null,"effective_date":null},"this_item_id":"it_D04_1","other":{"id":"it_D03_2","type":"discussion","title":"Options for the billing-linked event store","statement":"PostgreSQL, MongoDB and a time-series database were compared; joins with billing, transactions and team expertise were the main constraints.","document_id":"D03","document_title":"Architecture review: event store database","project":"Platform","source_date":"2026-04-09","effective_date":null,"approval_state":"reported","memory_state":"none","quote":{"text":"Priya: we already run Postgres for Beacon and everyone on call knows it.","start":null,"end":null,"locator":"Transcript, 14:12"}}}]}</script>
+<script type="application/json" data-mock="upload.L1.json">{"document":{"id":"L1","title":"Ticket COMET-212: Nightly export jobs time out","source_type":"ticket","project":"Comet","source_date":"2026-12-05","ingested_at":"2026-12-05T11:05:00Z","status":"ready","discovery_status":"done","summary":"Comet's nightly export jobs time out while PostgreSQL reports too many connections. Root cause unknown.","item_count":1,"alert_count":1,"error":null,"source_text":"Ticket COMET-212: Nightly export jobs time out\nReported: 2026-12-05 by Arjun Mehta (Data engineer)\nProject: Comet\n\nSince Tuesday, the nightly customer export jobs time out after 30 minutes. The logs show \"too many connections\" from PostgreSQL shortly before each failure. Exports read from the shared PostgreSQL cluster. Failed jobs are retried automatically up to five times.\n\nRoot cause: unknown.\nImpact: three enterprise customers did not receive their daily export files.","items":[{"id":"it_L1_1","type":"issue","title":"Nightly export jobs time out with too many connections","statement":"Comet's nightly customer exports time out after 30 minutes while PostgreSQL reports too many connections; failed jobs retry up to five times.","document_id":"L1","document_title":"Ticket COMET-212: Nightly export jobs time out","project":"Comet","source_date":"2026-12-05","effective_date":"2026-12-05","approval_state":"reported","memory_state":"none","quote":{"text":"The logs show \"too many connections\" from PostgreSQL shortly before each failure.","start":190,"end":271,"locator":"para 1"},"topic_key":"comet-export-timeouts","scope":"Comet nightly customer exports","rationale":null,"alternatives":[],"assumptions":[],"people":["Arjun Mehta"]}],"related":[{"link":{"id":"lk_L1_D02","relation":"related","review_state":"auto","src_item_id":"it_L1_1","dst_item_id":"it_D02_3","explanation":"Echo found a potentially relevant fix from Beacon (PM-2026-03).","reason":null,"reviewer":null,"reviewed_at":null,"effective_date":null},"this_item_id":"it_L1_1","other":{"id":"it_D02_3","type":"solution","title":"Close sessions in the retry wrapper and tune the pool","statement":"Sessions opened by the retry wrapper are now context-managed and always closed; pool size set to 20 with pre-ping; PgBouncer added in transaction mode.","document_id":"D02","document_title":"PM-2026-03: Checkout timeouts and connection pool exhaustion","project":"Beacon","source_date":"2026-03-22","effective_date":"2026-03-22","approval_state":"completed","memory_state":"none","quote":{"text":"Root cause: the retry wrapper opened a new session on every attempt and never closed it when the attempt failed.","start":null,"end":null,"locator":"Root cause"}}}]},"alerts":[{"id":"al_L1_D02","kind":"potential_solution","strength":"strong","review_status":"new","created_at":"2026-12-05T11:05:00Z","trigger":{"document_id":"L1","document_title":"Ticket COMET-212: Nightly export jobs time out","item_title":"Nightly export jobs time out with too many connections","quote":{"text":"The logs show \"too many connections\" from PostgreSQL shortly before each failure.","start":190,"end":271,"locator":"para 1"}},"prior":{"id":"it_D02_3","type":"solution","title":"Close sessions in the retry wrapper and tune the pool","statement":"Sessions opened by the retry wrapper are now context-managed and always closed; pool size set to 20 with pre-ping; PgBouncer added in transaction mode.","document_id":"D02","document_title":"PM-2026-03: Checkout timeouts and connection pool exhaustion","project":"Beacon","source_date":"2026-03-22","effective_date":"2026-03-22","approval_state":"completed","memory_state":"none","quote":{"text":"Root cause: the retry wrapper opened a new session on every attempt and never closed it when the attempt failed.","start":null,"end":null,"locator":"Root cause"}},"why_relevant":"Both reports describe jobs timing out while PostgreSQL reports too many connections, and both involve automatic retries. In March, Beacon traced this pattern to sessions leaked by its retry wrapper.","scope_match":"same","assumptions":[{"assumption":"Both systems use the shared PostgreSQL cluster","status":"still_holds","evidence":"Exports read from the shared PostgreSQL cluster."},{"assumption":"Failures are retried automatically","status":"still_holds","evidence":"Failed jobs are retried automatically up to five times."},{"assumption":"Comet's retry path leaks sessions the way Beacon's did","status":"unknown","evidence":null}],"next_check":"Watch open connections and pool usage during the export window, and check whether sessions opened in the retry path are closed when an attempt fails.","review_link_id":null}],"warnings":[],"timings_ms":{"parse":40,"extract":6800,"embed":900,"discover":7400}}</script>
+<script type="application/json" data-mock="ask.answered.json">{"run_id":"run_0007","status":"answered","standalone_question":"Why did Kestrel Labs choose PostgreSQL for tracking events?","claims":[{"text":"PostgreSQL was approved on 10 April 2026 for tracking events that are linked to billing, using monthly table partitioning.","evidence":[{"ref":"S1","quote":{"text":"We will store billing-linked tracking events in PostgreSQL, using monthly table partitioning.","start":417,"end":510,"locator":"Decision"}}]},{"text":"The main reasons were that tracking events must be joined with billing records, and some writes must update an event and its billing row in one transaction.","evidence":[{"ref":"S1","quote":{"text":"Shipment tracking events must be joined with billing records for invoicing, and some writes must update an event and its billing row in one transaction.","start":174,"end":326,"locator":"Context"}}]},{"text":"MongoDB was considered and rejected because billing joins and multi-record transactions would be harder to guarantee, and it would add a second database to operate.","evidence":[{"ref":"S1","quote":{"text":"MongoDB: rejected because billing joins and multi-record transactions would be harder to guarantee, and it would add a second database to operate.","start":536,"end":682,"locator":"Alternatives considered"}}]},{"text":"Team experience also mattered: in the 9 April review, the team noted it already runs PostgreSQL for Beacon.","evidence":[{"ref":"S2","quote":{"text":"Priya: we already run Postgres for Beacon and everyone on call knows it.","start":null,"end":null,"locator":"Transcript, 14:12"}}]}],"sources":[{"ref":"S1","document_id":"D04","document_title":"ADR-007: PostgreSQL for billing-linked tracking events","source_type":"adr","project":"Platform","source_date":"2026-04-10","excerpt":"Shipment tracking events must be joined with billing records for invoicing, and some writes must update an event and its billing row in one transaction. The team has deep PostgreSQL experience…","label":"current"},{"ref":"S2","document_id":"D03","document_title":"Architecture review: event store database","source_type":"meeting","project":"Platform","source_date":"2026-04-09","excerpt":"Priya: we already run Postgres for Beacon and everyone on call knows it. Lena: MongoDB would give us flexible schemas, but billing joins get painful…","label":null}],"gaps":[],"retrieval_mode":"hybrid","latency_ms":4210}</script>
+<script type="application/json" data-mock="ask.not_found.json">{"run_id":"run_0008","status":"not_found","standalone_question":"What is Kestrel Labs' parental leave policy?","claims":[],"sources":[],"gaps":["No document in memory mentions a parental leave policy."],"retrieval_mode":"hybrid","latency_ms":1830}</script>
+<script type="application/json" data-mock="alerts.list.json">{"alerts":[{"id":"al_L2_D04","kind":"prior_decision","strength":"strong","review_status":"new","created_at":"2026-12-05T11:20:00Z","trigger":{"document_id":"L2","document_title":"Platform update: billing migration complete","item_title":"Billing migration removes event-store requirements","quote":{"text":"With the billing migration complete, tracking events no longer need to be joined with billing records or written in the same transaction.","start":null,"end":null,"locator":"Summary"}},"prior":{"id":"it_D04_1","type":"decision","title":"Use PostgreSQL for billing-linked tracking events","statement":"Billing-linked tracking events are stored in PostgreSQL with monthly table partitioning.","document_id":"D04","document_title":"ADR-007: PostgreSQL for billing-linked tracking events","project":"Platform","source_date":"2026-04-10","effective_date":"2026-04-10","approval_state":"approved","memory_state":"current","quote":{"text":"Shipment tracking events must be joined with billing records for invoicing, and some writes must update an event and its billing row in one transaction.","start":174,"end":326,"locator":"Context"}},"why_relevant":"ADR-007 chose PostgreSQL for this event store because events had to be joined with billing records and written in one transaction with billing rows. This update says neither requirement applies any more.","scope_match":"same","assumptions":[{"assumption":"Tracking events must be joined with billing records","status":"changed","evidence":"With the billing migration complete, tracking events no longer need to be joined with billing records or written in the same transaction."},{"assumption":"Some writes need one transaction across an event and its billing row","status":"changed","evidence":"With the billing migration complete, tracking events no longer need to be joined with billing records or written in the same transaction."},{"assumption":"The team has deep PostgreSQL experience","status":"unknown","evidence":null}],"next_check":"Re-evaluate ADR-007 with the Platform team. ADR-007 stays in force until a review confirms a replacement.","review_link_id":"lk_L2_D04"},{"id":"al_L1_D02","kind":"potential_solution","strength":"strong","review_status":"new","created_at":"2026-12-05T11:05:00Z","trigger":{"document_id":"L1","document_title":"Ticket COMET-212: Nightly export jobs time out","item_title":"Nightly export jobs time out with too many connections","quote":{"text":"The logs show \"too many connections\" from PostgreSQL shortly before each failure.","start":190,"end":271,"locator":"para 1"}},"prior":{"id":"it_D02_3","type":"solution","title":"Close sessions in the retry wrapper and tune the pool","statement":"Sessions opened by the retry wrapper are now context-managed and always closed; pool size set to 20 with pre-ping; PgBouncer added in transaction mode.","document_id":"D02","document_title":"PM-2026-03: Checkout timeouts and connection pool exhaustion","project":"Beacon","source_date":"2026-03-22","effective_date":"2026-03-22","approval_state":"completed","memory_state":"none","quote":{"text":"Root cause: the retry wrapper opened a new session on every attempt and never closed it when the attempt failed.","start":null,"end":null,"locator":"Root cause"}},"why_relevant":"Both reports describe jobs timing out while PostgreSQL reports too many connections, and both involve automatic retries. In March, Beacon traced this pattern to sessions leaked by its retry wrapper.","scope_match":"same","assumptions":[{"assumption":"Both systems use the shared PostgreSQL cluster","status":"still_holds","evidence":"Exports read from the shared PostgreSQL cluster."},{"assumption":"Failures are retried automatically","status":"still_holds","evidence":"Failed jobs are retried automatically up to five times."},{"assumption":"Comet's retry path leaks sessions the way Beacon's did","status":"unknown","evidence":null}],"next_check":"Watch open connections and pool usage during the export window, and check whether sessions opened in the retry path are closed when an attempt fails.","review_link_id":null},{"id":"al_D08_D06","kind":"possible_conflict","strength":"strong","review_status":"new","created_at":"2026-12-05T09:00:09Z","trigger":{"document_id":"D08","document_title":"Sales enablement notes - November","item_title":"Sales notes give 15 August as the launch date","quote":{"text":"Atlas launches on 15 August with live tracking and in-app payments.","start":null,"end":null,"locator":"Atlas talking points"}},"prior":{"id":"it_D06_1","type":"decision","title":"Atlas launch target moved to 30 September","statement":"The Atlas launch target moves from 15 August to 30 September because of app-store review time and the Beacon payments API dependency.","document_id":"D06","document_title":"Re: Atlas launch date moved to 30 September","project":"Atlas","source_date":"2026-07-08","effective_date":"2026-07-08","approval_state":"approved","memory_state":"current","quote":{"text":"We are moving the Atlas launch target to 30 September.","start":null,"end":null,"locator":"Email body, para 1"}},"why_relevant":"The sales note gives 15 August as the launch date. The July email moved the target to 30 September, and the launch retrospective records the launch on 30 September.","scope_match":"same","assumptions":[{"assumption":"15 August is still the launch date","status":"changed","evidence":"We are moving the Atlas launch target to 30 September."}],"next_check":"Update the sales enablement notes. The approved launch decision does not need to change.","review_link_id":"lk_D08_D06"}]}</script>
+<script type="application/json" data-mock="echo-check.C2.json">{"matches":[{"id":null,"kind":"prior_decision","strength":"needs_review","review_status":null,"created_at":null,"trigger":{"document_id":null,"document_title":null,"item_title":null,"quote":{"text":"Use MongoDB for the isolated analytics sandbox so analysts can store ad-hoc event shapes.","start":null,"end":null,"locator":null}},"prior":{"id":"it_D04_1","type":"decision","title":"Use PostgreSQL for billing-linked tracking events","statement":"Billing-linked tracking events are stored in PostgreSQL with monthly table partitioning.","document_id":"D04","document_title":"ADR-007: PostgreSQL for billing-linked tracking events","project":"Platform","source_date":"2026-04-10","effective_date":"2026-04-10","approval_state":"approved","memory_state":"current","quote":{"text":"It does not restrict databases for isolated analytics or experiments.","start":900,"end":969,"locator":"Scope"}},"why_relevant":"ADR-007 rejected MongoDB, but only for tracking events linked to billing. This draft is about an isolated analytics sandbox, which ADR-007 explicitly leaves open.","scope_match":"different","assumptions":[{"assumption":"The sandbox will not hold billing-linked tracking events","status":"unknown","evidence":null}],"next_check":"No conflict with ADR-007 while the sandbox stays isolated. Confirm it will not store billing-linked events.","review_link_id":null}]}</script>
+<script type="application/json" data-mock="topic.atlas-launch-date.json">{"topic_key":"atlas-launch-date","label":"Atlas launch date","project":"Atlas","current_item_id":"it_D06_1","pending_review_count":1,"timeline":[{"item":{"id":"it_D05_2","type":"decision","title":"Atlas launch target: 15 August","statement":"The May roadmap meeting set 15 August as the Atlas launch target.","document_id":"D05","document_title":"Atlas roadmap meeting - May","project":"Atlas","source_date":"2026-05-06","effective_date":"2026-05-06","approval_state":"approved","memory_state":"superseded","quote":{"text":"Target launch date for Atlas is 15 August.","start":null,"end":null,"locator":"Decisions"}},"links":[{"id":"lk_D06_D05","relation":"supersedes","review_state":"confirmed","src_item_id":"it_D06_1","dst_item_id":"it_D05_2","explanation":"The July email moved the target to 30 September.","reason":"Authorized in the D06 email","reviewer":"seed script","reviewed_at":"2026-12-05T09:00:05Z","effective_date":"2026-07-08"}]},{"item":{"id":"it_D06_1","type":"decision","title":"Atlas launch target moved to 30 September","statement":"The Atlas launch target moves from 15 August to 30 September because of app-store review time and the Beacon payments API dependency.","document_id":"D06","document_title":"Re: Atlas launch date moved to 30 September","project":"Atlas","source_date":"2026-07-08","effective_date":"2026-07-08","approval_state":"approved","memory_state":"current","quote":{"text":"We are moving the Atlas launch target to 30 September.","start":null,"end":null,"locator":"Email body, para 1"}},"links":[{"id":"lk_D06_D05","relation":"supersedes","review_state":"confirmed","src_item_id":"it_D06_1","dst_item_id":"it_D05_2","explanation":"The July email moved the target to 30 September.","reason":"Authorized in the D06 email","reviewer":"seed script","reviewed_at":"2026-12-05T09:00:05Z","effective_date":"2026-07-08"}]},{"item":{"id":"it_D07_1","type":"event","title":"Atlas launched on 30 September","statement":"Atlas went live on 30 September, on the revised target date.","document_id":"D07","document_title":"Atlas launch retrospective","project":"Atlas","source_date":"2026-09-30","effective_date":"2026-09-30","approval_state":"completed","memory_state":"none","quote":{"text":"Atlas went live on 30 September, six weeks after the original target.","start":null,"end":null,"locator":"Summary"}},"links":[{"id":"lk_D07_D06","relation":"related","review_state":"auto","src_item_id":"it_D07_1","dst_item_id":"it_D06_1","explanation":"The retrospective records the launch on the revised date.","reason":null,"reviewer":null,"reviewed_at":null,"effective_date":null}]},{"item":{"id":"it_D08_1","type":"project_update","title":"Sales notes give 15 August as the launch date","statement":"The November sales enablement notes still say Atlas launches on 15 August.","document_id":"D08","document_title":"Sales enablement notes - November","project":"Sales","source_date":"2026-11-05","effective_date":null,"approval_state":"reported","memory_state":"pending_review","quote":{"text":"Atlas launches on 15 August with live tracking and in-app payments.","start":null,"end":null,"locator":"Atlas talking points"}},"links":[{"id":"lk_D08_D06","relation":"possible_conflict","review_state":"pending","src_item_id":"it_D08_1","dst_item_id":"it_D06_1","explanation":"Repeats the old 15 August target that the July email replaced.","reason":null,"reviewer":null,"reviewed_at":null,"effective_date":null}]}]}</script>
+<script type="application/json" data-mock="reviews.pending.json">{"reviews":[{"link_id":"lk_L2_D04","relation":"possible_conflict","review_state":"pending","explanation":"The update says the requirements behind ADR-007 no longer apply.","created_at":"2026-12-05T11:20:00Z","old_item":{"id":"it_D04_1","type":"decision","title":"Use PostgreSQL for billing-linked tracking events","statement":"Billing-linked tracking events are stored in PostgreSQL with monthly table partitioning.","document_id":"D04","document_title":"ADR-007: PostgreSQL for billing-linked tracking events","project":"Platform","source_date":"2026-04-10","effective_date":"2026-04-10","approval_state":"approved","memory_state":"current","quote":{"text":"We will store billing-linked tracking events in PostgreSQL, using monthly table partitioning.","start":417,"end":510,"locator":"Decision"}},"new_item":{"id":"it_L2_1","type":"project_update","title":"Billing migration removes event-store requirements","statement":"After the completed billing migration, tracking events no longer need billing joins or shared transactions.","document_id":"L2","document_title":"Platform update: billing migration complete","project":"Platform","source_date":"2026-12-05","effective_date":"2026-12-01","approval_state":"reported","memory_state":"pending_review","quote":{"text":"With the billing migration complete, tracking events no longer need to be joined with billing records or written in the same transaction.","start":null,"end":null,"locator":"Summary"}},"reason":null,"reviewer":null,"reviewed_at":null,"effective_date":null},{"link_id":"lk_D08_D06","relation":"possible_conflict","review_state":"pending","explanation":"Repeats the old 15 August target that the July email replaced.","created_at":"2026-12-05T09:00:09Z","old_item":{"id":"it_D06_1","type":"decision","title":"Atlas launch target moved to 30 September","statement":"The Atlas launch target moves from 15 August to 30 September because of app-store review time and the Beacon payments API dependency.","document_id":"D06","document_title":"Re: Atlas launch date moved to 30 September","project":"Atlas","source_date":"2026-07-08","effective_date":"2026-07-08","approval_state":"approved","memory_state":"current","quote":{"text":"We are moving the Atlas launch target to 30 September.","start":null,"end":null,"locator":"Email body, para 1"}},"new_item":{"id":"it_D08_1","type":"project_update","title":"Sales notes give 15 August as the launch date","statement":"The November sales enablement notes still say Atlas launches on 15 August.","document_id":"D08","document_title":"Sales enablement notes - November","project":"Sales","source_date":"2026-11-05","effective_date":null,"approval_state":"reported","memory_state":"pending_review","quote":{"text":"Atlas launches on 15 August with live tracking and in-app payments.","start":null,"end":null,"locator":"Atlas talking points"}},"reason":null,"reviewer":null,"reviewed_at":null,"effective_date":null}]}</script>
+<script type="application/json" data-mock="gaps.json">{"gaps":[{"question":"What is Kestrel Labs' parental leave policy?","count":2,"last_asked_at":"2026-12-05T10:42:00Z"},{"question":"How much did the March checkout outage cost?","count":1,"last_asked_at":"2026-12-05T10:31:00Z"}]}</script>
+<script type="application/json" data-mock="error.provider_busy.json">{"error":{"code":"provider_busy","message":"The AI provider is busy. Please retry in 30 seconds.","retry_after_s":30}}</script>
+
+<script>
+(function () {
+  var DESCRIPTIONS = {
+    "health.json": "GET /api/health · server warm-up check",
+    "stats.json": "GET /api/stats · header counters and filter options",
+    "documents.list.json": "GET /api/documents · the Library list (10 seed documents)",
+    "document.D04.json": "GET /api/documents/D04 · full source text, one decision item, one related link",
+    "upload.L1.json": "POST /api/documents · upload of L1, including the Echo card (the key demo moment)",
+    "ask.answered.json": "POST /api/ask · answered: 4 claims with quotes from 2 sources",
+    "ask.not_found.json": "POST /api/ask · not found in memory",
+    "alerts.list.json": "GET /api/alerts · three cards: past decision, potential solution, possible conflict",
+    "echo-check.C2.json": "POST /api/echo-check · Draft Check result with a different scope (no conflict)",
+    "topic.atlas-launch-date.json": "GET /api/topics/atlas-launch-date · superseded → current → completed → pending",
+    "reviews.pending.json": "GET /api/reviews?state=pending · two pending reviews",
+    "gaps.json": "GET /api/gaps · questions Echo couldn't answer",
+    "error.provider_busy.json": "Any endpoint · example error body (503)"
+  };
+
+  function flash(btn, text) {
+    var original = btn.getAttribute("data-label") || btn.textContent;
+    btn.setAttribute("data-label", original);
+    btn.textContent = text;
+    setTimeout(function () { btn.textContent = original; }, 1800);
+  }
+  function selectContents(el) {
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) {}
+  }
+  document.addEventListener("click", function (event) {
+    var btn = event.target.closest("[data-copy]");
+    if (!btn) return;
+    var el = document.getElementById(btn.getAttribute("data-copy"));
+    if (!el) return;
+    var text = el.textContent;
+    var fallback = function () { selectContents(el); flash(btn, "Selected: press Ctrl+C"); };
+    try {
+      navigator.clipboard.writeText(text).then(function () { flash(btn, "Copied"); }, fallback);
+    } catch (e) { fallback(); }
+  });
+
+  var host = document.getElementById("mock-list");
+  var blocks = document.querySelectorAll("script[data-mock]");
+  for (var i = 0; i < blocks.length; i++) {
+    var name = blocks[i].getAttribute("data-mock");
+    var pretty;
+    try { pretty = JSON.stringify(JSON.parse(blocks[i].textContent), null, 2); }
+    catch (e) { pretty = blocks[i].textContent; }
+    var id = "mock-" + i;
+    var details = document.createElement("details");
+    details.className = "mock";
+    var summary = document.createElement("summary");
+    var fname = document.createElement("span");
+    fname.className = "fname";
+    fname.textContent = name;
+    var fdesc = document.createElement("span");
+    fdesc.className = "fdesc";
+    fdesc.textContent = DESCRIPTIONS[name] || "";
+    summary.appendChild(fname);
+    summary.appendChild(fdesc);
+    var box = document.createElement("div");
+    box.className = "codebox";
+    var btn = document.createElement("button");
+    btn.className = "btn copy";
+    btn.type = "button";
+    btn.textContent = "Copy";
+    btn.setAttribute("data-copy", id);
+    var pre = document.createElement("pre");
+    var code = document.createElement("code");
+    code.id = id;
+    code.textContent = pretty;
+    pre.appendChild(code);
+    box.appendChild(btn);
+    box.appendChild(pre);
+    details.appendChild(summary);
+    details.appendChild(box);
+    host.appendChild(details);
+  }
+})();
+</script>

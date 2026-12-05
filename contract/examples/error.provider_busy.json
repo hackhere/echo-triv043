@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "provider_busy",
+    "message": "The AI provider is busy. Please retry in 30 seconds.",
+    "retry_after_s": 30
+  }
+}

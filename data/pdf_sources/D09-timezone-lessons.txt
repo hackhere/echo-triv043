@@ -1,0 +1,23 @@
+LL-2026-06: Timezone lessons learned
+Lessons report | Project: Comet | 25 June 2026
+Author: Elena Rossi (Comet analytics lead)
+
+What happened
+On 2 June, customers in Singapore and Sydney reported that their daily shipment report was missing the last hours of the day and counted them on the next day instead. The report job ran in UTC, but event timestamps were stored in each warehouse's local time without a timezone. Events after local midnight were assigned to the wrong day.
+
+Impact
+Daily totals were off by one day for 14 customers for about two weeks. We re-ran the affected reports on 9 June and wrote to each customer.
+
+Root cause
+Timestamps were written as local time with no timezone information, and the report code assumed they were UTC.
+
+Recommendation
+Store all timestamps in UTC, and convert to local time only for display. Keep the original timezone in a separate column when it matters to the customer.
+
+Status
+This is a recommendation. It has not been adopted as a company standard yet. Comet has fixed its report job, but other services still store local times. Adoption needs approval from the Platform team.
+
+Lessons
+- Never store a timestamp without its timezone.
+- Test reports with customers in timezones far from UTC.
+- When a report total looks off by one day, check timezone handling first.

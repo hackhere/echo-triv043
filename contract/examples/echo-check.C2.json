@@ -1,0 +1,52 @@
+{
+  "matches": [
+    {
+      "id": null,
+      "kind": "prior_decision",
+      "strength": "needs_review",
+      "review_status": null,
+      "created_at": null,
+      "trigger": {
+        "document_id": null,
+        "document_title": null,
+        "item_title": null,
+        "quote": {
+          "text": "Use MongoDB for the isolated analytics sandbox so analysts can store ad-hoc event shapes.",
+          "start": null,
+          "end": null,
+          "locator": null
+        }
+      },
+      "prior": {
+        "id": "it_D04_1",
+        "type": "decision",
+        "title": "Use PostgreSQL for billing-linked tracking events",
+        "statement": "Billing-linked tracking events are stored in PostgreSQL with monthly table partitioning.",
+        "document_id": "D04",
+        "document_title": "ADR-007: PostgreSQL for billing-linked tracking events",
+        "project": "Platform",
+        "source_date": "2026-04-10",
+        "effective_date": "2026-04-10",
+        "approval_state": "approved",
+        "memory_state": "current",
+        "quote": {
+          "text": "It does not restrict databases for isolated analytics or experiments.",
+          "start": 900,
+          "end": 969,
+          "locator": "Scope"
+        }
+      },
+      "why_relevant": "ADR-007 rejected MongoDB, but only for tracking events linked to billing. This draft is about an isolated analytics sandbox, which ADR-007 explicitly leaves open.",
+      "scope_match": "different",
+      "assumptions": [
+        {
+          "assumption": "The sandbox will not hold billing-linked tracking events",
+          "status": "unknown",
+          "evidence": null
+        }
+      ],
+      "next_check": "No conflict with ADR-007 while the sandbox stays isolated. Confirm it will not store billing-linked events.",
+      "review_link_id": null
+    }
+  ]
+}
