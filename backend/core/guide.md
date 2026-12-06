@@ -2,7 +2,7 @@ Echo user guide
 How the Echo website works and how to use each part of it.
 
 What Echo is
-Echo is Kestrel Labs' organizational memory. It keeps the company's documents, such as meeting notes, emails, tickets, reports, postmortems and decision records, and remembers the decisions, problems, fixes and lessons inside them.
+Echo is HackHere's organizational memory. It keeps the company's documents, such as meeting notes, emails, tickets, reports, postmortems and decision records, and remembers the decisions, problems, fixes and lessons inside them.
 You can ask Echo questions in plain language, and every answer shows the exact sentences it came from.
 When a new document arrives, Echo checks it against what the team already decided, fixed and learned, and points out anything related. These findings are called echoes.
 

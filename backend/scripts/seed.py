@@ -1,6 +1,6 @@
 """B10 · Seed or reset the demo memory from data/sample (local command, never an endpoint).
 
-Runs every Kestrel Labs seed document (D01-D10) through the real upload pipeline in
+Runs every HackHere seed document (D01-D10) through the real upload pipeline in
 source-date order, so extraction and Echo discovery happen exactly as they would for a user.
 Then it records the review the story needs: D06 (30 September) supersedes D05 (15 August),
 reviewer "seed script". The live-demo files L1 and L2 are left for the presenter to upload.

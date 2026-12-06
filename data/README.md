@@ -1,6 +1,6 @@
-# Demo data: Kestrel Labs (fictional)
+# Demo data: HackHere (fictional)
 
-All people, projects and numbers here are invented. Kestrel Labs is a made-up logistics software company with four projects:
+All people, projects and numbers here are invented. HackHere is a made-up logistics software company with four projects:
 - **Beacon:** payments.
 - **Atlas:** the mobile app.
 - **Comet:** analytics.

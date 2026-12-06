@@ -4,7 +4,7 @@ Project: Mobile App
 
 Since last week, many new customers say they never receive the sign-up code email from the Mobile App. Some of them found it in their spam folder.
 
-Last week we started sending these emails from a new address: app@kestrel-labs.example.
+Last week we started sending these emails from a new address: app@hackhere.example.
 
 Proposal: stop using MailBox and switch the Mobile App to a different email service, QuickMail.
 

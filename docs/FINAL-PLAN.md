@@ -263,7 +263,7 @@ The UI talks to the backend only through **[API-CONTRACT.md](API-CONTRACT.md)**.
 
 ---
 
-## 8. Dataset: Kestrel Labs (fictional)
+## 8. Dataset: HackHere (fictional)
 
 **Projects:**
 - *Beacon:* payments
@@ -302,7 +302,7 @@ The seed loads D01–D10 in date order. It then records a **confirmed** D06-supe
 | 6 | Factual / rationale | "What caused the March checkout timeouts?" (D02) · "Why was PostgreSQL chosen for tracking events?" (D03, D04) |
 | 4 | Multi-document / history | "When did Atlas launch?" → Sep 30 (D07) · "What was the Atlas launch target in June?" → Aug 15, later revised (D05, D06) |
 | 2 | Follow-up conversations | "Why PostgreSQL?" → "Who was involved?" |
-| 4 | Unanswerable | "What is Kestrel Labs' parental-leave policy?" · "How much did the March outage cost?" |
+| 4 | Unanswerable | "What is HackHere's parental-leave policy?" · "How much did the March outage cost?" |
 | 4 | Discovery | L1 → D02 potential solution · L2 → D04 prior decision with *changed* assumptions · D10 → no alert · C2 → different scope, no conflict |
 | 2 | Grounding | A question that tempts an unsupported claim · E1 injection is ignored |
 | 2 | Memory integrity | D08 doesn't change the current launch answer · deleting E1 removes it from later answers and alerts |

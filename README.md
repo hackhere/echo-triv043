@@ -17,7 +17,7 @@ No working application, cloud deployment or evaluation scores are claimed yet.
 | [ui-ux/](ui-ux/) | The Echo interface: [prototype source](ui-ux/prototype/), the [single-file build](ui-ux/dist/echo-ui.html), the build tool and design references. See [ui-ux/README.md](ui-ux/README.md) |
 | [contract/](contract/) | Response types ([types.ts](contract/types.ts)) and [mock responses](contract/examples/). The UI runs on these and the backend must return the same shapes |
 | [backend/](backend/) | FastAPI service, split into modules B1–B12. See [backend/README.md](backend/README.md) for the module map and status |
-| [data/](data/) | The fictional Kestrel Labs documents: 10 for the seed, plus live-demo uploads, Draft Check texts and one evaluation document. See [data/README.md](data/README.md) |
+| [data/](data/) | The fictional HackHere documents: 10 for the seed, plus live-demo uploads, Draft Check texts and one evaluation document. See [data/README.md](data/README.md) |
 
 ## Read these first
 
@@ -53,7 +53,7 @@ the old decision as permanently right, or as automatically replaced.
 | AI | [Adaption](https://adaptionlabs.ai) through an inference stack in the team's account, charged to the team's credits |
 
 Adaption has no embeddings endpoint, so search uses Postgres full-text search instead of vectors.
-All data is synthetic (the fictional company Kestrel Labs). API keys stay in `backend/.env`, which git ignores.
+All data is synthetic (the fictional company HackHere). API keys stay in `backend/.env`, which git ignores.
 
 ## Before submission
 

@@ -1,5 +1,5 @@
 {
-  "company": "Kestrel Labs (fictional)",
+  "company": "HackHere (fictional)",
   "documents": [
     {"id": "D01", "role": "seed", "file": "sample/D01-checkout-504s.txt", "title": "Checkout returns 504s under load", "source_type": "ticket", "project": "Beacon", "source_date": "2026-03-18"},
     {"id": "D02", "role": "seed", "file": "sample/D02-postmortem-pool-exhaustion.md", "title": "PM-2026-03: Checkout timeouts and connection pool exhaustion", "source_type": "postmortem", "project": "Beacon", "source_date": "2026-03-22"},

@@ -248,7 +248,7 @@ export interface ApiError { error: { code: string; message: string; retry_after_
 | 17 gaps | `gaps.json` |
 | any (error test) | `error.provider_busy.json` |
 
-The mock data uses the fictional Kestrel Labs dataset from [FINAL-PLAN §8](FINAL-PLAN.md#8-dataset-kestrel-labs-fictional). The text is illustrative; the real fixtures are written during the build.
+The mock data uses the fictional HackHere dataset from [FINAL-PLAN §8](FINAL-PLAN.md#8-dataset-hackhere-fictional). The text is illustrative; the real fixtures are written during the build.
 
 ## 7. Change process
 

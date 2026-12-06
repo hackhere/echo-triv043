@@ -136,7 +136,7 @@ def main() -> int:
         check("current launch date is 30 September (D06/D07), 15 August only as history",
               bool(cited_docs(a4) & {"D06", "D07"}) and any("30 September" in cl["text"] for cl in a4["claims"])
               and all(_as_history(cl["text"]) for cl in a4["claims"] if "15 August" in cl["text"]))
-        a5 = ask(c, "What is Kestrel Labs' parental leave policy?")
+        a5 = ask(c, "What is HackHere's parental leave policy?")
         check("unanswerable → not_found", a5["status"] == "not_found" and not a5["claims"])
 
         print("\nUploads")

@@ -81,7 +81,7 @@ function showUsage() {
   api('GET', '/usage', undefined, { timeout: 8000 }).then(u => {
     const p = $('#footTxt'); if (!p) return;
     const budget = u.budget_credits > 0 ? ` of ${u.budget_credits.toLocaleString()}` : '';
-    p.textContent = `Live data · Kestrel Labs (fictional) · Adaption: ${u.calls.toLocaleString()} calls, ${u.cost.toFixed(3)}${budget} credits used`;
+    p.textContent = `Live data · HackHere (fictional) · Adaption: ${u.calls.toLocaleString()} calls, ${u.cost.toFixed(3)}${budget} credits used`;
     p.title = u.by_task.map(t => `${t.task}: ${t.calls} calls, ${t.cost.toFixed(4)} credits`).join('\n');
   }).catch(() => {});
 }

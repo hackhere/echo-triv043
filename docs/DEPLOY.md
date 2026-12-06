@@ -32,7 +32,7 @@ Browser ──► Render web service (FastAPI)  ──►  Supabase Postgres (me
    .venv\Scripts\python scripts\api_check.py --base https://echo-triv043.onrender.com
    ```
 
-The deployed app uses the same Supabase database as your laptop, so the seeded Kestrel Labs memory is already there. There is no need to seed again.
+The deployed app uses the same Supabase database as your laptop, so the seeded HackHere memory is already there. There is no need to seed again.
 
 ## Things to know
 

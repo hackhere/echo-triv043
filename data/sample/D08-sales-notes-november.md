@@ -8,7 +8,7 @@ Atlas mobile app
 Atlas launches on 15 August with live tracking and in-app payments. Customers can follow each shipment on a map and pay open invoices inside the app. Delivery photos and signatures are included.
 
 Beacon payments
-Beacon handles card and bank payments for Kestrel Labs customers. Uptime in Q3 was 99.95%. Mention that Beacon supports twelve currencies.
+Beacon handles card and bank payments for HackHere customers. Uptime in Q3 was 99.95%. Mention that Beacon supports twelve currencies.
 
 Comet analytics
 Comet's nightly exports give customers a daily file of their shipment events, as CSV or JSON. Exports are included in the Enterprise plan, and customers can ask for a sample file before signing.

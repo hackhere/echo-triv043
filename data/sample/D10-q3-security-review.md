@@ -3,7 +3,7 @@ Report | All projects | 12 August 2026
 Prepared by: Noor Haddad (Security engineer)
 
 Scope
-Quarterly review of dependencies, access rights and security findings for all Kestrel Labs services.
+Quarterly review of dependencies, access rights and security findings for all HackHere services.
 
 Dependency updates
 All services were scanned. 37 libraries were updated, including two with published vulnerabilities: a PDF rendering library and a YAML parser. No vulnerable versions remain in production.

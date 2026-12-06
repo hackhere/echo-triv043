@@ -1,9 +1,9 @@
-From: Elena Rossi <elena.rossi@kestrel-labs.example>
-To: Platform team <platform@kestrel-labs.example>
-Cc: Wei Zhang <wei.zhang@kestrel-labs.example>
+From: Elena Rossi <elena.rossi@hackhere.example>
+To: Platform team <platform@hackhere.example>
+Cc: Wei Zhang <wei.zhang@hackhere.example>
 Subject: Ledger billing export: "too many connections" during nightly retries
 Date: Tue, 01 Dec 2026 09:12:00 +0100
-Message-ID: <ledger-export-0112@kestrel-labs.example>
+Message-ID: <ledger-export-0112@hackhere.example>
 MIME-Version: 1.0
 Content-Type: text/plain; charset="utf-8"
 
