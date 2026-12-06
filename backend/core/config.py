@@ -33,6 +33,10 @@ class Settings:
     database_url: str = ""               # DATABASE_URL, Supabase session pooler URI
     writer_passcode: str = ""            # WRITER_PASSCODE
     team_invite_key: str = ""            # TEAM_INVITE_KEY, optional: "" = derived from the passcode, "off" = no invite links
+    qdrant_url: str = ""                 # QDRANT_URL: a Qdrant Cloud cluster URL; "" = Qdrant runs inside the app (backend/.qdrant); "off" = no vector search
+    qdrant_api_key: str = ""             # QDRANT_API_KEY, for Qdrant Cloud
+    encryption_key: str = ""             # ECHO_ENCRYPTION_KEY: 32 random bytes, base64url; "" = no app-level encryption
+    db_ssl_root_cert: str = ""           # DATABASE_SSLROOTCERT: Supabase CA file; set = verify the server's certificate
     cors_origins: tuple[str, ...] = ()   # CORS_ORIGINS, comma-separated
     version: str = VERSION
     max_upload_bytes: int = parse.MAX_UPLOAD_BYTES
@@ -52,6 +56,25 @@ class SettingsError(RuntimeError):
     pass
 
 
+def _encryption_key() -> str:
+    value = os.environ.get("ECHO_ENCRYPTION_KEY", "").strip()
+    if value:
+        from core.crypto import CryptoError, parse_key
+        try:
+            parse_key(value)
+        except CryptoError as exc:
+            raise SettingsError(str(exc) + " Run: python scripts/make_encryption_key.py") from exc
+    return value
+
+
+def _check_transport(qdrant_url: str) -> None:
+    """Everything leaving the server must be encrypted: a remote Qdrant must use https."""
+    if qdrant_url and qdrant_url.lower() != "off" and qdrant_url.lower().startswith("http://"):
+        host = qdrant_url[7:].split("/")[0].split(":")[0]
+        if host not in ("localhost", "127.0.0.1"):
+            raise SettingsError("QDRANT_URL must start with https:// so vectors travel encrypted.")
+
+
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     """Load and validate settings once. Fail fast, naming any missing variable (never its value)."""
@@ -66,6 +89,7 @@ def get_settings() -> Settings:
             "Missing settings: " + ", ".join(missing)
             + ". Fill them in backend/.env (local) or in the Render environment variables."
         )
+    _check_transport(os.environ.get("QDRANT_URL", "").strip())
     origins = os.environ.get("CORS_ORIGINS", "").strip() or DEFAULT_CORS
     task_models = {t: os.environ[f"ADAPTION_MODEL_{t.upper()}"].strip() for t in LLM_TASKS
                    if os.environ.get(f"ADAPTION_MODEL_{t.upper()}", "").strip()}
@@ -81,5 +105,9 @@ def get_settings() -> Settings:
         database_url=os.environ["DATABASE_URL"].strip(),
         writer_passcode=os.environ["WRITER_PASSCODE"].strip(),
         team_invite_key=os.environ.get("TEAM_INVITE_KEY", "").strip(),
+        qdrant_url=os.environ.get("QDRANT_URL", "").strip().rstrip("/"),
+        qdrant_api_key=os.environ.get("QDRANT_API_KEY", "").strip(),
+        encryption_key=_encryption_key(),
+        db_ssl_root_cert=os.environ.get("DATABASE_SSLROOTCERT", "").strip(),
         cors_origins=tuple(o.strip().rstrip("/") for o in origins.split(",") if o.strip()),
     )

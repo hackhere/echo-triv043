@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, File, Form, UploadFile
 from app import schemas
 from app.deps import require_writer, upload_limiter
 from core import connectors
-from core.parse import MAX_UPLOAD_BYTES, ParseError
+from core.parse import MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, ParseError
 
 router = APIRouter(tags=["connectors"])
 
@@ -31,7 +31,7 @@ def import_file(
 ) -> dict:
     data = file.file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
-        raise ParseError("too_large", "The file is larger than the 5 MB limit.")
+        raise ParseError("too_large", f"The file is larger than the {MAX_UPLOAD_MB} MB limit.")
     return connectors.import_file(file.filename or "", data, project=project, title=title or None,
                                   source_date=source_date or None)
 

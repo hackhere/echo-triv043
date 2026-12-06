@@ -12,6 +12,7 @@ All people, projects and numbers here are invented. Kestrel Labs is a made-up lo
 |---|---|---|
 | [sample/](sample/) | D01–D10 | Seeded into memory in date order before the demo. D03 and D09 are PDFs |
 | [live_demo/](live_demo/) | L1, L2 (uploads), C1, C2 (Draft Check text) | Typed or uploaded live during the demo |
+| [demo_extra/](demo_extra/) | EX1, EX2, EX3 | Simple example story (customer emails going to spam), loaded into the live memory: a decision, a fix six months later, and a new ticket from another team that repeats the problem |
 | [eval/](eval/) | E1 | Evaluation only. It carries a hidden instruction that Echo must ignore, and is deleted after the test |
 | [pdf_sources/](pdf_sources/) | D03, D09 as text | Source for the two PDFs. Rebuild with `python backend/scripts/build_pdfs.py` |
 

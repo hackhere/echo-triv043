@@ -16,7 +16,7 @@ Adding knowledge
 Adding knowledge needs writer mode.
 In the Library, go to Feed the memory. Paste text or upload a file, give it a title, a source type and a project, and optionally the date it was written, then choose Add and check memory.
 You can also add a file from the Ask chat: attach it with the paperclip, check the title, project and type, then choose Add to memory.
-Files can be PDF, plain text or Markdown up to 5 MB, emails saved as .eml files, and meeting transcripts saved as .vtt or .srt files. Pasted text can be up to 20,000 characters.
+Files can be PDF, plain text or Markdown up to 200 MB, emails saved as .eml files, and meeting transcripts saved as .vtt or .srt files. Pasted text can be up to 20,000 characters. A very large file is stored and searchable in full, but Echo reads facts (decisions, issues, lessons) only from its first 60,000 characters.
 Adding a document usually takes 15 to 25 seconds. Echo reads it, records the decisions, problems, fixes, lessons and events in it, and then checks them against memory.
 The same file cannot be added twice; Echo says where the existing copy is.
 
@@ -57,6 +57,12 @@ A past decision means an earlier decision already covers the new topic.
 A potential solution means a similar problem was fixed before.
 A related lesson means the team learned something relevant before.
 Each echo explains why it is relevant, shows the evidence from both documents, and lists what still applies and what to check. Writers can mark an echo Useful or Dismiss it.
+
+Forgotten knowledge discovery
+Echo surfaces knowledge people have forgotten they had, without being asked. Every time a document is added, Echo compares its problems, decisions and changes with everything in memory, across all projects and documents, and shows the matches as echoes.
+For example, when a team reports a technical issue, Echo can find a fix another team documented months earlier in an unrelated project report.
+Each echo card shows where the knowledge came from and how old it is, for example "From project Orion · 3 months earlier", explains why it matters now, and links to the exact quote in the original document.
+Ask does the same: under an answer, "You may have forgotten" lists past knowledge connected to the documents the answer used, even when the question did not ask for it.
 
 Decision reviews
 A newer document never replaces a decision on its own. When a new document may change or contradict a decision, Echo puts it in Decision reviews, and a person in writer mode confirms or dismisses it.

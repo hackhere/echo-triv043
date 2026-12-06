@@ -178,9 +178,23 @@ def _topic_line(topic: tuple[str, ...]) -> str:
 def build_prompt(text: str, *, title: str, source_type: str, project: str, source_date: str | None,
                  existing_topics: list[tuple[str, ...]]) -> str:
     topics = "\n".join(_topic_line(t) for t in existing_topics) or "(none yet)"
+    shown, cut = ai_window(text)
+    note = f" (the first {len(shown):,} of {len(text):,} characters)" if cut else ""
     return (f"Document title: {title}\nSource type: {source_type}\nProject: {project}\n"
             f"Source date: {source_date or 'unknown'}\n\nExisting topic keys:\n{topics}\n\n"
-            f"Document text:\n<<<\n{text}\n>>>")
+            f"Document text{note}:\n<<<\n{shown}\n>>>")
+
+
+AI_TEXT_CHARS = 60_000   # about 15,000 tokens: what the model reads of a large document (all of it stays searchable)
+
+
+def ai_window(text: str) -> tuple[str, bool]:
+    """The part of a document the model reads: all of it up to AI_TEXT_CHARS, else that many
+    characters cut at a paragraph or line break. Returns (text, was_cut)."""
+    if len(text) <= AI_TEXT_CHARS:
+        return text, False
+    end = max(text.rfind("\n\n", 0, AI_TEXT_CHARS), text.rfind("\n", 0, AI_TEXT_CHARS))
+    return text[:end if end > AI_TEXT_CHARS // 2 else AI_TEXT_CHARS], True
 
 
 def clean_items(raw: list[ExtractedItem], text: str, chunks: list[Chunk],
@@ -247,4 +261,7 @@ def extract_items(text: str, chunks: list[Chunk], *, title: str, source_type: st
     items, warnings = clean_items(out.items, text, chunks, page_starts)
     if not items:
         warnings.append("No decisions, issues or lessons with a verifiable quote were found in this document.")
+    if ai_window(text)[1]:
+        warnings.append(f"Large document: facts were read from the first {AI_TEXT_CHARS:,} characters; "
+                        "the whole text is stored and searchable.")
     return Extraction(summary=_clip(out.summary, 600) or "", items=items, warnings=warnings)

@@ -25,11 +25,11 @@ from typing import Any
 
 import psycopg
 
-from core import db, discover, documents, llm, memory
+from core import crypto, db, discover, documents, llm, memory, vectors
 from core.chunk import chunk_text
 from core.errors import EchoError
 from core.extract import extract_items
-from core.parse import ParsedText, parse_paste, parse_upload
+from core.parse import MAX_FILE_TEXT_CHARS, MAX_TEXT_CHARS, ParsedText, parse_paste, parse_upload
 from core.records import SOURCE_TYPES
 
 log = logging.getLogger("echo.ingest")
@@ -113,6 +113,9 @@ def chunk_context(title: str, project: str) -> str:
     return " ".join(" ".join(x.split()) for x in (title, project) if x and x.strip())
 
 
+SOURCE_FIELD = "documents.source_text"   # encrypted at rest (core/crypto.py)
+
+
 def _save(doc_id: str, digest: str, parsed: ParsedText, meta: tuple[str, str, str, str | None],
           summary: str, chunks: list, items: list[dict[str, Any]], warnings: list[str]) -> None:
     title, source_type, project, source_date = meta
@@ -121,7 +124,7 @@ def _save(doc_id: str, digest: str, parsed: ParsedText, meta: tuple[str, str, st
             """insert into documents (id, title, source_type, project, source_date, content_hash, source_text,
                                       page_starts, summary, status, discovery_status, warnings)
                values (%s,%s,%s,%s,%s,%s,%s,%s,%s,'ready','skipped',%s)""",
-            (doc_id, title, source_type, project, source_date, digest, parsed.text,
+            (doc_id, title, source_type, project, source_date, digest, crypto.encrypt(parsed.text, SOURCE_FIELD),
              parsed.page_starts or [], summary or None, warnings),
         )
         chunk_ids = {c.index: f"ch_{doc_id}_{c.index + 1}" for c in chunks}
@@ -166,8 +169,10 @@ def run_discovery(doc_id: str) -> tuple[list[dict[str, Any]], str]:
 
 
 def ingest_document(*, title: str, source_type: str, project: str, source_date: str | None = None,
-                    text: str | None = None, filename: str | None = None, data: bytes | None = None) -> dict[str, Any]:
-    """Store one document from an uploaded file (filename + data) or pasted text."""
+                    text: str | None = None, filename: str | None = None, data: bytes | None = None,
+                    from_file: bool = False) -> dict[str, Any]:
+    """Store one document from an uploaded file (filename + data) or pasted text. from_file: the text
+    came out of an uploaded file (an email or transcript), so the file text limit applies, not the paste one."""
     meta = _validate(title, source_type, project, source_date)
     has_text = bool(text and text.strip())
     if data is None and not has_text:
@@ -175,7 +180,8 @@ def ingest_document(*, title: str, source_type: str, project: str, source_date: 
     if data is not None and has_text:
         raise EchoError("bad_request", "Send either a file or pasted text, not both.")
     t0 = time.monotonic()
-    parsed = parse_upload(filename or "upload.txt", data) if data is not None else parse_paste(text or "")
+    parsed = (parse_upload(filename or "upload.txt", data) if data is not None
+              else parse_paste(text or "", MAX_FILE_TEXT_CHARS if from_file else MAX_TEXT_CHARS))
     digest = content_hash(parsed.text)
     if existing := _existing_id(digest):
         raise _duplicate(existing)
@@ -197,10 +203,12 @@ def ingest_document(*, title: str, source_type: str, project: str, source_date: 
         raise
 
     t_saved = time.monotonic()
+    vectors.index_document(doc_id)        # before discovery, so discovery can search by meaning too
+    t_embed = time.monotonic()
     alerts, _ = run_discovery(doc_id)
     t_discover = time.monotonic()
-    timings = {"parse": _ms(t0, t_parse), "extract": _ms(t_parse, t_extract), "embed": 0,
-               "discover": _ms(t_saved, t_discover)}
+    timings = {"parse": _ms(t0, t_parse), "extract": _ms(t_parse, t_extract), "embed": _ms(t_saved, t_embed),
+               "discover": _ms(t_embed, t_discover)}
     db.fetch_one("update documents set timings_ms = %s::jsonb where id = %s returning id", (json.dumps(timings), doc_id))
     return {"document": documents.get_document(doc_id), "alerts": alerts, "warnings": warnings, "timings_ms": timings}
 

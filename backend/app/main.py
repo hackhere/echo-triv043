@@ -16,14 +16,14 @@ import os
 import pathlib
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import errors
 from app.routers import connectors, documents, echo, memory, system
-from core import db
+from core import db, vectors
 from core.config import Settings, get_settings
 
 log = logging.getLogger("echo")
@@ -40,6 +40,7 @@ def create_app(settings: Settings | None = None, *, connect_db: bool = True) -> 
             except Exception as exc:  # start anyway; /api/health shows db: down
                 log.error("could not apply the database schema: %s", type(exc).__name__)
             db.init_pool(settings.database_url, max_size=6)
+            vectors.start_background_sync()   # Qdrant: create collections, load the model, index what is missing
         yield
         if connect_db:
             db.close_pool()
@@ -59,12 +60,46 @@ def create_app(settings: Settings | None = None, *, connect_db: bool = True) -> 
         allow_headers=["Content-Type", "X-Writer-Passcode"],
         max_age=600,
     )
+    install_transport_security(app)
     errors.install(app)
     for router in (system.router, documents.router, echo.router, memory.router, connectors.router):
         app.include_router(router, prefix="/api")
 
     mount_ui(app, settings)
     return app
+
+
+_LOCAL = ("localhost", "127.0.0.1", "[::1]")
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",          # no guessing file types
+    "X-Frame-Options": "DENY",                    # the page cannot be framed by another site
+    "Referrer-Policy": "no-referrer",             # links never leak the page address
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
+HSTS = "max-age=31536000; includeSubDomains"      # browsers use only HTTPS for a year
+
+
+def install_transport_security(app: FastAPI) -> None:
+    """Encryption in transit between the browser and Echo. Render ends TLS in front of the app and says
+    how the request arrived in X-Forwarded-Proto: plain HTTP is redirected to HTTPS, HTTPS answers carry
+    HSTS so the browser never tries HTTP again, and API answers are never stored by browsers or proxies.
+    Requests to localhost (development) are left on HTTP."""
+
+    @app.middleware("http")
+    async def transport_security(request: Request, call_next):
+        host = (request.headers.get("host") or "").rsplit(":", 1)[0]
+        proto = request.headers.get("x-forwarded-proto", request.url.scheme).split(",")[0].strip().lower()
+        local = host in _LOCAL
+        if proto == "http" and not local and "x-forwarded-proto" in request.headers:
+            return RedirectResponse(str(request.url.replace(scheme="https")), status_code=308)
+        response = await call_next(request)
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        if proto == "https":
+            response.headers["Strict-Transport-Security"] = HSTS
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
 
 
 # The website (ui-ux/prototype) is served by this same app, so one deployment is the whole product and the
@@ -107,4 +142,5 @@ def mount_ui(app: FastAPI, settings: Settings) -> None:
 
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+logging.getLogger("httpx").setLevel(logging.WARNING)   # no per-request lines (they show the Qdrant cluster address)
 app = create_app()  # building the app does not touch the database; that happens at start-up (lifespan)

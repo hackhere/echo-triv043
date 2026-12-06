@@ -18,7 +18,7 @@
 | Writer mode | Endpoints marked ✍️ need the header `X-Writer-Passcode: <passcode>`. The presenter types the passcode into the UI. Keep it in memory or `sessionStorage` only, never in frontend code or env vars. |
 | CORS | The backend allows `http://localhost:5173` and the Vercel production URL (env `CORS_ORIGINS`) |
 | Timeouts | Use a **90 s** client timeout. Typical times: upload 15–60 s · ask 3–10 s · check 5–20 s · first request after idle up to ~60 s (free-hosting cold start). |
-| Limits | File ≤ 5 MB; extracted text ≤ 20,000 chars; types `.pdf` `.txt` `.md` (`.docx` later); question ≤ 500 chars; history ≤ 6 turns; check text ≤ 5,000 chars |
+| Limits | File ≤ 200 MB; text from a file ≤ 5,000,000 chars (facts are read from the first 60,000); pasted text ≤ 20,000 chars; types `.pdf` `.txt` `.md` (`.docx` later); question ≤ 500 chars; history ≤ 6 turns; check text ≤ 5,000 chars |
 
 ## 2. Errors
 

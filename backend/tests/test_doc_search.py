@@ -50,3 +50,26 @@ def test_search_endpoint_shape(monkeypatch):
     r = c.get("/api/documents/search", params={"q": "atlas"})
     assert r.status_code == 200 and r.json()["results"][0]["document"]["id"] == "D05"
     assert c.get("/api/documents/search").status_code == 400
+
+
+def test_vector_ranking_joins_the_fusion(monkeypatch):
+    """Qdrant's ids go into the same SQL as an ordered array; with Qdrant off the array is empty."""
+    from core import search, vectors
+    seen = {}
+    monkeypatch.setattr(search.db, "fetch_all", lambda sql, p: seen.update(p) or [])
+    search.search_chunks("emails going to spam")
+    assert seen["vec"] == []
+    monkeypatch.setattr(vectors, "enabled", lambda: True)
+    monkeypatch.setattr(vectors, "ready", lambda: True)
+    monkeypatch.setattr(vectors, "embed_query", lambda t: [0.1] * vectors.DIM)
+    monkeypatch.setattr(vectors, "nearest", lambda name, v, k, ex=None: ["ch_a", "ch_b"])
+    search.search_chunks("emails going to spam")
+    assert seen["vec"] == ["ch_a", "ch_b"]
+
+
+def test_vector_point_ids_are_stable_uuids():
+    from core import vectors
+    import uuid
+    a = vectors.point_id("ch_doc_1_1")
+    assert a == vectors.point_id("ch_doc_1_1") and uuid.UUID(a)
+    assert a != vectors.point_id("ch_doc_1_2")

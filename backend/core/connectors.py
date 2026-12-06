@@ -193,7 +193,7 @@ def import_file(filename: str, data: bytes, *, project: str, title: str | None =
     if title and kind == "email":
         doc["title"] = title
     return ingest.ingest_document(title=doc["title"], source_type=doc["source_type"], project=project,
-                                  source_date=source_date or doc["source_date"], text=doc["text"])
+                                  source_date=source_date or doc["source_date"], text=doc["text"], from_file=True)
 
 
 # ---------------------------------------------------------------- mailbox (IMAP)

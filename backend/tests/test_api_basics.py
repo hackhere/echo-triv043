@@ -38,7 +38,10 @@ def test_settings_come_from_test_env_not_real_file():
 
 def test_health_reports_db_state(client, monkeypatch):
     monkeypatch.setattr(db, "ping", lambda *a, **k: True)
-    assert client.get("/api/health").json() == {"status": "ok", "db": "ok", "version": "0.1.0"}
+    body = client.get("/api/health").json()
+    assert {k: body[k] for k in ("status", "db", "version")} == {"status": "ok", "db": "ok", "version": "0.1.0"}
+    assert body["vectors"] == {"mode": "off", "ready": False, "model": None}
+    assert body["encryption"]["at_rest"] == "off"
     monkeypatch.setattr(db, "ping", lambda *a, **k: False)
     assert client.get("/api/health").json()["db"] == "down"
 

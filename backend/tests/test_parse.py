@@ -1,7 +1,7 @@
 import pytest
 
 from conftest import make_pdf
-from core.parse import MAX_TEXT_CHARS, ParseError, clean, parse_paste, parse_upload
+from core.parse import MAX_TEXT_CHARS, MAX_UPLOAD_BYTES, ParseError, clean, parse_paste, parse_upload
 
 BODY = "We chose Postgres over MongoDB because billing needs joins and transactions."
 
@@ -33,8 +33,8 @@ def test_unsupported_types():
     assert code_of(parse_upload, "data.txt", b"\x00\x01\x02" + BODY.encode()) == "unsupported_type"
 
 
-def test_file_too_large():
-    assert code_of(parse_upload, "big.txt", b"a" * (5 * 1024 * 1024 + 1)) == "too_large"
+def test_file_too_large():  # 200 MB limit
+    assert code_of(parse_upload, "big.txt", b"a" * (MAX_UPLOAD_BYTES + 1)) == "too_large"
 
 
 def test_text_over_char_limit_is_rejected_not_cut():

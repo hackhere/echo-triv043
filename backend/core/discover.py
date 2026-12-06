@@ -33,9 +33,10 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, BeforeValidator, Field
 
-from core import db, llm, memory, records, search
+from core import crypto, db, llm, memory, records, search
 from core.chunk import locator_finder
 from core.errors import EchoError
+from core.extract import ai_window
 from core.quotes import locate
 
 log = logging.getLogger("echo.discover")
@@ -173,7 +174,7 @@ def _describe(cid: str, r: dict[str, Any]) -> str:
 
 def build_prompt(header: str, new_text: str, triggers: list[tuple[str, dict[str, Any] | None, str]],
                  candidate_ids: dict[str, dict[str, Any]], pairs: dict[str, list[str]]) -> str:
-    lines = [header, "<<<", new_text, ">>>", "", "NEW items:"]
+    lines = [header, "<<<", ai_window(new_text)[0], ">>>", "", "NEW items:"]
     for nid, _, desc in triggers:
         lines.append(f"{nid}: {desc}")
         lines.append(f"   compare with: {', '.join(pairs[nid])}")
@@ -345,6 +346,7 @@ def discover_for_document(document_id: str) -> list[dict[str, Any]]:
                        " from documents where id = %s", (document_id,))
     if doc is None:
         raise EchoError("not_found", f"No document with id {document_id}.")
+    doc["source_text"] = crypto.decrypt(doc["source_text"], "documents.source_text")
     rows = db.fetch_all(records.ITEM_SELECT + " where i.document_id = %s and i.type = any(%s) order by i.ordinal",
                         (document_id, list(TRIGGER_TYPES)))[:MAX_TRIGGERS]
     with ThreadPoolExecutor(max_workers=CANDIDATE_WORKERS) as pool:   # ~3 round trips per trigger

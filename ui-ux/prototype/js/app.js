@@ -513,7 +513,7 @@ async function submitUpload(e) {
   } else if (!file) errs.push('Choose a file.');
   else {
     if (!/\.(pdf|txt|md|markdown|eml|vtt|srt)$/i.test(file.name)) errs.push('Use a PDF, TXT, Markdown, .eml, .vtt or .srt file.');
-    if (file.size > 5 * 1024 * 1024) errs.push('This file is larger than 5 MB.');
+    if (file.size > 200 * 1024 * 1024) errs.push('This file is larger than 200 MB.');
   }
   const viaConnector = S.upMode === 'file' && file && CONNECTOR_FILE.test(file.name);   // title and type come from the file
   if (!title && !viaConnector) errs.push('Add a title.');
@@ -599,6 +599,18 @@ function renderFound(r, fresh) {
 }
 
 /* ---------- Echo card ---------- */
+// Generated text names documents by id ("doc_1f94a56f43be"); readers see the title instead.
+const withTitles = s => String(s || '').replace(/\bdoc_[0-9a-f]{12}\b/g, id => { const d = S.docs.find(x => x.id === id); return d ? `“${d.title}”` : id; });
+// "From project Orion · 3 months earlier": how far away (project) and how long ago (time) the past knowledge was written.
+function forgotTag(a) {
+  const p = a.prior, td = a.trigger.document_id && S.docs.find(d => d.id === a.trigger.document_id);
+  if (!td) return '';
+  const bits = [];
+  if (td.project && p.project && td.project !== p.project) bits.push('From project ' + p.project);
+  const days = td.source_date && p.source_date ? (new Date(td.source_date) - new Date(p.source_date)) / 864e5 : NaN;
+  if (days >= 1) bits.push(days < 45 ? `${Math.round(days)} day${Math.round(days) === 1 ? '' : 's'} earlier` : `${Math.round(days / 30.4)} months earlier`);
+  return bits.join(' · ');
+}
 const memChip = s => s && s !== 'none' ? `<span class="state ${esc(s)}">${esc(MEM[s] || cap(s))}</span>` : '';
 const apprChip = s => s && s !== 'unknown' ? `<span class="state ${esc(s)}">${esc(cap(s))}</span>` : '';
 function alertCard(a, o = {}) {
@@ -628,10 +640,11 @@ function alertCard(a, o = {}) {
       <span class="kind k-${esc(a.kind)}">${icon(k.icon)}${k.label}</span>
       ${a.strength === 'strong' ? '' : '<span class="strength weak">Needs review</span>'}
       <span class="route">${route}</span>
+      ${forgotTag(a) ? `<span class="forgot-age" title="Forgotten knowledge: written earlier, often in another project">${icon('clock')}${esc(forgotTag(a))}</span>` : ''}
       ${isDraft ? '<span class="ec-meta">Draft check · not saved</span>' : ''}
     </header>
     <h3 class="ec-title">${esc(p.title)}</h3>
-    <p class="ec-why">${esc(a.why_relevant)}</p>
+    <p class="ec-why">${esc(withTitles(a.why_relevant))}</p>
     <details class="ec-more"${o.fresh ? ' open' : ''}>
     <summary>Show evidence, what still applies and what to check</summary>
     <div class="ec-grid">
@@ -641,12 +654,12 @@ function alertCard(a, o = {}) {
         <div class="chips">${memChip(p.memory_state)}${apprChip(p.approval_state)}</div>
       </section>
       <section class="ec-part"><h4><span class="n">02</span>Why it matters now<span class="gen">Generated</span></h4>
-        <p>${esc(a.why_relevant)}</p>
+        <p>${esc(withTitles(a.why_relevant))}</p>
         <blockquote class="evidence"><p>${esc(t.quote.text)}</p><footer>${trigFoot}</footer></blockquote>
       </section>
     </div>
     <section class="ec-part ec-applies"><h4><span class="n">03</span>Still applies?<span class="scope ${esc(a.scope_match)}">${SCOPE[a.scope_match] || 'Scope unclear'}</span></h4>${assumptions}</section>
-    <section class="ec-part ec-check"><h4><span class="n">04</span>Suggested check<span class="advice">Advice, not fact</span></h4><p>${esc(a.next_check)}</p></section>
+    <section class="ec-part ec-check"><h4><span class="n">04</span>Suggested check<span class="advice">Advice, not fact</span></h4><p>${esc(withTitles(a.next_check))}</p></section>
     </details>
     <footer class="ec-actions">${acts.join('')}</footer>
   </article>`;
@@ -833,7 +846,18 @@ function answerHTML(t, i) {
   const n = r.claims.length;
   const toggle = r.answer ? `<button class="pts-toggle" type="button" data-act="pts" data-i="${i}" aria-expanded="${open}">${open ? '− Hide the evidence' : `+ Show the evidence: ${n} quoted point${n === 1 ? '' : 's'}`}</button>` : '';
   const srcs = r.sources.map(s => `<button class="src-btn" type="button" data-act="src" data-t="${i}" data-ref="${esc(s.ref)}"><span class="chip as">${esc(s.ref)}</span>${esc(s.document_title)}${s.label ? `<span class="state ${esc(s.label)}">${esc(SRC_LABEL[s.label] || s.label)}</span>` : ''}</button>`).join('');
-  return `<article class="answer st-${esc(r.status)}">${hud}${sq}${reply}${toggle}${claims}${gaps}<div class="srcs"><span class="srcs-h">Sources</span>${srcs}</div></article>`;
+  return `<article class="answer st-${esc(r.status)}">${hud}${sq}${reply}${toggle}${claims}${gaps}<div class="srcs"><span class="srcs-h">Sources</span>${srcs}</div>${forgottenHTML(r.forgotten)}</article>`;
+}
+// Forgotten Knowledge Discovery inside Ask: past knowledge connected to the cited documents, asked for or not.
+function forgottenHTML(list) {
+  if (!list || !list.length) return '';
+  return `<section class="forgot-box" aria-label="Connected past knowledge"><p class="forgot-h">${icon('clock')}You may have forgotten</p>${list.map(a => {
+    const k = KIND[a.kind] || KIND.related_lesson, p = a.prior;
+    const age = forgotTag(a);
+    return `<div class="forgot-item"><p class="forgot-top"><span class="kind k-${esc(a.kind)}">${icon(k.icon)}${k.label}</span>${age ? `<span class="forgot-age">${esc(age)}</span>` : ''}</p>
+      <p class="forgot-title">${esc(p.title)}</p><p class="forgot-why">${esc(withTitles(a.why_relevant))}</p>
+      <a class="forgot-src" href="#doc-${esc(p.document_id)}" data-act="open-src" data-doc="${esc(p.document_id)}" data-quote="${esc(p.quote.text)}">${icon('doc')}${esc(p.document_title)} · ${esc(p.project)} · ${fmtDate(p.source_date)}</a></div>`;
+  }).join('')}</section>`;
 }
 function renderEvidence() {
   const el = $('#evidence');
@@ -963,7 +987,7 @@ function renderAttach() {
 function attachFile(file) {
   if (!file) return;
   const err = !CHAT_FILE.test(file.name) ? 'Use a PDF, TXT, Markdown, .eml, .vtt or .srt file.'
-    : file.size > 5 * 1024 * 1024 ? 'This file is larger than 5 MB.' : '';
+    : file.size > 200 * 1024 * 1024 ? 'This file is larger than 200 MB.' : '';
   $('#askErr').textContent = err;
   if (err) return;
   S.attach = file; renderAttach(); $('#q').focus();
@@ -1294,10 +1318,10 @@ function contextTurns(c) {
           { role: 'assistant', content: `Understood: “this document”, “this” and “it” mean the document “${c.title}”.` }];
 }
 function drawerStarters(c) {
-  const b = (q, live) => `<button class="starter${live ? ' live-only' : ''}" type="button" data-act="starter">${esc(q)}</button>`;
+  const b = (q, live) => `<button class="starter${live ? ' live-only' : ' mock-only'}" type="button" data-act="starter">${esc(q)}</button>`;
   if (c) return b('Summarize this document.', 1) + b('What decisions does this document record?', 1) + b('Is anything in this document out of date?', 1);
-  if (S.view === 'echo') return b('What did we decide about the Atlas launch date?', 1) + b('What lessons have we learned about timezones?', 1) + b('Why did we choose PostgreSQL for tracking events?');
-  return b('Why did we choose PostgreSQL for tracking events?') + b('Give me an overview of the Atlas project.', 1) + b('How do I add a document to Echo?', 1);
+  if (S.view === 'echo') return b('Should the Mobile App switch to QuickMail?', 1) + b('What did we learn about emails going to spam?', 1) + b('Why did we choose PostgreSQL for tracking events?');
+  return b('Why did we choose PostgreSQL for tracking events?') + b('Why are customer emails going to spam?', 1) + b('How do I add a document to Echo?', 1);
 }
 function paintDrawer() {
   if (!S.drawer) return;

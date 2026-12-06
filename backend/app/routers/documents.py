@@ -15,7 +15,7 @@ from app import schemas
 from app.deps import require_writer, search_limiter, upload_limiter
 from core import db, documents, ingest
 from core.errors import EchoError
-from core.parse import MAX_UPLOAD_BYTES, ParseError
+from core.parse import MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, ParseError
 
 router = APIRouter(tags=["documents"])
 
@@ -49,7 +49,7 @@ def upload_document(
     if file is not None and file.filename:
         data = file.file.read(MAX_UPLOAD_BYTES + 1)
         if len(data) > MAX_UPLOAD_BYTES:
-            raise ParseError("too_large", "The file is larger than the 5 MB limit.")
+            raise ParseError("too_large", f"The file is larger than the {MAX_UPLOAD_MB} MB limit.")
         filename = file.filename
     return ingest.ingest_document(title=title, source_type=source_type, project=project, source_date=source_date or None,
                                   text=text, filename=filename, data=data)

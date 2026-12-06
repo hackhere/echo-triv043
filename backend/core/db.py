@@ -15,12 +15,14 @@ Status: built.
 from __future__ import annotations
 
 import logging
+import os
 import pathlib
 import secrets
 from contextlib import contextmanager
 from typing import Any, Iterator
 
 import psycopg
+import psycopg.conninfo
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
@@ -30,6 +32,21 @@ SEARCH_PATH = "echo, public, extensions"
 TABLES = ("documents", "chunks", "items", "links", "alerts", "query_runs", "gaps", "llm_calls")
 
 _pool: ConnectionPool | None = None
+_LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1", "")
+
+
+def tls_options(database_url: str) -> dict[str, str]:
+    """Encryption in transit to the database. A remote database must use TLS ("require"); with
+    DATABASE_SSLROOTCERT (Supabase's CA certificate file) the server's identity is verified too
+    ("verify-full"), which also stops a man-in-the-middle. A database on this machine is exempt."""
+    try:
+        host = psycopg.conninfo.conninfo_to_dict(database_url).get("host") or ""
+    except psycopg.ProgrammingError:
+        host = ""
+    if host in _LOCAL_HOSTS:
+        return {}
+    cert = os.environ.get("DATABASE_SSLROOTCERT", "").strip()
+    return {"sslmode": "verify-full", "sslrootcert": cert} if cert else {"sslmode": "require"}
 
 
 def new_id(prefix: str) -> str:
@@ -52,7 +69,8 @@ def init_pool(database_url: str, *, min_size: int = 1, max_size: int = 4) -> Non
         database_url,
         min_size=min_size,
         max_size=max_size,
-        kwargs={"row_factory": dict_row, "prepare_threshold": None, "connect_timeout": 10, "autocommit": True},
+        kwargs={"row_factory": dict_row, "prepare_threshold": None, "connect_timeout": 10, "autocommit": True,
+                **tls_options(database_url)},
         configure=_configure,
         timeout=15,
         name="echo",
@@ -115,6 +133,17 @@ def execute(sql: str, params: Any = None) -> int:
         return cur.rowcount
 
 
+def tls_in_use() -> bool | None:
+    """Whether the pool's connection to the database is encrypted (None if unknown)."""
+    if _pool is None:
+        return None
+    try:
+        with _pool.connection(timeout=3) as conn:
+            return bool(conn.pgconn.ssl_in_use)
+    except Exception:
+        return None
+
+
 def ping(timeout_s: float = 3.0) -> bool:
     """True when a trivial query succeeds within the timeout. Used by /api/health."""
     if _pool is None:
@@ -131,17 +160,19 @@ def ping(timeout_s: float = 3.0) -> bool:
 def apply_schema(database_url: str) -> None:
     """Create or update every Echo table (idempotent). Uses its own short-lived connection."""
     sql = SCHEMA_FILE.read_text(encoding="utf-8")
-    with psycopg.connect(database_url, autocommit=True, prepare_threshold=None, connect_timeout=10) as conn:
+    with psycopg.connect(database_url, autocommit=True, prepare_threshold=None, connect_timeout=10,
+                         **tls_options(database_url)) as conn:
         conn.execute(sql)
 
 
 def reset_schema(database_url: str) -> None:
     """Drop all Echo data and recreate the tables. Only for scripts (seed --reset), never an endpoint."""
-    with psycopg.connect(database_url, autocommit=True, prepare_threshold=None, connect_timeout=10) as conn:
+    with psycopg.connect(database_url, autocommit=True, prepare_threshold=None, connect_timeout=10,
+                         **tls_options(database_url)) as conn:
         conn.execute("drop schema if exists echo cascade")
     apply_schema(database_url)
 
 
 def table_counts(database_url: str) -> dict[str, int]:
-    with psycopg.connect(database_url, prepare_threshold=None, connect_timeout=10) as conn:
+    with psycopg.connect(database_url, prepare_threshold=None, connect_timeout=10, **tls_options(database_url)) as conn:
         return {t: conn.execute(f"select count(*) from echo.{t}").fetchone()[0] for t in TABLES}

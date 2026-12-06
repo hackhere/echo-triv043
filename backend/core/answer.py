@@ -33,7 +33,7 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, BeforeValidator, Field
 
-from core import db, guide, llm, memory, records, search
+from core import crypto, db, guide, llm, memory, records, search
 from core.errors import EchoError
 from core.quotes import locate
 
@@ -175,7 +175,10 @@ select d.id, d.title, d.source_type, d.project, d.source_date, d.summary, d.sour
 
 
 def load_memory(hit_doc_ids: list[str]) -> list[dict[str, Any]]:
-    return db.fetch_all(MEMORY_SQL, {"hit_docs": hit_doc_ids, "n": MAX_OVERVIEW_DOCS})
+    rows = db.fetch_all(MEMORY_SQL, {"hit_docs": hit_doc_ids, "n": MAX_OVERVIEW_DOCS})
+    for r in rows:
+        r["source_text"] = crypto.decrypt(r["source_text"], "documents.source_text")
+    return rows
 
 
 def opening(text: str) -> str:
@@ -375,6 +378,29 @@ def _renumber(claims: list[dict[str, Any]], hits: list[dict[str, Any]],
     return claims, sources
 
 
+MAX_FORGOTTEN = 3
+
+
+def forgotten_knowledge(sources: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Forgotten Knowledge Discovery inside Ask: the echoes that connect the documents an answer cites
+    to knowledge elsewhere in memory (often another project, months older), with why each matters and
+    its quoted source. Past knowledge the answer did not cite comes first; dismissed echoes are left out.
+    No model call: discovery already found and explained these links when the documents were added."""
+    cited = sorted({s["document_id"] for s in sources} - {guide.GUIDE_ID})
+    if not cited:
+        return []
+    rows = records.fetch_alerts(
+        "a.review_status <> 'dismissed' and (a.trigger_document_id = any(%(d)s)"
+        " or a.prior_item_id in (select id from items where document_id = any(%(d)s)))", {"d": cited})
+    rows.sort(key=lambda a: (a["prior"]["document_id"] in cited, a["strength"] != "strong"))
+    out, seen = [], set()
+    for a in rows:
+        if a["prior"]["id"] not in seen:
+            seen.add(a["prior"]["id"])
+            out.append(a)
+    return out[:MAX_FORGOTTEN]
+
+
 def answer_question(question: str, history: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     t0 = time.monotonic()
     question = " ".join((question or "").split())
@@ -418,7 +444,10 @@ def answer_question(question: str, history: list[dict[str, Any]] | None = None) 
     db.fetch_one(
         """insert into query_runs (id, question, standalone_question, status, claims, source_document_ids, latency_ms)
            values (%s, %s, %s, %s, %s::jsonb, %s, %s) returning id""",
-        (run_id, question, q, status, json.dumps(claims), sorted({s["document_id"] for s in sources}), latency))
+        (run_id, crypto.encrypt(question, "query_runs.question"), crypto.encrypt(q, "query_runs.standalone_question"),
+         status, json.dumps(crypto.encrypt(json.dumps(claims), "query_runs.claims") if crypto.enabled() else claims),
+         sorted({s["document_id"] for s in sources}), latency))
     return {"run_id": run_id, "status": status, "standalone_question": q, "answer": reply, "claims": claims,
             "sources": sources, "gaps": gaps, "retrieval_mode": "lexical_only", "latency_ms": latency,
-            "memory_scope": "full_text" if full else "overview", "documents_read": len(docs)}
+            "memory_scope": "full_text" if full else "overview", "documents_read": len(docs),
+            "forgotten": forgotten_knowledge(sources) if sources else []}

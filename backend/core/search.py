@@ -1,6 +1,10 @@
-"""B5 · Search memory without embeddings (Adaption has no embeddings endpoint).
+"""B5 · Hybrid search: Postgres word and fuzzy rankings plus a Qdrant meaning ranking.
 
-Ranked lists from Postgres, merged by reciprocal rank fusion (RRF, k = 60):
+Ranked lists, merged by reciprocal rank fusion (RRF, k = 60):
+  - meaning (vectors): the nearest chunks or items in Qdrant (core/vectors.py), found by an
+    embedding of the question, so different wording with the same meaning still matches.
+    Qdrant returns ids in order; they go into the same SQL statement as an ordered array, so
+    the search is still one database round trip. Without Qdrant the list is simply empty;
   - full-text search over chunks: the question's words OR-ed together (plainto_tsquery with
     & turned into |, so a question does not need every word to match), ranked with ts_rank_cd.
     Each chunk is searched together with its document's title and project (chunks.context), so
@@ -22,7 +26,7 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any
 
-from core import db
+from core import db, vectors
 from core.records import ITEM_SELECT
 
 RRF_K = 60
@@ -35,6 +39,7 @@ _OR_QUERY = "replace(plainto_tsquery('english', %(q)s)::text, '&', '|')::tsquery
 
 CHUNK_LISTS = f"""
 with q as (select {_OR_QUERY} as query),
+vec as (select v.id, v.r from unnest(%(vec)s::text[]) with ordinality as v(id, r)),
 fts as (
   select c.id, row_number() over (order by ts_rank_cd(c.tsv, q.query, 32) desc, c.id) as r
     from chunks c, q where c.tsv @@ q.query),
@@ -47,10 +52,12 @@ itm as (
 select 'fts' as list, id, r from fts where r <= %(depth)s
 union all select 'tri', id, r from tri where r <= %(depth)s
 union all select 'itm', id, r from itm where r <= %(depth)s
+union all select 'vec', id, r from vec where r <= %(depth)s
 """
 
 ITEM_LISTS = f"""
 with q as (select {_OR_QUERY} as query),
+vec as (select v.id, v.r from unnest(%(vec)s::text[]) with ordinality as v(id, r)),
 fts as (
   select i.id, row_number() over (order by ts_rank_cd(i.tsv, q.query, 32) desc, i.id) as r
     from items i, q where i.tsv @@ q.query and i.document_id is distinct from %(exclude)s),
@@ -60,6 +67,7 @@ tri as (
            where i.document_id is distinct from %(exclude)s) i where s >= %(tmin)s)
 select 'fts' as list, id, r from fts where r <= %(depth)s
 union all select 'tri', id, r from tri where r <= %(depth)s
+union all select 'vec', id, r from vec where r <= %(depth)s
 """
 
 
@@ -86,8 +94,21 @@ def spread(ranked: list[dict[str, Any]], k: int, per_doc: int = PER_DOCUMENT) ->
     return picked + rest[:k - len(picked)]
 
 
-def _params(query: str, exclude: str | None = None) -> dict[str, Any]:
-    return {"q": query[:MAX_QUERY_CHARS], "tmin": TRIGRAM_MIN, "depth": LIST_DEPTH, "exclude": exclude}
+def _params(query: str, exclude: str | None = None, vec: list[str] | None = None) -> dict[str, Any]:
+    return {"q": query[:MAX_QUERY_CHARS], "tmin": TRIGRAM_MIN, "depth": LIST_DEPTH, "exclude": exclude,
+            "vec": vec or []}
+
+
+def _nearest(collection: str, text: str, *, question: bool, exclude: str | None = None) -> list[str]:
+    """Qdrant's ranking for this text, or [] when vector search is off, not ready or failing."""
+    if not vectors.enabled() or not vectors.ready():
+        return []
+    try:
+        text = text[:MAX_QUERY_CHARS]
+        vector = vectors.embed_query(text) if question else vectors.embed_passages([text])[0]
+    except Exception:
+        return []
+    return vectors.nearest(collection, vector, LIST_DEPTH, exclude)
 
 
 # The ranked lists and the rows they point at come back together: one round trip per search.
@@ -117,12 +138,14 @@ def search_chunks(query: str, *, k: int = 8) -> list[dict[str, Any]]:
     """Chunks for answering a question, best first, each with its document's metadata and score."""
     if not query.strip():
         return []
-    return spread(_ranked_rows(db.fetch_all(CHUNK_HITS, _params(query)), (*_RANK_KEYS, "id")), k)
+    vec = _nearest(vectors.CHUNKS, query, question=True)
+    return spread(_ranked_rows(db.fetch_all(CHUNK_HITS, _params(query, vec=vec)), (*_RANK_KEYS, "id")), k)
 
 
 def search_items(text: str, *, k: int = 8, exclude_document_id: str | None = None) -> list[dict[str, Any]]:
     """Past items similar to new text (Echo discovery candidates): item rows plus a score."""
     if not text.strip():
         return []
-    hits = _ranked_rows(db.fetch_all(ITEM_HITS, _params(text, exclude_document_id)), _RANK_KEYS)[: k * 3]
+    vec = _nearest(vectors.ITEMS, text, question=False, exclude=exclude_document_id)
+    hits = _ranked_rows(db.fetch_all(ITEM_HITS, _params(text, exclude_document_id, vec)), _RANK_KEYS)[: k * 3]
     return spread(hits, k, per_doc=3)

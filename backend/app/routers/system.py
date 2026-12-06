@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from app import schemas
 from app.deps import auth_limiter, invite_key, passcode_ok, require_writer
 from app.errors import ApiError
-from core import db
+from core import crypto, db, vectors
 from core.config import get_settings
 
 router = APIRouter(tags=["system"])
@@ -26,7 +26,9 @@ class PasscodeIn(BaseModel):
 
 @router.get("/health", response_model=schemas.Health)
 def health() -> dict:
-    return {"status": "ok", "db": "ok" if db.ping() else "down", "version": get_settings().version}
+    return {"status": "ok", "db": "ok" if db.ping() else "down", "version": get_settings().version,
+            "vectors": vectors.status(),
+            "encryption": {**crypto.status(), "db_tls": db.tls_in_use()}}
 
 
 @router.post("/auth/check", dependencies=[Depends(auth_limiter)])

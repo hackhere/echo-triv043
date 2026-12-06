@@ -267,6 +267,7 @@ class AskResponse(BaseModel):
     answer: str = ""                                    # plain-language reply; the claims are its evidence
     memory_scope: Literal["full_text", "overview"] = "overview"   # full_text: every document was read in full
     documents_read: int = 0
+    forgotten: list[Alert] = Field(default_factory=list)   # echoes linking the cited documents to past knowledge
 
 
 # ---------- memory
@@ -314,10 +315,23 @@ class ReviewRequest(BaseModel):
 
 
 # ---------- misc
+class VectorStatus(BaseModel):
+    mode: Literal["cloud", "in-app", "off"]
+    ready: bool
+    model: str | None = None
+
+
+class EncryptionStatus(BaseModel):
+    at_rest: Literal["aes-256-gcm", "off"]       # app-level encryption of stored document text and questions
+    db_tls: bool | None = None                   # the connection to the database is encrypted (None: unknown)
+
+
 class Health(BaseModel):
     status: Literal["ok"]
     db: Literal["ok", "down"]
     version: str
+    vectors: VectorStatus | None = None
+    encryption: EncryptionStatus | None = None
 
 
 class Stats(BaseModel):

@@ -92,6 +92,7 @@ def test_the_reply_comes_back_with_refs_removed_and_is_empty_when_nothing_is_fou
     monkeypatch.setattr(answer.memory, "record_gap", lambda q: calls.append(q))
     monkeypatch.setattr(answer.db, "new_id", lambda p: "run_t")
     monkeypatch.setattr(answer.db, "fetch_one", lambda *a: None)
+    monkeypatch.setattr(answer.records, "fetch_alerts", lambda *a, **k: [])
     reply = answer.AnswerOut(status="answered", answer="Atlas was set to launch on 15 August (S1).",
                              claims=[{"text": "It was 15 August.", "evidence": [{"source": "S1", "quote": "Target launch date for Atlas is 15 August."}]}])
     monkeypatch.setattr(answer.llm, "generate_json", lambda *a, **k: reply)

@@ -1,12 +1,12 @@
 # Render Blueprint: one free web service runs the whole product (website + API).
-# Render dashboard -> New -> Blueprint -> pick this repository. It asks for the three secrets below
-# (sync: false); nothing secret is stored in this file. See docs/DEPLOY.md.
+# Render dashboard -> New -> Blueprint -> pick this repository. It asks for the secrets below
+# and Qdrant settings (sync: false); nothing secret is stored in this file. See docs/DEPLOY.md.
 services:
   - type: web
     name: echo-triv043
     runtime: python
     plan: free
-    region: singapore            # nearest Render region to the Supabase database (Tokyo)
+    region: singapore            # nearest Render region to the Supabase database
     buildCommand: pip install -r backend/requirements.txt
     startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
@@ -23,4 +23,12 @@ services:
       - key: DATABASE_URL          # Supabase -> Connect -> Session pooler URI
         sync: false
       - key: WRITER_PASSCODE       # any phrase; needed to upload, delete, review
+        sync: false
+      - key: QDRANT_URL            # "local" = Qdrant inside the app (fastest); or a Qdrant Cloud URL (https://...:6333)
+        sync: false
+      - key: QDRANT_API_KEY        # Qdrant Cloud -> cluster -> API Keys ("none" when QDRANT_URL=local)
+        sync: false
+      - key: ECHO_ENCRYPTION_KEY   # the same value as in backend/.env (scripts/make_encryption_key.py)
+        sync: false
+      - key: DATABASE_SSLROOTCERT  # optional: certs/prod-ca-2021.crt to verify Supabase's certificate
         sync: false

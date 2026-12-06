@@ -15,6 +15,10 @@ TEST_ENV = {
     "CORS_ORIGINS": "http://127.0.0.1:5500",
     # Blank (not absent) so the real backend/.env cannot fill them in: load_dotenv never overrides.
     "ADAPTION_BUDGET_CREDITS": "",
+    "QDRANT_URL": "off",          # tests never load the embedding model or reach Qdrant
+    "QDRANT_API_KEY": "",
+    "ECHO_ENCRYPTION_KEY": "",    # app-level encryption off unless a test turns it on
+    "DATABASE_SSLROOTCERT": "",
     **{f"ADAPTION_MODEL_{task.upper()}": "" for task in ("extract", "rewrite", "answer", "verify", "check")},
 }
 os.environ.update(TEST_ENV)

@@ -329,6 +329,7 @@ form.busy{opacity:.55;pointer-events:none}
 .starter:hover{border-color:rgba(143,220,255,.5);color:var(--ice)}
 .starter.live-only{display:none}
 body.live .starter.live-only{display:inline-block}
+body.live .starter.mock-only{display:none}
 .mock-note{margin:0;font-size:12px;letter-spacing:.02em;color:var(--ink-3)}
 .thread{display:grid;gap:20px;padding-bottom:20px}
 .thread:empty{display:none}
@@ -708,3 +709,17 @@ mark.flash{animation:flash 1.8s ease-out}
 .reply-pts li{position:relative;padding:9px 14px 9px 30px;border-radius:12px 12px 12px 4px;background:var(--tint);font-size:15.5px;line-height:1.6;color:var(--ink)}
 .reply-pts li::before{content:"";position:absolute;left:13px;top:18px;width:6px;height:6px;border-radius:50%;background:conic-gradient(var(--spec-stops))}
 .dr-body .reply-pts li{font-size:14.5px}
+
+/* Forgotten Knowledge Discovery: past knowledge surfaced with an answer, and the age/project tag on echo cards */
+.forgot-age{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--line-2);background:var(--tint);font:500 11.5px/1 var(--f-mono);letter-spacing:.06em;color:var(--ink-2)}
+.forgot-age svg{width:12px;height:12px}
+.forgot-box{margin-top:16px;padding:16px 18px;border-radius:var(--r-inner);border:1px solid transparent;background:linear-gradient(var(--card-a),var(--card-a)) padding-box,var(--spec-line) border-box}
+.forgot-h{display:flex;align-items:center;gap:8px;margin:0 0 12px;font:500 11.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.forgot-h svg{width:14px;height:14px}
+.forgot-item{display:grid;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.forgot-item:first-of-type{border-top:0;padding-top:0}
+.forgot-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+.forgot-title{margin:0;font-weight:600;color:var(--ink)}
+.forgot-why{margin:0;color:var(--ink-2);line-height:1.55}
+.forgot-src{display:inline-flex;align-items:center;gap:6px;width:fit-content;font-size:13.5px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+.forgot-src svg{width:13px;height:13px}

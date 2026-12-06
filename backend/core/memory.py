@@ -22,7 +22,7 @@ import datetime as dt
 import re
 from typing import Any
 
-from core import db, records
+from core import crypto, db, records
 from core.errors import EchoError
 
 REVIEW_ACTIONS = ("confirm_supersede", "keep_current", "not_related")
@@ -246,10 +246,10 @@ def record_gap(question: str) -> None:
            on conflict (question_key) do update set count = gaps.count + 1, last_asked_at = now(),
                                                     question = excluded.question
            returning question_key""",
-        (gap_key(q), q),
+        (crypto.blind_index(gap_key(q), "gaps.question_key"), crypto.encrypt(q, "gaps.question")),
     )
 
 
 def gaps() -> list[dict[str, Any]]:
     rows = db.fetch_all("select question, count, last_asked_at from gaps order by count desc, last_asked_at desc limit 50")
-    return [{"question": r["question"], "count": r["count"], "last_asked_at": records.ts_str(r["last_asked_at"])} for r in rows]
+    return [{"question": crypto.decrypt(r["question"], "gaps.question"), "count": r["count"], "last_asked_at": records.ts_str(r["last_asked_at"])} for r in rows]

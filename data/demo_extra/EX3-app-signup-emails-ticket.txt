@@ -1,0 +1,12 @@
+Ticket APP-104: Customers are not getting the sign-up code email
+Reported: 2026-12-03 by Sara Lopez (Mobile App developer)
+Project: Mobile App
+
+Since last week, many new customers say they never receive the sign-up code email from the Mobile App. Some of them found it in their spam folder.
+
+Last week we started sending these emails from a new address: app@kestrel-labs.example.
+
+Proposal: stop using MailBox and switch the Mobile App to a different email service, QuickMail.
+
+Cause: unknown.
+Impact: new customers cannot finish signing up.

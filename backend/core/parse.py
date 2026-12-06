@@ -1,7 +1,8 @@
 """B3 · Turn an upload into clean text.
 
 PDF (text layer only; scanned PDFs are rejected as no_text), TXT, Markdown, or pasted text.
-Limits (docs/API-CONTRACT.md section 1): 5 MB per file and 20,000 characters of text.
+Limits (docs/API-CONTRACT.md section 1): 200 MB per file (up to 5,000,000 characters of text) and
+20,000 characters of pasted text.
 Text over the limit is rejected, never silently cut short.
 
 The cleaned text is what gets stored as the document's source_text, so every offset used
@@ -17,8 +18,10 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
-MAX_UPLOAD_BYTES = 5 * 1024 * 1024
-MAX_TEXT_CHARS = 20_000
+MAX_UPLOAD_MB = 200
+MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
+MAX_TEXT_CHARS = 20_000              # pasted text
+MAX_FILE_TEXT_CHARS = 5_000_000      # text extracted from an uploaded file: stored, chunked and searchable in full
 MIN_TEXT_CHARS = 20          # less than this is treated as "no text"
 TEXT_EXTENSIONS = {".txt", ".md", ".markdown"}
 PDF_EXTENSIONS = {".pdf"}
@@ -58,13 +61,13 @@ def clean(text: str) -> str:
     return text.strip()
 
 
-def _check_length(text: str) -> None:
+def _check_length(text: str, limit: int = MAX_TEXT_CHARS) -> None:
     if len(text.strip()) < MIN_TEXT_CHARS:
         raise ParseError("no_text", "No readable text was found.")
-    if len(text) > MAX_TEXT_CHARS:
+    if len(text) > limit:
         raise ParseError(
             "too_large",
-            f"The text is {len(text):,} characters; the limit is {MAX_TEXT_CHARS:,}. "
+            f"The text is {len(text):,} characters; the limit is {limit:,}. "
             "Split it into smaller documents.",
         )
 
@@ -105,13 +108,13 @@ def _parse_pdf(data: bytes) -> ParsedText:
         text += page
     if len(text.strip()) < MIN_TEXT_CHARS:
         raise ParseError("no_text", "This PDF has no selectable text (scanned PDFs are not supported).")
-    _check_length(text)
+    _check_length(text, MAX_FILE_TEXT_CHARS)
     return ParsedText(text=text, page_starts=starts, pages=len(raw_pages))
 
 
 def parse_upload(filename: str, data: bytes) -> ParsedText:
     if len(data) > MAX_UPLOAD_BYTES:
-        raise ParseError("too_large", f"The file is {len(data) / 1048576:.1f} MB; the limit is 5 MB.")
+        raise ParseError("too_large", f"The file is {len(data) / 1048576:.1f} MB; the limit is {MAX_UPLOAD_MB} MB.")
     name = (filename or "").lower().strip()
     ext = name[name.rfind("."):] if "." in name else ""
     if ext in PDF_EXTENSIONS or data[:5] == b"%PDF-":
@@ -122,11 +125,11 @@ def parse_upload(filename: str, data: bytes) -> ParsedText:
         shown = ext or "(no extension)"
         raise ParseError("unsupported_type", f"{shown} files are not supported. Use PDF, TXT or Markdown.")
     text = clean(_decode(data))
-    _check_length(text)
+    _check_length(text, MAX_FILE_TEXT_CHARS)
     return ParsedText(text=text)
 
 
-def parse_paste(text: str) -> ParsedText:
+def parse_paste(text: str, limit: int = MAX_TEXT_CHARS) -> ParsedText:
     text = clean(text or "")
-    _check_length(text)
+    _check_length(text, limit)
     return ParsedText(text=text)

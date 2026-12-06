@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from core import db, guide, memory, records, search
+from core import crypto, db, guide, memory, records, search, vectors
 from core.errors import EchoError
 
 SUMMARY_SELECT = """
@@ -158,7 +158,7 @@ def get_document(document_id: str) -> dict[str, Any]:
     extra = db.fetch_one("select source_text, error from documents where id = %s", (document_id,)) or {}
     return {
         **_summary(row),
-        "source_text": extra.get("source_text", ""), "error": extra.get("error"),
+        "source_text": crypto.decrypt(extra.get("source_text", ""), "documents.source_text"), "error": extra.get("error"),
         "items": records.document_items(document_id),
         "related": _related(document_id),
     }
@@ -172,3 +172,4 @@ def delete_document(document_id: str) -> None:
         if not cur.rowcount:
             raise EchoError("not_found", f"No document with id {document_id}.")
         memory.repair_states(cur)
+    vectors.delete_document(document_id)

@@ -93,7 +93,7 @@
     <section class="block" id="upload" aria-labelledby="upH">
       <header class="sec-h">
         <div><p class="eyebrow">Add knowledge</p><h2 id="upH">Feed the memory</h2></div>
-        <p class="sec-note">Documents, emails (.eml) and meeting transcripts (.vtt, .srt) up to 5 MB, or pasted text up to 20,000 characters.</p>
+        <p class="sec-note">Documents, emails (.eml) and meeting transcripts (.vtt, .srt) up to 200 MB, or pasted text up to 20,000 characters.</p>
       </header>
       <div class="console frame brk">
         <div class="locked" id="upLocked">
@@ -114,7 +114,7 @@
                 <p class="count" id="upCount">0 / 20,000</p>
               </div>
               <div id="filePane" hidden>
-                <label class="drop" for="upFile" id="drop"><i data-i="upload"></i><b>Drop a file here or choose one</b><span>PDF, TXT, MD, an email (.eml) or a meeting transcript (.vtt, .srt), up to 5 MB</span><span class="mono" id="fileName"></span></label>
+                <label class="drop" for="upFile" id="drop"><i data-i="upload"></i><b>Drop a file here or choose one</b><span>PDF, TXT, MD, an email (.eml) or a meeting transcript (.vtt, .srt), up to 200 MB</span><span class="mono" id="fileName"></span></label>
                 <input id="upFile" class="sr" type="file" accept=".pdf,.txt,.md,.markdown,.eml,.vtt,.srt,application/pdf,text/plain,text/markdown,message/rfc822,text/vtt">
               </div>
             </div>
@@ -169,12 +169,12 @@
             <h1>Ask what your organization remembers.</h1>
             <p class="lede">Ask anything about your team's decisions, projects, people, meetings and files. Echo reads everything in memory, answers in plain words and shows the exact quotes behind the answer. To add a file, attach it with the paperclip.</p>
             <div class="starters">
-              <button class="starter" type="button" data-act="starter">Why did we choose PostgreSQL for tracking events?</button>
+              <button class="starter mock-only" type="button" data-act="starter">Why did we choose PostgreSQL for tracking events?</button>
               <button class="starter live-only" type="button" data-act="starter">What meetings do we have notes from?</button>
-              <button class="starter live-only" type="button" data-act="starter">Give me an overview of the Atlas project.</button>
-              <button class="starter live-only" type="button" data-act="starter">Who is Priya Raman?</button>
+              <button class="starter live-only" type="button" data-act="starter">Why are customer emails going to spam?</button>
+              <button class="starter live-only" type="button" data-act="starter">Which email service do we use, and why?</button>
               <button class="starter live-only" type="button" data-act="starter">How does writer mode work?</button>
-              <button class="starter" type="button" data-act="starter">What is Kestrel Labs' parental leave policy?</button>
+              <button class="starter mock-only" type="button" data-act="starter">What is Kestrel Labs' parental leave policy?</button>
               <button class="starter starter-add" type="button" data-act="attach"><i data-i="clip"></i>Add a file to memory</button>
             </div>
             <p class="mock-note">Sample data: questions about PostgreSQL or tracking events return the answered example. Anything else returns Not found.</p>
