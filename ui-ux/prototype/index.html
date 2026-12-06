@@ -6,7 +6,7 @@
 <!-- bundle:head:start -->
 <title>Echo UI Concept</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Futuristic UI concept for Echo, the organizational memory for software teams. Built on the API contract mock data.">
+<meta name="description" content="Echo, the organizational memory for software teams: it remembers decisions, fixes and lessons, answers questions with exact quotes, and flags when new work echoes something your team already knows.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap">
@@ -44,10 +44,22 @@
           <button class="btn-primary sm" type="submit">Turn on writer mode</button>
           <p class="note">Writer mode lets you add, delete and review. Mock mode accepts any passcode.</p>
         </form>
+        <div class="writer-pop" id="writerOnPop" hidden>
+          <p class="wp-title">Writer mode is on</p>
+          <p class="note">Give teammates access in one click: whoever opens a team invite link gets writer mode in that tab, without the passcode. Share it only inside the team.</p>
+          <button class="btn-primary sm" type="button" data-act="copy-invite">Copy team invite link</button>
+          <input class="invite-url" id="inviteUrl" type="text" readonly hidden aria-label="Team invite link">
+          <p class="note" id="inviteNote" role="status"></p>
+          <button class="btn-ghost sm" type="button" data-act="writer-off">Turn off writer mode</button>
+        </div>
       </div>
     </div>
   </div>
 </header>
+<div class="offline" id="offline" role="status" hidden>
+  <p><b>Not connected to Echo's server.</b> <span id="offlineWhy"></span></p>
+  <button class="btn-hud sm" type="button" data-act="retry-live">Try again</button>
+</div>
 
 <div class="rail" aria-hidden="true"><span id="railLbl">Library</span><span class="rail-track"><i id="railBar"></i></span><span>Scroll</span></div>
 
@@ -86,7 +98,7 @@
       <div class="console frame brk">
         <div class="locked" id="upLocked">
           <i data-i="lock"></i>
-          <div><b>Writer mode is off.</b><p>Turn it on to add documents. Reading, asking and Draft Check work without it.</p></div>
+          <div><b>Writer mode is off.</b><p>Turn it on to add documents. Reading and asking work without it; a teammate can also send you a team invite link.</p></div>
           <button class="btn-ghost sm" type="button" data-act="writer">Turn on writer mode</button>
         </div>
         <form id="upForm" hidden novalidate>
@@ -116,7 +128,6 @@
               <p class="form-err" id="upErr" role="alert"></p>
               <div class="up-actions">
                 <button class="btn-primary" id="upSubmit" type="submit">Add and check memory</button>
-                <button class="btn-ghost sm" type="button" data-act="demo-fill">Fill with demo ticket</button>
               </div>
             </div>
           </div>
@@ -128,11 +139,6 @@
           <p class="hud">Elapsed <span id="upElapsed">00:00</span> · one request · results arrive together</p>
         </div>
       </div>
-      <div class="conn" id="connectors" aria-labelledby="connH">
-        <p class="eyebrow" id="connH">Connected sources</p>
-        <ul class="conn-list" id="connList"></ul>
-        <p class="form-err" id="connErr" role="alert"></p>
-      </div>
     </section>
 
     <section class="found" id="found" hidden aria-live="polite"></section>
@@ -140,8 +146,14 @@
     <section class="block" id="index" aria-labelledby="idxH">
       <header class="sec-h">
         <div><p class="eyebrow">Memory index</p><h2 id="idxH">Documents</h2></div>
-        <div class="filters" id="filters"></div>
+        <form class="doc-search" id="docSearchForm" role="search">
+          <i data-i="search"></i>
+          <label class="sr" for="docSearch">Search documents</label>
+          <input id="docSearch" type="search" maxlength="200" autocomplete="off" placeholder="Search documents: a word, a person, a decision">
+        </form>
       </header>
+      <nav class="folders" id="folders" aria-label="Folders"></nav>
+      <div class="search-note" id="searchNote" role="status" hidden></div>
       <div class="docs" id="docList"></div>
     </section>
   </section>
@@ -161,10 +173,11 @@
               <button class="starter live-only" type="button" data-act="starter">What meetings do we have notes from?</button>
               <button class="starter live-only" type="button" data-act="starter">Give me an overview of the Atlas project.</button>
               <button class="starter live-only" type="button" data-act="starter">Who is Priya Raman?</button>
+              <button class="starter live-only" type="button" data-act="starter">How does writer mode work?</button>
               <button class="starter" type="button" data-act="starter">What is Kestrel Labs' parental leave policy?</button>
               <button class="starter starter-add" type="button" data-act="attach"><i data-i="clip"></i>Add a file to memory</button>
             </div>
-            <p class="mock-note">Mock mode: questions about PostgreSQL or tracking events return the answered example. Anything else returns Not found.</p>
+            <p class="mock-note">Sample data: questions about PostgreSQL or tracking events return the answered example. Anything else returns Not found.</p>
           </div>
           <button class="btn-ghost sm newc" id="newConv" type="button" data-act="new-conv" hidden>New conversation</button>
         </header>
@@ -221,7 +234,6 @@
           <textarea id="draft" rows="7" placeholder="e.g. Use MongoDB for the new analytics sandbox"></textarea>
           <div class="row">
             <button class="btn-primary" type="submit"><i data-i="search"></i>Check against memory</button>
-            <button class="btn-ghost sm" type="button" data-act="draft-demo">Use demo draft</button>
           </div>
         </form>
         <div class="draft-result" id="draftResult">
@@ -238,9 +250,23 @@
 </main>
 
 <footer class="foot">
-  <p id="footTxt">Echo UI concept · data from contract/examples (Kestrel Labs, fictional) · API contract v1.0 draft</p>
-  <label class="mtoggle" for="mockErr"><input type="checkbox" id="mockErr"> Make the next Ask answer fail with “provider busy”</label>
+  <p id="footTxt">Echo · Kestrel Labs (fictional company)</p>
 </footer>
+
+<!-- Ask from any page: the Ask chat's thread and message box move into this panel while it is open -->
+<button class="ask-fab" id="askFab" type="button" data-act="drawer" aria-controls="askDrawer" aria-expanded="false" title="Ask Echo from this page (press /)"><i data-i="chat"></i><span>Ask Echo</span></button>
+<aside class="ask-drawer" id="askDrawer" hidden aria-label="Ask Echo">
+  <header class="dr-head">
+    <div class="dr-title"><p class="eyebrow">Ask Echo</p><p class="dr-ctx" id="drCtx"></p></div>
+    <div class="dr-act">
+      <button class="btn-hud sm" id="drNew" type="button" data-act="new-conv" hidden>New</button>
+      <a class="theme-btn" href="#ask" data-act="drawer-full" aria-label="Open in the Ask page" title="Open in the Ask page"><i data-i="expand"></i></a>
+      <button class="theme-btn" type="button" data-act="drawer-close" aria-label="Close" title="Close (Esc)"><i data-i="x"></i></button>
+    </div>
+  </header>
+  <div class="dr-body" id="drBody"><div class="dr-empty" id="drEmpty"></div></div>
+  <div class="dr-foot" id="drFoot"></div>
+</aside>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <!-- bundle:body:end -->

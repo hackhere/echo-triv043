@@ -32,6 +32,7 @@ class Settings:
     budget_credits: float = DEFAULT_BUDGET_CREDITS               # ADAPTION_BUDGET_CREDITS: stop calling past this
     database_url: str = ""               # DATABASE_URL, Supabase session pooler URI
     writer_passcode: str = ""            # WRITER_PASSCODE
+    team_invite_key: str = ""            # TEAM_INVITE_KEY, optional: "" = derived from the passcode, "off" = no invite links
     cors_origins: tuple[str, ...] = ()   # CORS_ORIGINS, comma-separated
     version: str = VERSION
     max_upload_bytes: int = parse.MAX_UPLOAD_BYTES
@@ -79,5 +80,6 @@ def get_settings() -> Settings:
         budget_credits=budget,
         database_url=os.environ["DATABASE_URL"].strip(),
         writer_passcode=os.environ["WRITER_PASSCODE"].strip(),
+        team_invite_key=os.environ.get("TEAM_INVITE_KEY", "").strip(),
         cors_origins=tuple(o.strip().rstrip("/") for o in origins.split(",") if o.strip()),
     )

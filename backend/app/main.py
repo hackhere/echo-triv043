@@ -69,10 +69,20 @@ def create_app(settings: Settings | None = None, *, connect_db: bool = True) -> 
 
 # The website (ui-ux/prototype) is served by this same app, so one deployment is the whole product and the
 # page talks to the API at its own address: no CORS setup, no second service. The page is told where the
-# API is with one injected line; without it (opened as a file, or the hosted preview) it shows mock data.
+# API is with one injected line; without it (opened as a file, or the hosted preview) it shows sample data and says it is not connected.
 UI_DIR = pathlib.Path(os.environ.get("ECHO_UI_DIR", "")) if os.environ.get("ECHO_UI_DIR") else \
     pathlib.Path(__file__).resolve().parents[2] / "ui-ux" / "prototype"
 _API_HERE = "<script>window.ECHO_API = location.origin;</script>"
+
+
+class _FreshStatic(StaticFiles):
+    """CSS and JS are checked with the server on every load (a cheap ETag round trip), so after a deploy
+    nobody keeps running an old app.js against the new page."""
+
+    def file_response(self, *args, **kwargs):
+        resp = super().file_response(*args, **kwargs)
+        resp.headers["Cache-Control"] = "no-cache"
+        return resp
 
 
 def mount_ui(app: FastAPI, settings: Settings) -> None:
@@ -93,7 +103,7 @@ def mount_ui(app: FastAPI, settings: Settings) -> None:
 
     for sub in ("css", "js"):
         if (UI_DIR / sub).is_dir():
-            app.mount(f"/{sub}", StaticFiles(directory=UI_DIR / sub), name=f"ui-{sub}")
+            app.mount(f"/{sub}", _FreshStatic(directory=UI_DIR / sub), name=f"ui-{sub}")
 
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")

@@ -71,41 +71,10 @@ async function loadAll() {
   S.reviews = reviews.reviews.map(r => ({ ...r, live: true })).concat(done.filter(d => !reviews.reviews.some(r => r.link_id === d.link_id)));
   TOPIC = S.topics.find(t => t.topic_key === S.topicKey) || pickTopic(S.topics);   // keep the topic the user picked
   S.details = {};
-  showUsage(); showConnectors();
+  showUsage();
 }
-/* ---------- Connected sources (GET /api/connectors). Email and transcript files go through the upload form. */
+/* Email (.eml) and transcript (.vtt, .srt) files go through the connector import endpoint. */
 const CONNECTOR_FILE = /\.(eml|vtt|srt)$/i;
-const CONN_STATE = { ready: 'Ready', connected: 'Connected', not_set_up: 'Not set up', planned: 'Planned' };
-const MOCK_CONNECTORS = [
-  { id: 'email_file', name: 'Email files (.eml)', status: 'ready', detail: 'Save a message as .eml in your mail client and add it above.' },
-  { id: 'transcript_file', name: 'Meeting transcripts (.vtt, .srt)', status: 'ready', detail: 'Export the transcript from Zoom, Google Meet or Teams and add it above.' },
-  { id: 'imap', name: 'Mailbox (IMAP)', status: 'not_set_up', detail: 'Set a test mailbox in backend/.env to import its newest messages.' },
-  { id: 'gmail', name: 'Gmail / Google Workspace', status: 'planned', detail: 'Needs a Google Cloud OAuth app.' },
-  { id: 'slack', name: 'Slack channels', status: 'planned', detail: 'Needs a Slack app and bot token.' }];
-function renderConnectors(all) {
-  const planned = all.filter(c => c.status === 'planned');
-  const list = all.filter(c => c.status !== 'planned').concat(planned.length ? [{
-    id: 'planned', status: 'planned', name: planned.map(c => c.name.split(' /')[0].replace(' channels', '')).join(', '),
-    detail: planned.map(c => `${c.name}: ${c.detail}`).join('\n') }] : []);
-  $('#connList').innerHTML = list.map(c => `<li class="conn-${esc(c.status)}" title="${esc(c.detail)}"><span class="dot" aria-hidden="true"></span><b>${esc(c.name)}</b><span class="conn-st">${esc(CONN_STATE[c.status] || c.status)}</span>${
-    c.id === 'imap' && c.status === 'connected' ? `<button class="btn-hud" type="button" data-act="sync-mail"${S.writer ? '' : ' disabled title="Turn on writer mode first"'}>${icon('retry')}Sync mailbox</button>` : ''}</li>`).join('');
-}
-function showConnectors() {
-  if (!API_BASE) { renderConnectors(MOCK_CONNECTORS); return; }
-  api('GET', '/connectors', undefined, { timeout: 8000 }).then(r => { S.connectors = r.connectors; renderConnectors(r.connectors); })
-    .catch(() => renderConnectors(MOCK_CONNECTORS));
-}
-async function syncMailbox(btn) {
-  btn.disabled = true; $('#connErr').textContent = ''; setCore('working');
-  try {
-    const r = await api('POST', '/connectors/imap/sync', { project: $('#upProject').value || 'Inbox' }, { timeout: 180000 });
-    await loadAll(); renderStats(); renderDocs(); renderView();
-    const n = r.imported.length, a = r.imported.reduce((s, m) => s + m.alerts, 0);
-    toast(n ? `Imported ${n} message${n === 1 ? '' : 's'} from ${r.folder} · ${a} echo${a === 1 ? '' : 'es'}` : `Nothing new in ${r.folder}`);
-    setCore(a ? 'found' : 'quiet');
-  } catch (e) { setCore('error'); apiFail(e, $('#connErr')); }
-  finally { btn.disabled = false; }
-}
 /* What Echo has spent on Adaption (GET /api/usage). Fire and forget: an API without it changes nothing. */
 function showUsage() {
   if (!API_BASE) return;
@@ -116,8 +85,21 @@ function showUsage() {
     p.title = u.by_task.map(t => `${t.task}: ${t.calls} calls, ${t.cost.toFixed(4)} credits`).join('\n');
   }).catch(() => {});
 }
+// Shown whenever the page runs on sample data, so nobody mistakes it for the real memory.
+function showOffline(on, msg) {
+  const box = $('#offline'); if (!box) return;
+  box.hidden = !on;
+  $('#sys .led').className = 'led' + (on ? ' amber' : '');
+  if (on) $('#offlineWhy').textContent = msg;
+}
 async function goLive() {
-  if (!API_BASE) return;
+  if (!API_BASE) {
+    showOffline(true, location.protocol === 'file:'
+      ? 'This copy was opened as a file, so it shows sample data and saves nothing. Start the backend and open http://127.0.0.1:8000 instead.'
+      : 'This copy has no server address, so it shows sample data and saves nothing. Open Echo from its own address (http://127.0.0.1:8000 locally, or the Render site).');
+    $('[data-act=retry-live]').hidden = true;
+    return;
+  }
   try {
     const h = await api('GET', '/health', undefined, { timeout: 5000 });
     await loadAll();          // only switch to live once every list loaded
@@ -129,7 +111,11 @@ async function goLive() {
     const pass = $('#writerPop .note'); if (pass) pass.textContent = 'Writer mode lets you add, delete and review. The passcode is checked by the server and kept only in this tab.';
     fillUploadOptions();
     renderView();
-  } catch (_) { /* API not reachable: stay on mock data */ }
+    showOffline(false);
+  } catch (_) {   // API not reachable: stay on sample data and say so
+    showOffline(true, `The server at ${API_BASE} is not answering, so you are seeing sample data and nothing is saved. ` +
+      (/onrender\.com$/.test(location.hostname) ? 'The free Render tier sleeps; it takes about a minute to wake up.' : 'Check that the backend is running.'));
+  }
 }
 async function refresh() {
   if (!LIVE) return;
@@ -153,6 +139,8 @@ const fmtStamp = iso => iso ? `${fmtDate(iso)}, ${esc(String(iso).slice(11, 16))
 const secs = ms => (ms / 1000).toFixed(ms < 1000 ? 2 : 1) + ' s';
 const cap = s => s ? String(s).charAt(0).toUpperCase() + String(s).slice(1).replace(/_/g, ' ') : '';
 const TYPE_LABEL = { meeting: 'Meeting', email: 'Email', report: 'Report', ticket: 'Ticket', postmortem: 'Postmortem', adr: 'ADR', note: 'Note', other: 'Other' };
+const TYPE_FOLDER = { meeting: 'Meetings', email: 'Emails', report: 'Reports', ticket: 'Tickets', postmortem: 'Postmortems', adr: 'Decision records', note: 'Notes', other: 'Other' };
+const FACT_LABEL = { decision: 'Decision', discussion: 'Discussion', issue: 'Problem', solution: 'Fix', event: 'Event', project_update: 'Update', lesson: 'Lesson', action: 'Action' };
 const KIND = {
   potential_solution: { label: 'Potential solution', lead: "We've encountered this before", icon: 'bulb' },
   prior_decision: { label: 'Past decision', lead: 'A past decision covers this', icon: 'flag' },
@@ -173,6 +161,7 @@ const CORE_TXT = { idle: 'Core idle · listening', working: 'Reading and checkin
 
 /* ---------- icons ---------- */
 const ICONS = {
+  folder: '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2.2 2.2h7.3A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>',
   bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
   flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
   swap: '<path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/>',
@@ -193,7 +182,9 @@ const ICONS = {
   retry: '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
-  clip: '<path d="M20.5 11.5 12 20a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/>'
+  clip: '<path d="M20.5 11.5 12 20a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/>',
+  chat: '<path d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4.5 19.5l1.3-4.2A7.5 7.5 0 1 1 20 11.5z"/><path d="M9 10h6M9 13.5h4"/>',
+  expand: '<path d="M14 4h6v6M20 4l-7.5 7.5"/><path d="M11 5H5.5A1.5 1.5 0 0 0 4 6.5v12A1.5 1.5 0 0 0 5.5 20h12a1.5 1.5 0 0 0 1.5-1.5V13"/>'
 };
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
@@ -206,7 +197,7 @@ const S = {
   reviews: clone(M['reviews.pending'].reviews),
   details: { D04: clone(M['document.D04']), L1: clone(L1.document) },
   uploadedL1: false, newDocId: null, lastFound: null,
-  fProject: '', fType: '', tab: 'new', upMode: 'paste',
+  fProject: '', fType: '', q: '', qRes: null, qBusy: false, qErr: '', tab: 'new', upMode: 'paste',
   thread: [], sel: null, asking: false, busy: false,
   focusQuote: null, pendingScroll: null, view: 'library', docId: null, deleted: new Set(),
   pass: '', gaps: clone(M.gaps.gaps), topics: [], loading: new Set(), attach: null
@@ -323,10 +314,49 @@ function setWriter(on) {
   $('#upLocked').hidden = on;
   $('#upForm').hidden = !on;
   renderView();
-  renderConnectors(S.connectors || MOCK_CONNECTORS);
   if (S.lastFound && !$('#found').hidden) renderFound(S.lastFound, false);
 }
-function closePop() { $('#writerPop').hidden = true; $('#writerBtn').setAttribute('aria-expanded', 'false'); }
+function closePop() { $('#writerPop').hidden = true; $('#writerOnPop').hidden = true; $('#writerBtn').setAttribute('aria-expanded', 'false'); }
+function openOnPop() {
+  $('#writerOnPop').hidden = false; $('#writerBtn').setAttribute('aria-expanded', 'true');
+  $('#inviteNote').textContent = ''; $('#inviteUrl').hidden = true;
+  $('[data-act=copy-invite]', $('#writerOnPop')).focus();
+}
+// A team invite link (/#join=<key>) turns writer mode on in one click. The key is a server secret, so only a
+// writer can fetch it; whoever opens the link gets writer mode in that tab, like entering the passcode.
+async function copyInvite(btn) {
+  const note = $('#inviteNote'), box = $('#inviteUrl');
+  if (!LIVE) { note.textContent = "Invite links need Echo's server. Open Echo from its own address."; return; }
+  btn.disabled = true;
+  try {
+    const { key } = await api('GET', '/auth/invite');
+    const link = `${location.origin}${location.pathname}#join=${encodeURIComponent(key)}`;
+    box.value = link; box.hidden = false;
+    let copied = false;
+    try { await navigator.clipboard.writeText(link); copied = true; } catch (_) { /* clipboard blocked: the link is shown to copy by hand */ }
+    if (!copied) { box.focus(); box.select(); }
+    note.textContent = copied ? 'Copied. Paste it in your team chat or email. Anyone with this link can change memory; to cancel every link, change TEAM_INVITE_KEY or the passcode on the server.'
+                              : 'Copy the link above and share it in your team chat or email.';
+    if (copied) toast('Team invite link copied');
+  } catch (e) {
+    note.textContent = e.code === 'not_found' ? 'Team invite links are turned off on this server.' : e.message;
+  } finally { btn.disabled = false; }
+}
+// Opened from a team invite link: take the key out of the address bar at once, then use it once Echo is live.
+// Runs on page load and on hashchange (the link opened in a tab that already shows Echo does not reload).
+function takeJoinKey() {
+  const m = location.hash.match(/^#join=([^&]+)/);
+  if (!m) return '';
+  history.replaceState(null, '', location.pathname + location.search + '#library');
+  try { return decodeURIComponent(m[1]); } catch (_) { return ''; }
+}
+const JOIN_KEY = takeJoinKey();
+async function joinFromLink(key = JOIN_KEY) {
+  if (!key) return;
+  if (!LIVE) { toast('Open the invite link again once Echo is connected.'); return; }
+  const err = await unlock(key);
+  toast(err ? 'This team invite link no longer works. Ask a teammate for a new one.' : 'Welcome to Echo. Writer mode is on for this tab.');
+}
 function openPop() { $('#writerPop').hidden = false; $('#writerBtn').setAttribute('aria-expanded', 'true'); $('#passErr').textContent = ''; $('#pass').focus(); }
 
 /* ---------- Library ---------- */
@@ -346,12 +376,69 @@ function renderStats() {
   const nc = $('#navCount'); nc.textContent = newCount; nc.hidden = !newCount;
   const rc = $('#rvCount'); rc.textContent = pend; rc.classList.toggle('zero', !pend);
 }
+/* Folders: every document sits in one project folder and one type folder, filed automatically from the
+   project and type chosen when it was added. A project folder and a type folder can be combined. */
+function folderBtn(kind, value, label, n, on, tone) {
+  return `<button class="folder${on ? ' on' : ''}${tone ? ` ${tone}` : ''}" type="button" data-act="folder" data-kind="${kind}" data-v="${esc(value)}" aria-pressed="${on}">${icon('folder')}<span class="fn">${esc(label)}</span><span class="fc">${n}</span></button>`;
+}
 function renderFilters() {
-  const projects = [''].concat(S.stats.projects);
-  $('#filters').innerHTML = `<label class="sr" for="fProj">Filter by project</label>
-    <select id="fProj" class="fsel">${projects.map(p => `<option value="${esc(p)}"${S.fProject === p ? ' selected' : ''}>${p ? esc(projName(p)) : 'All projects'}</option>`).join('')}</select>
-    <label class="sr" for="fType">Filter by source type</label>
-    <select id="fType" class="fsel"><option value="">All types</option>${S.stats.source_types.map(t => `<option value="${esc(t)}"${S.fType === t ? ' selected' : ''}>${esc(TYPE_LABEL[t] || t)}</option>`).join('')}</select>`;
+  const docs = S.docs, count = f => docs.filter(f).length;
+  const projects = Array.from(new Set(docs.map(d => d.project))).sort((a, b) => projName(a).localeCompare(projName(b)));
+  const types = Object.keys(TYPE_FOLDER).filter(t => docs.some(d => d.source_type === t));
+  if (S.fProject && !projects.includes(S.fProject)) S.fProject = '';
+  if (S.fType && !types.includes(S.fType)) S.fType = '';
+  $('#folders').innerHTML = docs.length ? `
+    <div class="fgroup"><span class="flabel">Folders</span>${folderBtn('all', '', 'All documents', docs.length, !S.fProject && !S.fType)}</div>
+    <div class="fgroup"><span class="flabel">By project</span>${projects.map(p => folderBtn('project', p, projName(p), count(d => d.project === p), S.fProject === p)).join('')}</div>
+    <div class="fgroup"><span class="flabel">By type</span>${types.map(t => folderBtn('type', t, TYPE_FOLDER[t], count(d => d.source_type === t), S.fType === t, `t-${t}`)).join('')}</div>` : '';
+}
+function folderName() {
+  return [S.fProject && projName(S.fProject), S.fType && TYPE_FOLDER[S.fType]].filter(Boolean).join(' · ');
+}
+function inFolder(d) { return (!S.fProject || d.project === S.fProject) && (!S.fType || d.source_type === S.fType); }
+
+/* Search: as you type, documents are matched by the server's hybrid search (the same one Ask uses, no AI
+   call) over their full text, titles and recorded facts. Mock mode matches titles and summaries. */
+const SEARCH_STOP = new Set('the a an and or of to in on for with about from by is are was were be what which who how why when do does did we our us you your it this that these those'.split(' '));
+function searchTerms(q) {
+  const out = [];
+  for (const w of q.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}.-]*/gu) || []) {
+    if ((w.length >= 3 || /^\d+$/.test(w)) && !SEARCH_STOP.has(w) && !out.includes(w)) out.push(w);
+  }
+  return out;
+}
+// The same rough stem as the server, so "timezones" also highlights "timezone".
+const stemTerm = t => { for (const s of ['ing', 'ies', 'es', 'ed', 's']) if (t.endsWith(s) && t.length - s.length >= 4) return t.slice(0, -s.length); return t; };
+function markTerms(text, terms) {
+  let html = esc(text);
+  if (!terms.length) return html;
+  const re = new RegExp(`(${terms.map(t => esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+  return html.replace(re, '<mark>$1</mark>');
+}
+let searchT = 0, searchSeq = 0;
+function onSearchInput() {
+  clearTimeout(searchT);
+  searchT = setTimeout(runSearch, 250);
+}
+async function runSearch() {
+  const q = $('#docSearch').value.trim(), seq = ++searchSeq;
+  S.q = q.length >= 2 ? q : '';
+  if (!S.q) { S.qRes = null; renderDocs(); return; }
+  S.qBusy = true; S.qRes = null; S.qErr = ''; renderDocs();   // never show old results under the new words
+  let res;
+  if (LIVE) {
+    try { res = (await api('GET', `/documents/search?q=${encodeURIComponent(S.q)}`)).results; }
+    catch (e) { if (seq === searchSeq) { S.qBusy = false; S.qRes = []; S.qErr = e.message; renderDocs(); } return; }
+  } else {
+    const terms = searchTerms(S.q).map(stemTerm);
+    res = S.docs.filter(d => terms.length && terms.every(t => `${d.title} ${d.summary || ''} ${d.project}`.toLowerCase().includes(t)))
+      .map(d => ({ document: d, match: 'text', snippet: d.summary || '', facts: [] }));
+  }
+  if (seq !== searchSeq) return;   // a newer search started meanwhile
+  S.qBusy = false; S.qErr = ''; S.qRes = res; renderDocs();
+}
+function clearSearch() {
+  $('#docSearch').value = ''; S.q = ''; S.qRes = null; S.qErr = ''; searchSeq++; renderDocs();
 }
 function statusHTML(d) {
   if (d.status === 'processing') return '<span class="led amber"></span>Processing';
@@ -360,19 +447,40 @@ function statusHTML(d) {
   return '';
 }
 const projName = p => (p === 'All' ? 'Company-wide' : p);
+function docRowHTML(d, hit, terms) {
+  const type = esc(TYPE_LABEL[d.source_type] || d.source_type), st = statusHTML(d);
+  const facts = `${d.item_count} fact${d.item_count === 1 ? '' : 's'} remembered`;
+  const body = hit
+    ? `<b>${markTerms(d.title, terms)}</b>${hit.snippet ? `<span class="snip">${markTerms(hit.snippet, terms)}</span>` : ''}
+       ${hit.facts && hit.facts.length ? `<span class="hit-facts">${hit.facts.map(f => `<span class="hit-fact"><i>${esc(FACT_LABEL[f.type] || cap(f.type))}</i>${markTerms(f.title, terms)}</span>`).join('')}</span>` : ''}`
+    : `<b>${esc(d.title)}</b><span class="sum">${esc(d.summary || '')}</span>`;
+  return `<a class="doc-row${hit ? ' hit' : ''}${d.id === S.newDocId ? ' is-new' : ''}" href="#doc-${esc(d.id)}" title="${esc(d.id)}">
+    <span class="dtype t-${esc(d.source_type)}">${type}</span>
+    <span class="t">${body}
+      <span class="dmeta">${icon('folder')}${esc(projName(d.project))} · ${fmtDate(d.source_date)} · ${facts}</span></span>
+    <span class="dright">${d.alert_count ? `<span class="echo-badge"><i class="sdot" aria-hidden="true"></i>${d.alert_count} echo${d.alert_count === 1 ? '' : 'es'}</span>` : ''}${st ? `<span class="status">${st}</span>` : ''}</span></a>`;
+}
 function renderDocs() {
-  if (!S.docs.length) { $('#docList').innerHTML = '<div class="empty"><b>Every great memory starts somewhere.</b><p class="hint">Add a document to start building memory.</p></div>'; return; }
-  const list = S.docs.filter(d => (!S.fProject || d.project === S.fProject) && (!S.fType || d.source_type === S.fType));
-  const rows = list.map(d => {
-    const type = esc(TYPE_LABEL[d.source_type] || d.source_type), st = statusHTML(d);
-    const facts = `${d.item_count} fact${d.item_count === 1 ? '' : 's'} remembered`;
-    return `<a class="doc-row${d.id === S.newDocId ? ' is-new' : ''}" href="#doc-${esc(d.id)}" title="${esc(d.id)}">
-      <span class="dtype t-${esc(d.source_type)}">${type}</span>
-      <span class="t"><b>${esc(d.title)}</b><span class="sum">${esc(d.summary || '')}</span>
-        <span class="dmeta">${esc(projName(d.project))} · ${fmtDate(d.source_date)} · ${facts}</span></span>
-      <span class="dright">${d.alert_count ? `<span class="echo-badge"><i class="sdot" aria-hidden="true"></i>${d.alert_count} echo${d.alert_count === 1 ? '' : 'es'}</span>` : ''}${st ? `<span class="status">${st}</span>` : ''}</span></a>`;
-  }).join('');
-  $('#docList').innerHTML = rows || '<p class="empty">No documents match these filters.</p>';
+  const note = $('#searchNote');
+  if (!S.docs.length) { note.hidden = true; $('#docList').innerHTML = '<div class="empty"><b>Every great memory starts somewhere.</b><p class="hint">Add a document to start building memory.</p></div>'; return; }
+  const where = folderName();
+  if (S.q) {   // search results, narrowed to the open folder
+    const terms = searchTerms(S.q).map(stemTerm);
+    const alive = new Set(S.docs.map(d => d.id));
+    const hits = (S.qRes || []).filter(r => alive.has(r.document.id) && inFolder(r.document));
+    const clear = `<button class="btn-hud sm" type="button" data-act="search-clear">${icon('x')}Clear search</button>`;
+    note.hidden = false;
+    note.innerHTML = S.qBusy && !S.qRes ? `<span>Searching for “${esc(S.q)}”…</span>`
+      : S.qErr ? `<span>Search failed: ${esc(S.qErr)}</span>${clear}`
+      : `<span><b>${hits.length}</b> document${hits.length === 1 ? '' : 's'} match “${esc(S.q)}”${where ? ` in ${esc(where)}` : ''}</span>${clear}`;
+    $('#docList').innerHTML = hits.map(r => docRowHTML(r.document, r, terms)).join('')
+      || (S.qRes ? `<div class="empty"><b>No documents match “${esc(S.q)}”${where ? ` in ${esc(where)}` : ''}.</b><p class="hint">Try other words${where ? ', open All documents' : ''}, or ask Echo: it reads every document in full.</p>
+          <button class="btn-hud" type="button" data-act="search-ask">${icon('chat')}Ask Echo instead</button></div>` : '');
+    return;
+  }
+  note.hidden = true;
+  const list = S.docs.filter(inFolder);
+  $('#docList').innerHTML = list.map(d => docRowHTML(d)).join('') || `<p class="empty">No documents in ${esc(where || 'this folder')}.</p>`;
 }
 function setUpMode(mode) {
   S.upMode = mode;
@@ -384,13 +492,6 @@ function updateUpCount() {
   const n = $('#upText').value.length, c = $('#upCount');
   c.textContent = `${n.toLocaleString('en-US')} / 20,000`;
   c.classList.toggle('over', n > 20000);
-}
-function fillDemo() {
-  const d = L1.document;
-  setUpMode('paste');
-  $('#upText').value = d.source_text; $('#upTitle').value = d.title;
-  $('#upType').value = d.source_type; $('#upProject').value = d.project; $('#upDate').value = d.source_date || '';
-  $('#upErr').textContent = ''; updateUpCount();
 }
 let elapsedT = 0;
 function startElapsed() {
@@ -555,7 +656,16 @@ async function markAlert(id, act) {
   const status = act === 'useful' ? 'useful' : 'dismissed';
   if (LIVE) {
     try { Object.assign(a, await api('PATCH', '/alerts/' + encPath(id), { review_status: status })); }
-    catch (e) { apiFail(e); return; }
+    catch (e) {
+      // The page is older than memory: the echo went with its document (deleted in another tab or by a script).
+      if (e.code === 'not_found') {
+        await loadAll().catch(() => {});
+        renderStats(); renderView();
+        toast('That echo is no longer in memory: its document was deleted. The list is refreshed.');
+        return;
+      }
+      apiFail(e); return;
+    }
   } else a.review_status = status;
   renderStats(); renderView();
   if (S.lastFound && !$('#found').hidden) renderFound(S.lastFound, false);
@@ -685,10 +795,21 @@ function renderThread() {
   $('#askHead').classList.toggle('compact', has);
   $('#newConv').hidden = !has;
   $('#thread').innerHTML = S.thread.map((t, i) => t.role === 'user'
-    ? `<div class="turn-q"><span class="who">You</span><p>${esc(t.q)}</p>${t.file ? `<span class="att">${icon('clip')}${esc(t.file.name)} · ${fmtSize(t.file.size)}</span>` : ''}</div>`
+    ? `<div class="turn-q"><span class="who">You</span><p>${esc(t.q)}</p>${t.file ? `<span class="att">${icon('clip')}${esc(t.file.name)} · ${fmtSize(t.file.size)}</span>` : ''}${t.ctx ? `<span class="att" title="Asked while reading this document">${icon('doc')}About ${esc(t.ctx.title)}</span>` : ''}</div>`
     : t.role === 'action' ? actionHTML(t, i) : answerHTML(t, i)).join('') +
     (S.asking ? '<div class="answer"><p class="hud"><span class="st">Searching memory</span></p><div class="scanner" aria-hidden="true"><i></i></div></div>' : '');
-  tickRetry();
+  tickRetry(); paintDrawer();
+}
+// The reply: lead sentences as paragraphs, "- " lines as a point list.
+function replyHTML(text) {
+  const out = []; let pts = [];
+  const flush = () => { if (pts.length) { out.push(`<ul class="reply-pts">${pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`); pts = []; } };
+  for (const line of String(text).split('\n')) {
+    const m = line.match(/^- (.+)$/);
+    if (m) pts.push(m[1]); else if (line.trim()) { flush(); out.push(`<p class="reply">${esc(line)}</p>`); }
+  }
+  flush();
+  return `<div class="reply-wrap">${out.join('')}</div>`;
 }
 function answerHTML(t, i) {
   if (t.err) {
@@ -703,7 +824,7 @@ function answerHTML(t, i) {
     return `<div class="answer nf">${hud}<h3>Memory doesn't have this yet.</h3>${gaps}<p class="hint" style="margin-top:12px">Echo only answers from what is in memory, so it won't guess. If you have a document that covers this, attach it with the paperclip below to add it. The question is also listed under Unanswered questions on the Echo page.</p></div>`;
   }
   const sq = r.standalone_question && norm(r.standalone_question) !== norm(t.q) ? `<p class="sq"><span class="mono">Understood as</span>${esc(r.standalone_question)}</p>` : '';
-  const reply = r.answer ? `<p class="reply">${esc(r.answer)}</p>` : '';
+  const reply = r.answer ? replyHTML(r.answer) : '';
   const open = !r.answer || t.open;   // with a written answer, the point-by-point evidence is one click away
   const claims = open ? `<ol class="claims">${r.claims.map((c, ci) => {
     const sel = S.sel && S.sel.t === i && S.sel.ci === ci;
@@ -742,18 +863,19 @@ function selectSource(tIdx, ciRaw, ref) {
 }
 function updateQCount() { const n = $('#q').value.length; $('#qCount').textContent = `${n} / 500`; }
 function growQ() { const q = $('#q'); q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 160) + 'px'; }
-async function ask(raw) {
+async function ask(raw, docCtx) {   // docCtx: the document "this" means, when not the page being read
   const q = String(raw || '').trim(), err = $('#askErr');
   if (!q || S.asking) return;
   if (q.length > 500) { err.textContent = 'Questions can be up to 500 characters.'; return; }
   err.textContent = '';
-  S.thread.push({ role: 'user', q }); S.asking = true;
+  const page = docCtx || pageContext(), ctx = page && DEICTIC.test(q) ? page : null;
+  S.thread.push({ role: 'user', q, ctx }); S.asking = true;
   $('#q').value = ''; updateQCount(); growQ(); $('#askSend').disabled = true;
   renderThread(); setCore('working');
   if (LIVE) {
     const history = S.thread.slice(0, -1).filter(t => t.role !== 'action' && !t.file).slice(-6)
-      .map(t => t.role === 'user' ? { role: 'user', content: t.q } : { role: 'assistant', content: t.res ? (t.res.answer || t.res.claims.map(c => c.text).join(' ')) : '' })
-      .filter(t => t.content);
+      .map(t => t.role === 'user' ? { role: 'user', content: t.ctx ? `${t.q} (about the document “${t.ctx.title}”)` : t.q } : { role: 'assistant', content: t.res ? (t.res.answer || t.res.claims.map(c => c.text).join(' ')) : '' })
+      .filter(t => t.content).slice(ctx ? -4 : -6).concat(contextTurns(ctx));
     try {
       const res = await api('POST', '/ask', { question: q, history });
       S.thread.push({ role: 'assistant', q, res });
@@ -771,18 +893,10 @@ async function ask(raw) {
   }
   await wait(reduce ? 250 : 1500);
   S.asking = false; $('#askSend').disabled = false;
-  const failBox = $('#mockErr');
-  if (failBox.checked) {
-    failBox.checked = false;
-    const e = M['error.provider_busy'].error;
-    S.thread.push({ role: 'assistant', q, err: e, until: Date.now() + (e.retry_after_s || 0) * 1000 });
-    setCore('error');
-  } else {
-    const res = /postgres|tracking event|mongo/i.test(q) ? clone(M['ask.answered']) : clone(M['ask.not_found']);
-    S.thread.push({ role: 'assistant', q, res });
-    setCore(res.status === 'not_found' ? 'quiet' : 'found');
-    if (res.claims.length && window.innerWidth > 1040) S.sel = { t: S.thread.length - 1, ci: 0, ref: res.claims[0].evidence[0].ref };
-  }
+  const res = /postgres|tracking event|mongo/i.test(q) ? clone(M['ask.answered']) : clone(M['ask.not_found']);
+  S.thread.push({ role: 'assistant', q, res });
+  setCore(res.status === 'not_found' ? 'quiet' : 'found');
+  if (res.claims.length && window.innerWidth > 1040) S.sel = { t: S.thread.length - 1, ci: 0, ref: res.claims[0].evidence[0].ref };
   renderThread(); renderEvidence();
   const last = $('#thread').lastElementChild; if (last) last.scrollIntoView({ behavior: smooth, block: 'nearest' });
 }
@@ -870,9 +984,11 @@ function send() {   // the composer: a file to add, a writer-mode request, or a 
     // "Add this to Comet. When do the exports run now?" -> the question part is answered after the upload
     const followQ = text.split(/(?<=[.!?])\s+/).map(s => s.trim())
       .filter(s => IS_QUESTION.test(s) && !/^(please\s+)?(add|upload|push|save|store|import|put)\b/i.test(s)).join(' ') || null;
+    // No project named in the message or file name: start at Company-wide, which the person can change or overtype.
+    const guessed = guessProject(`${text} ${file.name}`);
     const form = { title: isConnectorFile(file.name) ? '' : titleFrom(file.name), type: guessType(file.name),
-                   project: guessProject(`${text} ${file.name}`), date: '' };
-    const t = { role: 'action', kind: 'upload', file, form, followQ, auto: SAYS_PUSH.test(text) && !!form.project,
+                   project: guessed || 'All', date: '' };
+    const t = { role: 'action', kind: 'upload', file, form, followQ, auto: SAYS_PUSH.test(text) && !!guessed,
                 state: S.writer ? 'confirm' : 'pass' };
     S.thread.push(t);
     if (t.state === 'confirm' && t.auto) { chatUpload(S.thread.length - 1); return; }
@@ -910,13 +1026,13 @@ function passFormHTML(t, i, why) {
 function uploadFormHTML(t, i) {
   const f = t.form, conn = isConnectorFile(t.file.name);
   const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
-  const projects = `<option value="">Choose</option>${projectChoices().map(p => opt(p, projName(p), f.project)).join('')}`;
+  const projects = projectChoices().map(p => `<option value="${esc(p)}">${p === 'All' ? 'Company-wide' : ''}</option>`).join('');
   const types = Object.keys(TYPE_LABEL).map(k => opt(k, TYPE_LABEL[k], f.type)).join('');
   return `<p>I'll read <b>${esc(t.file.name)}</b>, save it and check it against memory. Check the details, then add it.</p>
     <form class="chat-form" data-form="upload" data-i="${i}">
       <div class="two">
         <div><label for="cu-t-${i}">Title${conn ? ' <span class="opt">optional, read from the file</span>' : ''}</label><input id="cu-t-${i}" type="text" maxlength="200" data-f="title" value="${esc(f.title)}"></div>
-        <div><label for="cu-p-${i}">Project</label><select id="cu-p-${i}" data-f="project">${projects}</select></div>
+        <div><label for="cu-p-${i}">Project <span class="opt">pick or type a new one</span></label><input id="cu-p-${i}" type="text" maxlength="60" list="cu-pl-${i}" autocomplete="off" data-f="project" value="${esc(f.project)}" placeholder="e.g. Atlas"><datalist id="cu-pl-${i}">${projects}</datalist></div>
       </div>
       <div class="two">
         ${conn ? '' : `<div><label for="cu-y-${i}">Type</label><select id="cu-y-${i}" data-f="type">${types}</select></div>`}
@@ -944,13 +1060,13 @@ function actionHTML(t, i) {
       : '<p class="note-p">Writer mode is on. Attach a file with the paperclip and I can add it to memory.</p>';
     return `<div class="answer act"><p class="hud"><span class="st">Writer mode</span></p>${body}</div>`;
   }
-  const head = { pass: 'Add to memory · writer mode needed', confirm: 'Add to memory', working: 'Adding to memory', done: 'Added to memory', cancel: 'Not added', mock: 'Mock mode' }[t.state] || 'Add to memory';
+  const head = { pass: 'Add to memory · writer mode needed', confirm: 'Add to memory', working: 'Adding to memory', done: 'Added to memory', cancel: 'Not added', mock: 'Not connected' }[t.state] || 'Add to memory';
   let body = '';
   if (t.state === 'pass') body = passFormHTML(t, i, `Adding <b>${esc(t.file.name)}</b> to memory needs writer mode. Enter the writer passcode to turn it on.`);
   else if (t.state === 'confirm') body = uploadFormHTML(t, i);
   else if (t.state === 'working') body = `<p>Reading <b>${esc(t.file.name)}</b>, pulling out decisions, problems, fixes and lessons, then checking them against memory. This usually takes 15 to 25 seconds. <span class="mono dim" data-since="${t.t0}"></span></p><div class="scanner" aria-hidden="true"><i></i></div>`;
   else if (t.state === 'done') body = uploadDoneHTML(t);
-  else if (t.state === 'mock') body = `<p class="note-p">Mock mode has no server, so nothing was saved. With the live API, “${esc(t.form.title || t.file.name)}” would be read, saved and checked against memory here.</p>`;
+  else if (t.state === 'mock') body = `<p class="note-p">Not connected to Echo's server, so “${esc(t.form.title || t.file.name)}” was not saved or read. Open Echo at its own address (http://127.0.0.1:8000 with the backend running, or the Render site) and attach it again.</p>`;
   else body = '<p class="note-p">Cancelled. Nothing was added.</p>';
   return `<div class="answer act${t.state === 'done' ? ' ok' : ''}"><p class="hud"><span class="st">${head}</span></p>${body}</div>`;
 }
@@ -971,7 +1087,8 @@ async function chatUpload(i) {
   const t = S.thread[i]; if (!t || S.busy) return;
   const f = t.form, conn = isConnectorFile(t.file.name), errs = [];
   if (!f.title.trim() && !conn) errs.push('Add a title.');
-  if (!f.project) errs.push('Choose a project.');
+  f.project = f.project.trim();
+  if (!f.project) errs.push('Pick a project or type a new one. Use All for company-wide material.');
   if (!conn && !f.type) errs.push('Choose a type.');
   if (errs.length) { t.err = esc(errs.join(' ')); t.state = 'confirm'; showLatest(); return; }
   if (!S.writer) { t.state = 'pass'; showLatest(); return; }
@@ -1004,7 +1121,8 @@ async function chatUpload(i) {
     S.busy = false; $('#askSend').disabled = false;
   }
   showLatest();
-  if (t.state === 'done' && t.followQ) ask(t.followQ);
+  // "Tell me about this" sent with the file: "this" is the file just added, not the page.
+  if (t.state === 'done' && t.followQ) { const d = t.result.document; ask(t.followQ, { id: d.id, title: d.title }); }
 }
 
 /* ---------- Document ---------- */
@@ -1045,7 +1163,7 @@ function renderDoc(id) {
   const v = $('#v-doc'), d = S.details[id], s = docById(id), base = d || s;
   const inMemory = !!s || (id === 'L1' ? S.uploadedL1 : !!d);
   const title = base ? base.title : docTitle(id);
-  const meta = base ? [esc(id), esc(TYPE_LABEL[base.source_type] || base.source_type), esc(base.project), fmtDate(base.source_date), base.status === 'ready' ? 'Ready' : esc(cap(base.status))] : [esc(id)];
+  const meta = id === 'GUIDE' ? ['Built into Echo', 'How the website works'] : base ? [esc(id), esc(TYPE_LABEL[base.source_type] || base.source_type), esc(base.project), fmtDate(base.source_date), base.status === 'ready' ? 'Ready' : esc(cap(base.status))] : [esc(id)];
   let html = `<a class="back" href="#library">${icon('back')}Library</a><header class="doc-head"><p class="doc-meta">${meta.map(m => `<span>${m}</span>`).join('')}</p><h1 class="doc-title">${esc(title)}</h1>${base && base.summary ? `<p class="lede">${esc(base.summary)}</p>` : ''}${S.writer && inMemory && s ? deleteHTML(id, title) : ''}</header>`;
   const fq = S.focusQuote && S.focusQuote.doc === id ? S.focusQuote.text : '';
   if (S.deleted.has(id)) {
@@ -1141,31 +1259,121 @@ function route() {
   const nav = v === 'doc' ? 'library' : v;
   $$('[data-nav]').forEach(a => { if (a.dataset.nav === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   $('#railLbl').textContent = { library: 'Library', ask: 'Ask', echo: 'Echo', doc: 'Document' }[v];
+  $('#askFab').hidden = v === 'ask';
+  if (v === 'ask' || (S.drawer && window.innerWidth <= 760)) closeDrawer();   // on a phone the panel covers the page
   renderView();
+  paintDrawer();
   if (S.pendingScroll) { const id = S.pendingScroll; S.pendingScroll = null; scrollToId(id); }
   else window.scrollTo(0, 0);
 }
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', () => { const key = takeJoinKey(); if (key) { route(); joinFromLink(key); return; } route(); });
+// Back on this tab after a while: teammates may have added, deleted or reviewed things meanwhile, so the lists
+// are reloaded (at most once a minute, and never while the person is typing or Echo is busy).
+let lastRefresh = Date.now();
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !LIVE || S.busy || S.asking || Date.now() - lastRefresh < 60000) return;
+  if (document.activeElement && document.activeElement.closest('input,textarea,select')) return;
+  lastRefresh = Date.now();
+  try { await loadAll(); renderStats(); renderView(); } catch (_) { /* keep what is shown */ }
+});
+
+/* ---------- Ask from any page ----------
+   The panel reuses the Ask page's own thread and message box (moved into it while it is open), so
+   uploads, writer mode and follow-ups work the same, and the conversation carries over to the Ask page. */
+const DEICTIC = /\b(this|these|it|its|here|above|page|document|doc|file)\b/i;
+function pageContext() {   // the document being read, if any
+  if (S.view !== 'doc' || !S.docId) return null;
+  const d = S.details[S.docId] || S.docs.find(x => x.id === S.docId);
+  return d ? { id: d.id, title: d.title, project: d.project, type: d.source_type, date: d.source_date } : null;
+}
+// "Summarize this" on a document page: a short note before the question tells the rewrite step which
+// document "this" is. It goes last in the history so the server's six-turn window always keeps it.
+function contextTurns(c) {
+  if (!c) return [];
+  return [{ role: 'user', content: `I am reading the document “${c.title}”.` },
+          { role: 'assistant', content: `Understood: “this document”, “this” and “it” mean the document “${c.title}”.` }];
+}
+function drawerStarters(c) {
+  const b = (q, live) => `<button class="starter${live ? ' live-only' : ''}" type="button" data-act="starter">${esc(q)}</button>`;
+  if (c) return b('Summarize this document.', 1) + b('What decisions does this document record?', 1) + b('Is anything in this document out of date?', 1);
+  if (S.view === 'echo') return b('What did we decide about the Atlas launch date?', 1) + b('What lessons have we learned about timezones?', 1) + b('Why did we choose PostgreSQL for tracking events?');
+  return b('Why did we choose PostgreSQL for tracking events?') + b('Give me an overview of the Atlas project.', 1) + b('How do I add a document to Echo?', 1);
+}
+function paintDrawer() {
+  if (!S.drawer) return;
+  const c = pageContext(), has = S.thread.length > 0;
+  $('#drCtx').innerHTML = c ? `${icon('doc')}<span>Reading <b>${esc(c.title)}</b>. Ask about “this document” or anything in memory.</span>`
+    : '<span>Ask about anything in memory. The conversation continues on the Ask page.</span>';
+  $('#drNew').hidden = !has;
+  const empty = $('#drEmpty');
+  empty.hidden = has;
+  if (!has) empty.innerHTML = `<p class="hint">Echo reads everything in memory and answers with the exact quotes behind it. You can also attach a file to add it.</p><div class="starters">${drawerStarters(c)}</div>`;
+}
+function placeChat(inDrawer) {
+  const q = $('#q');
+  q.dataset.ph = q.dataset.ph || q.placeholder;
+  if (inDrawer) { $('#drBody').append($('#thread')); $('#drFoot').append($('#askForm'), $('#askErr')); q.placeholder = 'Ask anything, or attach a file'; }
+  else { $('.ask-main').append($('#thread'), $('#askForm'), $('#askErr')); q.placeholder = q.dataset.ph; }
+}
+function openDrawer() {
+  if (S.view === 'ask') { $('#q').focus(); return; }
+  if (!S.drawer) {
+    S.drawer = true; placeChat(true);
+    document.documentElement.style.setProperty('--top-h', $('.top').offsetHeight + 'px');
+    $('#askDrawer').hidden = false; document.body.classList.add('drawer-open');
+    $('#askFab').setAttribute('aria-expanded', 'true');
+    renderThread();
+  }
+  const body = $('#drBody'); body.scrollTop = body.scrollHeight;
+  $('#q').focus({ preventScroll: true });
+}
+function closeDrawer(refocus) {
+  if (!S.drawer) return;
+  S.drawer = false;
+  $('#askDrawer').hidden = true; document.body.classList.remove('drawer-open');
+  $('#askFab').setAttribute('aria-expanded', 'false');
+  placeChat(false);
+  if (refocus) $('#askFab').focus();
+}
+// In the panel there is no evidence column, so a source tag opens its document at the quote.
+function openSourceDoc(tIdx, ciRaw, ref) {
+  const r = S.thread[tIdx] && S.thread[tIdx].res; if (!r) return;
+  const src = r.sources.find(s => s.ref === ref); if (!src) return;
+  const ci = ciRaw === undefined ? r.claims.findIndex(c => c.evidence.some(e => e.ref === ref)) : Number(ciRaw);
+  const ev = ci >= 0 && r.claims[ci] ? r.claims[ci].evidence.find(e => e.ref === ref) : null;
+  S.sel = { t: tIdx, ci: ci >= 0 ? ci : null, ref };
+  S.focusQuote = { doc: src.document_id, text: ev ? ev.quote.text : '' };
+  if (S.view === 'doc' && S.docId === src.document_id) { renderDoc(src.document_id); renderThread(); }
+  else location.hash = '#doc-' + src.document_id;
+}
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
-  if (!$('#writerPop').hidden && !e.target.closest('.writer-wrap')) closePop();
+  if ((!$('#writerPop').hidden || !$('#writerOnPop').hidden) && !e.target.closest('.writer-wrap')) closePop();
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act;
   switch (act) {
     case 'writer':
       e.preventDefault();
-      if (S.writer) { setWriter(false); toast('Writer mode off'); }
+      if (S.writer) { if ($('#writerOnPop').hidden) openOnPop(); else closePop(); }
       else if ($('#writerPop').hidden) { if (b.id !== 'writerBtn') window.scrollTo({ top: 0, behavior: smooth }); openPop(); }
       else closePop();
       break;
+    case 'writer-off': closePop(); setWriter(false); toast('Writer mode off'); break;
+    case 'copy-invite': copyInvite(b); break;
     case 'goto-upload':
       $('#upload').scrollIntoView({ behavior: smooth, block: 'start' });
       if (S.writer) setTimeout(() => $('#upText').focus({ preventScroll: true }), 350);
       break;
-    case 'demo-fill': fillDemo(); break;
     case 'up-mode': setUpMode(b.dataset.mode); break;
     case 'fproj': S.fProject = b.dataset.v; renderFilters(); renderDocs(); break;
+    case 'folder':
+      if (b.dataset.kind === 'all') { S.fProject = ''; S.fType = ''; }
+      else if (b.dataset.kind === 'project') S.fProject = S.fProject === b.dataset.v ? '' : b.dataset.v;
+      else S.fType = S.fType === b.dataset.v ? '' : b.dataset.v;
+      renderFilters(); renderDocs(); break;
+    case 'search-clear': clearSearch(); $('#docSearch').focus(); break;
+    case 'search-ask': { const q = S.q; openDrawer(); ask(q); break; }
     case 'useful': case 'dismiss': markAlert(b.dataset.id, act); break;
     case 'open-review': goScroll('echo', 'rv-' + b.dataset.id); break;
     case 'history': if (b.dataset.topic) { selectTopic(b.dataset.topic); renderHistory(); } goScroll('echo', 'history'); break;
@@ -1173,7 +1381,9 @@ document.addEventListener('click', e => {
     case 'open-src': S.focusQuote = { doc: b.dataset.doc, text: b.dataset.quote || '' }; if (S.view === 'doc' && S.docId === b.dataset.doc) { e.preventDefault(); renderDoc(S.docId); } break;
     case 'tab': S.tab = b.dataset.tab; renderEcho(); break;
     case 'starter': if (!S.attach) { $('#q').value = b.textContent; send(); } else ask(b.textContent); break;
-    case 'src': selectSource(Number(b.dataset.t), b.dataset.ci, b.dataset.ref); break;
+    case 'src': if (S.drawer) openSourceDoc(Number(b.dataset.t), b.dataset.ci, b.dataset.ref); else selectSource(Number(b.dataset.t), b.dataset.ci, b.dataset.ref); break;
+    case 'drawer': if (S.drawer) closeDrawer(true); else openDrawer(); break;
+    case 'drawer-close': closeDrawer(true); break;
     case 'new-conv': S.thread = []; S.sel = null; renderThread(); renderEvidence(); setCore('idle'); $('#q').focus(); break;
     case 'gaps-all': S.allGaps = !S.allGaps; renderGaps(); break;
     case 'attach': $('#askFile').click(); break;
@@ -1181,7 +1391,7 @@ document.addEventListener('click', e => {
     case 'pts': { const t = S.thread[Number(b.dataset.i)]; if (t) { t.open = !t.open; renderThread(); } break; }
     case 'chat-cancel': { const t = S.thread[Number(b.dataset.i)]; if (t && t.state !== 'working') { t.state = 'cancel'; renderThread(); } break; }
     case 'ask-q': ask(b.dataset.q); break;
-    case 'sync-mail': syncMailbox(b); break;
+    case 'retry-live': b.disabled = true; b.textContent = 'Connecting…'; goLive().finally(() => { b.disabled = false; b.textContent = 'Try again'; }); break;
     case 'retry': retryAsk(Number(b.dataset.i)); break;
     case 'retry-echo':
       if (!LIVE) { toast('With the live API this calls POST /api/documents/' + b.dataset.id + '/discover'); break; }
@@ -1203,12 +1413,9 @@ document.addEventListener('click', e => {
     case 'del-no': { const box = b.closest('.del'); $('.del-confirm', box).hidden = true; $('[data-act="del-ask"]', box).hidden = false; break; }
     case 'del-yes': deleteDoc(b.dataset.id); break;
     case 'review': doReview(b); break;
-    case 'draft-demo': $('#draft').value = DEMO_DRAFT; $('#draft').focus(); break;
   }
 });
 document.addEventListener('change', e => {
-  if (e.target.id === 'fType') { S.fType = e.target.value; renderDocs(); }
-  if (e.target.id === 'fProj') { S.fProject = e.target.value; renderDocs(); }
   if (e.target.id === 'topicSel') { selectTopic(e.target.value); renderHistory(); $('#topicSel').focus(); }
   if (e.target.id === 'askFile') { attachFile(e.target.files[0]); e.target.value = ''; }
 });
@@ -1232,7 +1439,13 @@ document.addEventListener('submit', e => {
 ['dragenter', 'dragover'].forEach(ev => $('#askForm').addEventListener(ev, e => { e.preventDefault(); $('#askForm').classList.add('drag'); }));
 ['dragleave', 'drop'].forEach(ev => $('#askForm').addEventListener(ev, e => { e.preventDefault(); $('#askForm').classList.remove('drag'); }));
 $('#askForm').addEventListener('drop', e => { attachFile(e.dataTransfer && e.dataTransfer.files[0]); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#writerPop').hidden) { closePop(); $('#writerBtn').focus(); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && (!$('#writerPop').hidden || !$('#writerOnPop').hidden)) { closePop(); $('#writerBtn').focus(); return; }
+  if (e.key === 'Escape' && S.drawer) { closeDrawer(true); return; }
+  // "/" asks from anywhere, unless the person is typing somewhere
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,textarea,select,[contenteditable]')) { e.preventDefault(); openDrawer(); }
+});
+window.addEventListener('resize', () => { if (S.drawer) document.documentElement.style.setProperty('--top-h', $('.top').offsetHeight + 'px'); });
 $('#writerPop').addEventListener('submit', async e => {
   e.preventDefault();
   const err = await unlock($('#pass').value.trim());
@@ -1240,6 +1453,9 @@ $('#writerPop').addEventListener('submit', async e => {
   $('#pass').value = ''; closePop(); toast('Writer mode on');
 });
 $('#upForm').addEventListener('submit', submitUpload);
+$('#docSearch').addEventListener('input', onSearchInput);
+$('#docSearch').addEventListener('keydown', e => { if (e.key === 'Escape' && $('#docSearch').value) { e.stopPropagation(); clearSearch(); } });
+$('#docSearchForm').addEventListener('submit', e => { e.preventDefault(); clearTimeout(searchT); runSearch(); });
 $('#upText').addEventListener('input', updateUpCount);
 $('#upFile').addEventListener('change', () => { const f = $('#upFile').files[0]; $('#fileName').textContent = f ? `${f.name} · ${(f.size / 1024).toFixed(0)} KB` : ''; });
 const drop = $('#drop');
@@ -1264,7 +1480,7 @@ window.addEventListener('scroll', () => {
 /* ---------- init ---------- */
 $$('[data-i]').forEach(el => { el.outerHTML = icon(el.dataset.i); });
 const hlth = M.health;
-$('#sysTxt').textContent = `API ${hlth.status} · DB ${hlth.db} · v${hlth.version} · Mock`;
+$('#sysTxt').textContent = `Not connected · sample data · v${hlth.version}`;
 function fillUploadOptions() {
   const projects = Array.from(new Set(['Atlas', 'Beacon', 'Comet', 'Platform', 'Sales', 'All'].concat(S.stats.projects))).sort();
   $('#upType').innerHTML = '<option value="">Choose</option>' + Object.keys(TYPE_LABEL).map(t => `<option value="${t}">${TYPE_LABEL[t]}</option>`).join('');
@@ -1277,5 +1493,5 @@ setWriter(false);
 renderThread(); renderEvidence();
 route();
 ribbons($('#ribbons'));
-goLive();
+goLive().then(() => joinFromLink());
 })();

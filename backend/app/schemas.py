@@ -112,6 +112,23 @@ class DocumentList(BaseModel):
     documents: list[DocumentSummary]
 
 
+class SearchFact(BaseModel):
+    type: str
+    title: str
+
+
+class SearchResult(BaseModel):
+    document: DocumentSummary
+    match: Literal["title", "text", "facts"]
+    snippet: str
+    facts: list[SearchFact]
+
+
+class DocumentSearch(BaseModel):
+    query: str
+    results: list[SearchResult]
+
+
 # ---------- echo
 class TriggerRef(BaseModel):
     document_id: str | None

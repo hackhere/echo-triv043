@@ -95,3 +95,33 @@ def test_rate_limiter_window():
         lim.check("a")
     assert err.value.code == "rate_limited"
     lim.check("b")  # other clients are unaffected
+
+
+# ---- team invite links
+def test_invite_key_is_derived_stable_and_not_the_passcode():
+    key = deps.invite_key()
+    assert key and len(key) == 24 and key != "test-passcode" and key == deps.invite_key()
+
+
+def test_invite_key_works_as_writer_credential(client):
+    key = deps.invite_key()
+    assert client.post("/api/auth/check", json={"passcode": key}).json() == {"ok": True}
+    assert client.post("/api/_write", headers={"X-Writer-Passcode": key}).json() == {"ok": True}
+
+
+def test_only_writers_can_get_the_invite_key(client):
+    assert client.get("/api/auth/invite").status_code == 401
+    r = client.get("/api/auth/invite", headers={"X-Writer-Passcode": "test-passcode"})
+    assert r.json() == {"key": deps.invite_key()}
+
+
+def test_custom_invite_key_cancels_derived_links_and_off_disables(client, monkeypatch):
+    import dataclasses
+    old = deps.invite_key()
+    monkeypatch.setattr(deps, "get_settings", lambda: dataclasses.replace(get_settings(), team_invite_key="team-key-2"))
+    assert client.post("/api/_write", headers={"X-Writer-Passcode": old}).status_code == 401
+    assert client.post("/api/_write", headers={"X-Writer-Passcode": "team-key-2"}).status_code == 200
+    monkeypatch.setattr(deps, "get_settings", lambda: dataclasses.replace(get_settings(), team_invite_key="off"))
+    assert client.post("/api/_write", headers={"X-Writer-Passcode": "team-key-2"}).status_code == 401
+    assert client.post("/api/_write", headers={"X-Writer-Passcode": "test-passcode"}).status_code == 200
+    assert client.get("/api/auth/invite", headers={"X-Writer-Passcode": "test-passcode"}).status_code == 404

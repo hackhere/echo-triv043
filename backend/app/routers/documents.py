@@ -1,6 +1,7 @@
 """B9 · Document endpoints (contract #4-#8).
 
 GET    /api/documents                 list, newest source date first (filters: project, source_type, status)
+GET    /api/documents/search?q=       Library search: matching documents with a snippet and matching facts
 GET    /api/documents/{id}            detail with source text, items and related items
 POST   /api/documents          ✍️     upload a file or pasted text → UploadResponse (201)
 DELETE /api/documents/{id}     ✍️     204
@@ -8,10 +9,10 @@ POST   /api/documents/{id}/discover ✍️ re-run Echo discovery (after discover
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
 
 from app import schemas
-from app.deps import require_writer, upload_limiter
+from app.deps import require_writer, search_limiter, upload_limiter
 from core import db, documents, ingest
 from core.errors import EchoError
 from core.parse import MAX_UPLOAD_BYTES, ParseError
@@ -22,6 +23,11 @@ router = APIRouter(tags=["documents"])
 @router.get("/documents", response_model=schemas.DocumentList)
 def list_documents(project: str | None = None, source_type: str | None = None, status: str | None = None) -> dict:
     return {"documents": documents.list_documents(project, source_type, status)}
+
+
+@router.get("/documents/search", response_model=schemas.DocumentSearch, dependencies=[Depends(search_limiter)])
+def search_documents(q: str = Query(..., min_length=1, max_length=200)) -> dict:
+    return {"query": q, "results": documents.search_documents(q)}
 
 
 @router.get("/documents/{document_id}", response_model=schemas.DocumentDetail)

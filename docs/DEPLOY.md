@@ -38,7 +38,8 @@ The deployed app uses the same Supabase database as your laptop, so the seeded K
 
 - **The free tier sleeps.** After 15 minutes without visits the service stops, and the next visit takes about a minute while it wakes up. Before a demo, open the site a few minutes early. Optionally, a free uptime monitor (for example UptimeRobot) can call `/api/health` every 10 minutes to keep it awake.
 - **Updates deploy automatically.** Every push to the main branch rebuilds and redeploys the service.
-- **Writing needs the passcode.** Anyone with the link can read, ask and run a Draft Check. Upload, delete, review and mailbox sync need the writer passcode.
+- **Writing needs writer mode.** Anyone with the link can read and ask. Upload, delete, review, Draft Check and mailbox sync need writer mode: the writer passcode, or a team invite link.
+- **Team invite links** (`/#join=<key>`) switch writer mode on in one click. A writer copies one from the Writer mode button. By default the key is derived from `WRITER_PASSCODE`, so it needs no setup. Set `TEAM_INVITE_KEY` to your own value to cancel old links without changing the passcode, or to `off` to disable links.
 - **Spending is capped.** AI calls stop once the logged spend reaches `ADAPTION_BUDGET_CREDITS` (25 by default).
 - **Rate limits apply per visitor:** 20 questions a minute, plus upload and passcode limits.
 - **The schema is applied at start-up** (`db/schema.sql`, written to be safe to run again), so a new database needs no manual step.

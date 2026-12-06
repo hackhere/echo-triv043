@@ -72,6 +72,8 @@ Example error body: `error.provider_busy.json`.
 | 19 | `GET /api/connectors` | | n/a | `{ connectors: [{ id, name, status: "ready" \| "connected" \| "not_set_up" \| "planned", detail }] }` | Library, "Connected sources" |
 | 20 | `POST /api/connectors/import` | ✍️ | multipart: `file` (.eml, .vtt or .srt), `project`, `title?`, `source_date?` | `UploadResponse` (201); title, type and date come from the file | Upload form (file tab) |
 | 21 | `POST /api/connectors/imap/sync` | ✍️ | `{ project?: string, limit?: 1-5 }` | `{ folder, imported: [{ document_id, title, alerts }], skipped: [{ message, reason }] }` | "Sync mailbox" button |
+| 22 | `GET /api/auth/invite` | ✍️ | n/a | `{ key }` for a team invite link `/#join=<key>`; 404 when links are off (`TEAM_INVITE_KEY=off`) | Writer mode popover, "Copy team invite link" |
+| 23 | `GET /api/documents/search?q=` | | query `q` (1-200 chars) | `{ query, results: [{ document: DocumentSummary, match: "title" \| "text" \| "facts", snippet, facts: [{ type, title }] }] }`, best first, at most 20; only documents that contain the words; no model call | Library search box |
 
 **Additive fields on `AskResponse` (backend, 5 Dec 2026).** All three are optional, so older clients are unaffected.
 - `answer`: a plain-language reply of 1 to 4 sentences, shown first in the chat. The `claims` stay the evidence: each one is quoted and checked. `answer` is `""` when the status is `not_found`.
@@ -79,6 +81,8 @@ Example error body: `error.provider_busy.json`.
 - `documents_read`: how many documents the model was given.
 
 The Ask chat can also add a file to memory. It calls `POST /api/auth/check` for the passcode, then endpoint 7 or 20, so no new endpoint was needed.
+
+**Team invite key and the Echo user guide (6 Dec 2026).** The writer header `X-Writer-Passcode` and `POST /api/auth/check` accept the writer passcode or the team invite key (endpoint 22). `GET /api/documents/GUIDE` returns the built-in Echo user guide (`backend/core/guide.md`) as a `DocumentDetail` with `source_type: "other"` and `project: "Echo"`; Ask can cite it as a source (`document_id: "GUIDE"`) for questions about the website itself. It is not stored, listed or deletable.
 
 ## 4. Types (copy into `frontend/src/api/types.ts`; also generated as [`contract/types.ts`](../contract/types.ts))
 
